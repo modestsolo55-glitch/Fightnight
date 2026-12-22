@@ -951,7 +951,7 @@
     .mx .st-body .quote{margin:6px 0 8px} #pauseOv{padding-top:10px;padding-bottom:10px} .px-k .kr{min-height:27px;font-size:13px}
   }
   @media (max-height:520px){ .reelcap{display:none} body.stage3d #scrTitle,#scrTitle{background:linear-gradient(90deg,rgba(6,8,12,.95) 0%,rgba(6,8,12,.84) 52%,rgba(6,8,12,.1) 78%)} .px-k{display:none} .mm-foot .hk{display:none} .cr-h{margin-bottom:8px;gap:16px} .cr-n b{font-size:28px} .cr-r b{font-size:30px} .cr-s{margin-bottom:8px} .xp{margin-bottom:9px} .cards.pick{grid-template-columns:repeat(5,1fr)} .cards.pick .card b{font-size:17px} .cards.pick .card>span{padding:8px} }
-  @media (max-height:520px) and (max-width:900px){ .sx-set .fnopt:last-child{display:none} .mx .ars .fnchip{width:76px} .mx .ars .fnchip span{font-size:12px} .mx .sx-set .fnchip{padding:7px 8px;font-size:13px} .sx-opts{gap:6px 12px} .go{font-size:25px} }
+  @media (max-height:520px) and (max-width:900px){ .mx .sx-set{gap:3px 12px} .mx .sx-set .fnopt .fnchip{padding:5px 8px} .sx-set .fnopt:last-child{display:none} .mx .ars .fnchip{width:76px} .mx .ars .fnchip span{font-size:12px} .mx .sx-set .fnchip{padding:7px 8px;font-size:13px} .sx-opts{gap:6px 12px} .go{font-size:25px} }
   @media (max-aspect-ratio:1/1){
     body.stage3d #scrTitle,#scrTitle{background:linear-gradient(0deg,rgba(6,8,12,.97) 0%,rgba(6,8,12,.86) 46%,rgba(6,8,12,.1) 74%)}
     .mm{justify-content:flex-end;gap:2vh} .mm-logo b{font-size:15.5vw} .mm-logo i{font-size:6vw} .mi{font-size:min(4.4vh,8.4vw)} .mi small{display:none} .reelcap{display:none}
@@ -1075,6 +1075,7 @@
       <div class="sx-set">
         <div class="fnopt"><span class="fnoptlab">Regeln</span><div class="fnchips" id="modeStrip"></div></div>
         <div class="fnopt" id="diffOpt"><span class="fnoptlab">Gegner</span><div class="fnchips" id="diffStrip"></div></div>
+        <div class="fnopt" id="rdOpt"><span class="fnoptlab">Runden</span><div class="fnchips" id="rdStrip"></div></div>
         <div class="fnopt"><span class="fnoptlab">Kamera</span><div class="fnchips" id="camStrip"></div></div>
       </div>
       <button class="go" id="btnFight"><b>ZUM RING</b></button>
@@ -1370,10 +1371,10 @@ const PUNCH_ANIM = {
             hips:[0,-1.0,0], spine:[0.1,-0.32,0.06], chest:[0,-0.38,0], head:[0,0.56,-0.06], thR:[-0.16,-0.36,0], knR:[-0.04,0,0], knL:[0.12,0,0] },
             pre:{ hips:[0,0.26,0], chest:[0,0.16,0], spine:[0.05,0.08,-0.08], knR:[0.18,0,0], knL:[0.06,0,0] }},
   lupper:{peak:0.46, hitU:[0.2,0.74], ext:{ shL:[-1.74,0.14,-0.05], elL:[-1.05,0,0],
-            hips:[0,0.22,0], spine:[-0.14,0.10,-0.04], chest:[-0.06,0.14,0], head:[-0.02,-0.30,0], knL:[-0.1,0,0], knR:[-0.06,0,0] },
+            hips:[0,0.26,0], spine:[-0.04,0.12,-0.04], chest:[-0.01,0.16,0], head:[0.08,-0.32,0], knL:[-0.1,0,0], knR:[-0.06,0,0] },
             pre:{ spine:[0.18,-0.08,0.15], knL:[0.3,0,0], knR:[0.26,0,0], hips:[0,-0.18,0], chest:[0.03,-0.12,0], head:[-0.05,0.24,0] }},
   rupper:{peak:0.50, hitU:[0.2,0.74], ext:{ shR:[-1.74,-0.14,0.05], elR:[-1.05,0,0],
-            hips:[0,-0.62,0], spine:[-0.14,-0.16,-0.06], chest:[-0.05,-0.18,0], head:[-0.04,0.38,0], thR:[-0.1,-0.22,0], knL:[-0.08,0,0], knR:[-0.12,0,0] },
+            hips:[0,-0.74,0], spine:[-0.03,-0.18,-0.05], chest:[0.00,-0.22,0], head:[0.10,0.42,0], thR:[-0.1,-0.22,0], knL:[-0.08,0,0], knR:[-0.12,0,0] },
             pre:{ spine:[0.18,0.08,-0.12], knL:[0.3,0,0], knR:[0.34,0,0], hips:[0,0.12,0] }},
   lbody: {peak:0.46, hitU:[0.2,0.74], ext:{ shL:[-1.40,0.10,-0.10], elL:[-0.78,0,0],
             hips:[0.08,0.24,0], spine:[0.28,0.10,0.14], chest:[0.15,0.12,0], head:[-0.12,-0.30,0], knL:[0.28,0,0], knR:[0.2,0,0] },
@@ -1573,14 +1574,14 @@ function buildComposer(){
   composer.addPass(new RenderPass(scene, camera));
   bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight), 0.22, 0.5, 0.90); // softer: only the actual lights glow
   { const ss=bloomPass.setSize; bloomPass.setSize=function(w,h){ ss.call(this,Math.max(2,Math.round(w/2)),Math.max(2,Math.round(h/2))); }; }
-  composer.addPass(bloomPass);
+  composer.addPass(bloomPass); if(ShaderPass){ const q=bloomPass.fsQuad, rr=q.render.bind(q); q.render=r=>{ if(q.material!==bloomPass.blendMaterial) rr(r); }; }
   if(!ShaderPass) composer.addPass(new OutputPass());
   // BROADCAST GRADE (after tone mapping, in display space): a touch of contrast + saturation, cool shadows /
   // warm highlights like arena TV, a soft vignette that pulls the eye to the ring, and fine animated film grain
   if(ShaderPass){ gradePass=new ShaderPass({
-    uniforms:{ tDiffuse:{value:null}, uTime:{value:0}, uVig:{value:0.42}, uGrain:{value:0.022}, uExp:{value:renderer.toneMappingExposure}, uHit:{value:0}, uRed:{value:0} },
+    uniforms:{ tDiffuse:{value:null}, uTime:{value:0}, uVig:{value:0.42}, uGrain:{value:0.022}, uExp:{value:renderer.toneMappingExposure}, uHit:{value:0}, uRed:{value:0}, tGlow:{value:bloomPass.renderTargetsHorizontal[0].texture} },
     vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader:`uniform sampler2D tDiffuse; uniform float uTime, uVig, uGrain; varying vec2 vUv;
+    fragmentShader:`uniform sampler2D tDiffuse, tGlow; uniform float uTime, uVig, uGrain; varying vec2 vUv;
       float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
       uniform float uExp, uHit, uRed;
       vec3 fit(vec3 v){ vec3 a=v*(v+0.0245786)-0.000090537, b=v*(0.983729*v+0.4329510)+0.238081; return a/b; }
@@ -1588,6 +1589,7 @@ function buildComposer(){
       vec3 srgb(vec3 c){ return mix(pow(c,vec3(0.41666))*1.055-0.055, c*12.92, vec3(lessThanEqual(c,vec3(0.0031308)))); }
       void main(){ vec2 q=vUv-0.5; vec3 c;
         if(uHit>0.002){ vec2 o=q*uHit*0.030; c=vec3(texture2D(tDiffuse,vUv-o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv+o).b); } else c=texture2D(tDiffuse,vUv).rgb;   // a heavy shot rattles the lens
+        vec4 gw=texture2D(tGlow,vUv); c+=gw.rgb*gw.a;
         c=srgb(aces(max(c,0.0)));
         float l=dot(c,vec3(0.2126,0.7152,0.0722));
         c=mix(vec3(l),c,1.10);                                   // saturation
@@ -1617,7 +1619,7 @@ function applyQuality(){
   renderer.shadowMap.type = low? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   document.body.classList.toggle('hq', !low); G._basePR=pr; G._resScale=1;
   if(low){ if(composer){ composer.dispose&&composer.dispose(); } composer=null; bloomPass=null; }  // skip bloom on mobile
-  else { if(!composer) buildComposer(); if(composer){ composer.setPixelRatio(pr); composer.setSize(iw, ih); } }
+  else { if(!composer) buildComposer(); if(composer){ composer.setPixelRatio(pr); composer.setSize(iw, ih); } let q=1; try{ q=clamp(parseFloat(localStorage.getItem('fn_res'))||1,0.74,1); }catch(e){} if(q<1){ G._dyn=null; setResScale(q); } }
 }
 function initThree(){
   renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
@@ -2449,6 +2451,16 @@ function buildArena(A){
   const oldArena=arenaGroup; buildArenaInner(A);
   if(oldArena && oldArena!==arenaGroup) freeTree([oldArena], true);        // the old arena gives its GPU memory back
 }
+function bakeStatic(root){ root.updateMatrixWorld(true); const inv=root.matrixWorld.clone().invert(), skip=new Set(), sets=new Map(), Mx=new THREE.Matrix4(); for(const R of ringRopes||[]) skip.add(R.mesh); for(const T of ropeTies||[]) skip.add(T.mesh);
+  root.traverse(o=>{ const m=o.material, g=o.geometry; if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||skip.has(o)||Array.isArray(m)||m.transparent||m.isShaderMaterial||o.children.length||!g.attributes.normal||!g.attributes.uv||g.attributes.color||g.morphAttributes.position) return; let q=o; while(q){ if(!q.visible) return; q=q.parent; }
+    const k=m.uuid+(o.castShadow?'c':'')+(o.receiveShadow?'r':'')+o.renderOrder; if(!sets.has(k)) sets.set(k,[]); sets.get(k).push(o); });
+  for(const l of sets.values()){ if(l.length<2) continue; let nv=0, ni=0; for(const o of l){ const g=o.geometry; nv+=g.attributes.position.count; ni+=g.index?g.index.count:g.attributes.position.count; }
+    const P=new Float32Array(nv*3), N=new Float32Array(nv*3), U=new Float32Array(nv*2), I=new Uint32Array(ni), v=new THREE.Vector3(), nm=new THREE.Matrix3(); let a=0, b=0;
+    for(const o of l){ const g=o.geometry, p=g.attributes.position, n=g.attributes.normal, u=g.attributes.uv, c=p.count; Mx.multiplyMatrices(inv,o.matrixWorld); nm.getNormalMatrix(Mx); const flip=Mx.determinant()<0;
+      for(let i=0;i<c;i++){ v.fromBufferAttribute(p,i).applyMatrix4(Mx).toArray(P,(a+i)*3); v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(N,(a+i)*3); U[(a+i)*2]=u.getX(i); U[(a+i)*2+1]=u.getY(i); }
+      const q=g.index, L=q?q.count:c; for(let i=0;i<L;i+=3){ const x=q?q.getX(i):i, y=q?q.getX(i+1):i+1, z=q?q.getX(i+2):i+2; I[b+i]=a+x; I[b+i+1]=a+(flip?z:y); I[b+i+2]=a+(flip?y:z); } a+=c; b+=L; }
+    const G2=new THREE.BufferGeometry(); G2.setAttribute('position',new THREE.BufferAttribute(P,3)); G2.setAttribute('normal',new THREE.BufferAttribute(N,3)); G2.setAttribute('uv',new THREE.BufferAttribute(U,2)); G2.setIndex(new THREE.BufferAttribute(I,1));
+    const M=new THREE.Mesh(G2,l[0].material); M.castShadow=l[0].castShadow; M.receiveShadow=l[0].receiveShadow; M.renderOrder=l[0].renderOrder; M.matrixAutoUpdate=false; root.add(M); for(const o of l) o.parent.remove(o); } }
 function buildArenaInner(A){
   if(arenaGroup) scene.remove(arenaGroup);
   arenaGroup = new THREE.Group(); scene.add(arenaGroup);
@@ -2485,6 +2497,9 @@ function buildArenaInner(A){
   buildRig(arenaGroup, A);
   buildJumbotron(arenaGroup, A);
   if(A.th && A.th.led) buildLED(arenaGroup, A);
+  { const M=new Map(); arenaGroup.traverse(o=>{ const m=o.material; if(!o.isMesh||!m||Array.isArray(m)||m.type!=='MeshStandardMaterial'||m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); if(g.boundingSphere.radius<9&&!o.isInstancedMesh) return; o.receiveShadow=false;
+      let l=M.get(m); if(!l){ l=new THREE.MeshLambertMaterial({color:m.color,map:m.map,emissive:m.emissive,emissiveMap:m.emissiveMap,emissiveIntensity:m.emissiveIntensity,side:m.side,transparent:m.transparent,opacity:m.opacity,vertexColors:m.vertexColors,fog:m.fog}); l.color.multiplyScalar(1-0.55*m.metalness); M.set(m,l); } o.material=l; }); for(const m of M.keys()) m.dispose(); }
+  bakeStatic(arenaGroup);
   buildStools(arenaGroup);   // corner stools (shown only during the between-round break)
 }
 // diagonally-opposite corners; fighters retreat here between rounds and walk in from here at the start
@@ -2773,8 +2788,15 @@ function buildRing(parent, A){
 let ringRopes=[];
 function ropeGeo(R){
   const pts=[]; for(let i=0;i<R.N;i++){ const t=i/(R.N-1); pts.push(R.A.clone().lerp(R.B,t).addScaledVector(R.nrm,R.disp[i]).add(new THREE.Vector3(0,-Math.abs(R.disp[i])*0.18,0))); }
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.022, 7, false);
+  const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.022, 7, false); g.computeBoundingSphere(); g.boundingSphere.radius+=0.5; g.attributes.position.setUsage(THREE.DynamicDrawUsage); g.attributes.normal.setUsage(THREE.DynamicDrawUsage); ropeBend(R,g); return g;
 }
+const _rcs=Array.from({length:8},(_,j)=>[-Math.cos(j/7*Math.PI*2),Math.sin(j/7*Math.PI*2)]);
+function ropeBend(R,g){ const P=g.attributes.position.array, N=g.attributes.normal.array, D=R.disp, M=R.N-1, ax=R.B.x-R.A.x, ay=R.B.y-R.A.y, az=R.B.z-R.A.z, S=40; let o=0, pd=0;
+  const at=t=>{ const f=t*M, i=Math.min(M-1,f|0), u=f-i, a=D[Math.max(0,i-1)], b=D[i], c=D[i+1], d=D[Math.min(M,i+2)]; return b+0.5*u*(c-a+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a))); };
+  for(let s=0;s<=S;s++){ const t=s/S, d=at(t), e=(at(Math.min(1,t+0.012))-at(Math.max(0,t-0.012)))/0.024; let tx=ax+R.nrm.x*e, ty=ay, tz=az+R.nrm.z*e; const L=Math.hypot(tx,ty,tz)||1; tx/=L; ty/=L; tz/=L; const h=Math.hypot(tx,tz)||1, nx=tz/h, nz=-tx/h, bx=ty*nz, by=tz*nx-tx*nz, bz=-ty*nx;
+    const cx=R.A.x+ax*t+R.nrm.x*d, cy=R.A.y+ay*t-Math.abs(d)*0.18, cz=R.A.z+az*t+R.nrm.z*d;
+    for(let j=0;j<8;j++){ const c=_rcs[j][0], q=_rcs[j][1], X=c*nx+q*bx, Y=q*by, Z=c*nz+q*bz; N[o]=X; N[o+1]=Y; N[o+2]=Z; P[o]=cx+X*0.022; P[o+1]=cy+Y*0.022; P[o+2]=cz+Z*0.022; o+=3; } }
+  g.attributes.position.needsUpdate=true; g.attributes.normal.needsUpdate=true; }
 // bodies against the ropes: the rope bends around the fighter's back, and pushes him back into the ring
 // TAUT ROPES: a rope only moves when a body really touches it. The real bones of each fighter (hips, back,
 // shoulders, head, arms, gloves, knees) are spheres; where one presses past the rope line, the rope is pushed out
@@ -2820,7 +2842,7 @@ function updateRopes(dt){
         R.vel[i]+=acc*dt; R.disp[i]+=R.vel[i]*dt; }
       R.disp[i]=clamp(R.disp[i],-0.12,0.55);
       if(Math.abs(R.vel[i])>2e-4||Math.abs(R.disp[i])>2e-4) moved=true; else { R.vel[i]=0; R.disp[i]=0; } }
-    if(moved || R.dirty){ R.mesh.geometry.dispose(); R.mesh.geometry=ropeGeo(R); R.dirty=moved; any=true; } }
+    if(moved || R.dirty){ ropeBend(R,R.mesh.geometry); R.dirty=moved; any=true; } }
   if(any) updateTies();
 }
 // camera flashes in the stands: little 4-point star sprites that pop for a split second (more when the crowd is hyped)
@@ -2844,7 +2866,7 @@ function updateFlashSparks(dt){
       f.sp.position.set(Math.cos(ang)*r, BOWL_Y0+((r-f.inner)/STEP_W)*STEP_H+0.7, Math.sin(ang)*r); f.t=0.16;
       f.next=(0.4+Math.random()*3.2)/(0.4+crowdExcite*2); }
     if(f.t>0){ f.t-=dt; const e=clamp(f.t/0.16,0,1); f.sp.material.opacity=e; f.sp.scale.setScalar(0.25+0.6*e); }
-    else f.sp.material.opacity=0;
+    else f.sp.material.opacity=0; f.sp.visible=f.t>0;
   }
 }
 let crowdExcite=0.2, crowdDummy=new THREE.Object3D(), crowdFrame=0;
@@ -2870,7 +2892,11 @@ function punchW(key,u,v){
 function punchLoad(key,u){ const cu=_cuOf(key), pk=PUNCH_ANIM[key].peak; if(u<=0) return 0; if(u<cu) return Math.sin(Math.PI/2*u/cu); const y=(u-cu)/((pk-cu)*0.85); return y<1? (1-y)*(1-y)*(1+2*y) : 0; }
 // time runs slower while a hard shot is being loaded: you SEE it coming, then it is there
 function punchRate(P){ return punchRate0(P)*(P.netSlow&&P.t/P.dur<PUNCH_ANIM[P.key].peak?P.netSlow:1); }
-function punchRate0(P){ const ld=P.v&&P.v.load||0, u=P.t/P.dur, cu=_cuOf(P.key); return u<cu? 1/(1+1.9*ld) : u<PUNCH_ANIM[P.key].peak? (P.def.up? 0.86 : 0.95)+0.08*ld : 1; }
+function punchRate0(P){ const ld=P.v&&P.v.load||0, u=P.t/P.dur, cu=_cuOf(P.key); return u<cu? 1/(1.05+1.15*ld) : u<PUNCH_ANIM[P.key].peak? (P.def.up? 0.80 : 0.84)+0.10*ld : (P.key==='jab'||P.key==='low'? 0.62 : 0.56); }
+// from here on the next punch of a combination may leave (the other hand sooner than the same one)
+function punchFree(P,key){ const u=P.t/P.dur, same=gloveBoneOf[P.key]===gloveBoneOf[key]; return u>PUNCH_ANIM[P.key].peak+(P.hit?0:0.05)+(same?0.30:0.15); }
+// a button is never lost: what cannot be done at this moment is done as soon as it can (for a quarter of a second)
+function wantPunch(b,key){ b.blocking=false; if(b.startPunch(key)){ b._want=null; return true; } b._want=b.nextPunch===key? null : {key,t:0.28}; return false; }
 function samplePunch(key,u,base,v){
   base=base||REST; const vb=v?v.body:1, vc=v?v.cock:1;
   const A=PUNCH_ANIM[key], peak=A.peak, ext=A.ext;
@@ -3167,7 +3193,7 @@ class Boxer{
     if(this.reaction && this.reaction.type==='stagger' || hurtLocked(this)) return false;
     const def=PUNCHES[key]; if(!def) return false;
     // mid-punch: buffer the next input (or interrupt once we're already recovering) for snappy combos
-    if(this.punch && this.punch.t < this.punch.dur*0.58){ this.nextPunch=key; return false; }
+    if(this.punch && !punchFree(this.punch,key)){ this.nextPunch=key; return false; }
     if(this.blocking) return false;
     if(this.stamina < def.stam*0.5) return false;
     this.thrown++; this.thrownByRound++;
@@ -3185,6 +3211,7 @@ class Boxer{
     { const hv=_hvOf(key), combo=(this._pGap||0)<0.20; v.load= hv<0.3? (v.power? 0.45 : 0) : combo? R()*0.18 : clamp(0.30+R()*0.75,0,1)*(this.stamina<25?0.6:1); if(R()<0.12 && hv>0.45 && !combo) v.load=1; }
     this.punch={key, def, body:!!def.body, anim:PUNCH_ANIM[key], t:0, dur:def.dur*slow*v.spd, hit:false, v};
     this.nextPunch=null;
+    if(G.state==='fight'&&!this.evade){ const o=G.fighters[0]===this? G.fighters[1] : G.fighters[0]; if(o&&!o.down){ const x=o.pos.x-this.pos.x, z=o.pos.z-this.pos.z, L=Math.hypot(x,z)||1, k=(this.def.reachL||1)*(this.def.hScale||1), r=(def.up?0.92 : /hook|body/.test(key)?1.06 : 1.14)*k, st=clamp(L-r,0,0.30); if(L-r<0.55&&st>0.03){ const g=st*8.5*(this===player()||G.mode!=='cpu'? 1 : 0.25)*(this.stamina<20?0.6:1); this.kb.x+=x/L*g; this.kb.z+=z/L*g; } } }
     this.stamina=clamp(this.stamina-def.stam,0,100);
     if(this._pow!=null && G.state==='fight') pwCast(this);
     this.lastPattern[key]=(this.lastPattern[key]||0)+1;
@@ -3227,8 +3254,9 @@ class Boxer{
   }
   // begin an evasion: 'slip' (s = rig-lateral side ±1), 'duck' (bob & weave), 'pull' (lean back out of range)
   startEvade(type, s){
+    if(this.punch && this.punch.t/this.punch.dur>this.punch.anim.peak+0.16 && !this.nextPunch) this.punch=null;
     if(this.down || this.punch || pwBusy(this) || hurtLocked(this) || (this.evade && this.evade.t<this.evade.dur*0.7)) return false;
-    const dur={slip:0.44, duck:0.54, pull:0.48}[type]; if(!dur) return false;
+    const dur={slip:0.50, duck:0.60, pull:0.54}[type]; if(!dur) return false;
     this.evade={type, s: s||(Math.random()<0.5?-1:1), t:0, dur};
     this.stamina=clamp(this.stamina-2.5,0,100);
     if(type==='slip'){ this.slip=this.evade.s; this.slipT=dur*0.8; } else this.slip=0;
@@ -3251,9 +3279,10 @@ class Boxer{
       const resting = !this.punch && this.moving<0.15 && !this.blocking;
       // body work has a lasting cost: accumulated body trauma throttles stamina recovery (FNC "ermüdet schneller")
       const bodyWorn = 1 - clamp(this._cumBody/300, 0, 0.40);
-      const breath = 1 - clamp(this.dmgZone.nose*0.18 + this.dmgZone.body*0.14, 0, 0.30);   // #3 broken nose / hurt ribs = harder to recover
-      const regen = (this.blocking?4 : (resting?15 : 7)) * bodyWorn * breath;
-      this.stamina=clamp(this.stamina + (this.punch?0:regen)*dt, 0,100);
+      const aiTire = G.mode==='cpu'&&this===ai()? [0.42,0.55,0.72,0.9][G.difficulty]??0.6 : 1;
+      const breath = aiTire - clamp(this.dmgZone.nose*0.18 + this.dmgZone.body*0.14, 0, 0.30);   // #3 broken nose / hurt ribs = harder to recover
+      const regen = (this.blocking?9 : (resting?27 : 16)) * bodyWorn * breath;
+      this.stamina=clamp(this.stamina + (this.punch?0.45:1)*regen*dt, 0,100);
       if(G.state==='fight') this.sweat=clamp(this.sweat + dt*0.0042*(1 + (100-this.stamina)/80 + (this.punch?1:0)), 0, 1);
       if(this.sitting) this.sweat=Math.max(0.12, this.sweat-dt*0.03);                                  // towel in the corner
       this.stun=clamp(this.stun - dt*13, 0,100);
@@ -3282,6 +3311,8 @@ class Boxer{
         this.pos.addScaledVector(this.kb,dt); this.kb.multiplyScalar(Math.exp(-dt*8.5));   // feet catch him (no ice)
         this.moving=Math.max(this.moving, Math.min(1,this.kb.length()*1.8));
         if(typeof clampToRing==='function') clampToRing(this); }
+      if(this._want){ const W=this._want; if((W.t-=dt)<=0||G.state!=='fight') this._want=null; else if(!this.punch&&!(this._lock>0)){ this.blocking=false; if(this.startPunch(W.key)) this._want=null; } }
+      if(this.punch&&this.nextPunch&&punchFree(this.punch,this.nextPunch)){ const nk=this.nextPunch; this.nextPunch=null; if(!this.punch.hit&&this===player()) Audio.whoosh(0.5); this.startPunch(nk); }
       if(!this.punch) this._pGap=(this._pGap||0)+dt; else { this._pGap=0; if(this.punch.thr) this.punch.thT+=dt; }
       if(this.punch){ this.punch.t+=dt*punchRate(this.punch);
         const P=this.punch, pu=P.t/P.dur; if(P.pw===0 && !P.shot && pu>=PUNCH_ANIM[P.key].peak*0.9 && G.state==='fight') pwShoot(this);
@@ -3412,13 +3443,13 @@ class Boxer{
       if(gs && !this.blocking){
         if(gs==='peekaboo'){        // Tyson: gloves glued to the cheeks, low crouch, coiled
           r.shL[0]-=0.22; r.shR[0]-=0.22; r.elL[0]-=0.28; r.elR[0]-=0.28;
-          r.shL[2]-=0.14; r.shR[2]+=0.14; r.spine[0]+=0.12; r.knL[0]+=0.12; r.knR[0]+=0.12;
+          r.shL[2]-=0.14; r.shR[2]+=0.14; r.spine[0]+=0.02; r.knL[0]+=0.04; r.knR[0]+=0.04;
         } else if(gs==='lowhands'){ // Ali/Fury: upright, lead hand carried low & loose
           r.shL[0]+=0.52; r.elL[0]+=0.50; r.shR[0]+=0.12; r.spine[0]-=0.07;
         } else if(gs==='high'){     // Usyk/Canelo: tight high guard, chin tucked
           r.shL[0]-=0.10; r.shR[0]-=0.12; r.head[0]+=0.06;
         } else if(gs==='compact'){  // Inoue: elbows in, coiled spring
-          r.elL[0]-=0.20; r.elR[0]-=0.20; r.spine[0]+=0.06;
+          r.elL[0]-=0.20; r.elR[0]-=0.20; r.spine[0]+=0.01;
         } else if(gs==='shell'){    // custom: lead arm low across the body, rear cocked, side-on
           r.shL[0]+=0.42; r.elL[0]+=0.35; r.shR[0]-=0.08; r.hips[1]+=0.14; r.spine[1]+=0.06;
         }
@@ -3497,7 +3528,7 @@ class Boxer{
             this.kb.x+=Math.cos(a)*0.55*rocked; this.kb.z+=Math.sin(a)*0.55*rocked; this.moving=Math.max(this.moving,0.8); } } }
       const gassed = clamp((38-this.stamina)/38,0,1);
       if(gassed>0.01){ const br=Math.sin(this.bob*1.6);
-        r.spine[0]+=0.18*gassed + br*0.04*gassed; r.head[0]+=0.12*gassed;       // hunched, heavy breathing
+        r.spine[0]+=0.08*gassed + br*0.03*gassed; r.head[0]+=0.06*gassed;       // hunched, heavy breathing
         r.shL[0]+=0.34*gassed; r.shR[0]+=0.34*gassed; }                          // hands drop when gassed
     }
 
@@ -3529,7 +3560,7 @@ class Boxer{
       for(const k in pose) r[k]=pose[k];
       // WEIGHT: power shots sink into the legs and lean the torso through the target at impact
       { const hv=clamp((this.punch.def.power-0.55)/0.65,0,1), bw=Math.sin(clamp((u-0.08)/0.62,0,1)*Math.PI);
-        r.knL[0]+=(0.06+0.12*hv)*bw; r.knR[0]+=(0.05+0.14*hv)*bw; r.spine[0]+=(0.03+0.07*hv)*bw; }
+        r.knL[0]+=(0.08+0.18*hv)*bw; r.knR[0]+=(0.04+0.12*hv)*bw; if(!this.punch.def.up) r.spine[0]+=(0.05+0.13*hv)*bw; }
       const hr=this.punch.anim.hitU;
       if(!this.punch.hit && u>=hr[0] && u<=hr[1] && opp && !opp.down) this.checkContact(opp);
       // next-gen flourish: heavy shots leave a glowing glove trail through the strike window
@@ -3591,7 +3622,7 @@ class Boxer{
     // momentum, overshoots a touch and settles — mass, not a puppet. Punches use a stiff, well-damped spring;
     // hit reactions a loose one (the head and torso wobble back); KO a heavy, dead one.
     const ikOn = !this.down && !this.celebrate && !this.sitting && !(this.ritual && this.ritual.keyed);
-    const om0 = this.punch?30 : (this.celebrate?12 : (this.down?34 : (this.evade?26 : (this.reaction?12:13))));   // evasions snap
+    const om0 = this.punch?30 : (this.celebrate?12 : (this.down?34 : (this.evade?21 : (this.reaction?12:14))));   // evasions snap
     const ze = this.punch?0.86 : (this.reaction?0.5 : (this.down?1.0 : 0.66));
     const jv=this._jv||(this._jv={}), nsub= dt>0.02? 3 : 1, h=dt/nsub, wrap=a=>a-Math.PI*2*Math.round(a/(Math.PI*2));
     for(const name in r){ const j=this.j[name]; if(!j) continue; const t=r[name], v=jv[name]||(jv[name]=[0,0,0]), om=this.down? om0 : om0*(LIFE_OM[name]||1);   // hips first, the head last
@@ -4210,7 +4241,7 @@ class Boxer{
     if(!this._dmgImg) return;
     const z=this.dmgZone, face=clamp((100-this.headHP)/100,0,1), cut=clamp(this.cut,0,1);
     const key=[z.lEye,z.rEye,z.nose,z.body,face,cut].map(v=>Math.round(v*40)).join(',');
-    if(!force && key===this._dmgKey) return; this._dmgKey=key;
+    if(!force && (key===this._dmgKey || G.t-(this._dmgT??-9)<0.35)) return; this._dmgKey=key; this._dmgT=G.t;
     const red={eyeL:z.lEye*1.2+face*0.45, eyeR:z.rEye*1.2+face*0.45, nose:z.nose*1.1+face*0.5, mouth:z.nose*0.7+face*0.35,
       cheekL:z.lEye*0.9+face*0.45, cheekR:z.rEye*0.9+face*0.45, browL:z.lEye*0.6+face*0.25, browR:z.rEye*0.6+face*0.25,
       ribsL:z.body*0.75, ribsR:z.body*0.75, gut:z.body*0.6};
@@ -4218,9 +4249,9 @@ class Boxer{
       ribsL:Math.max(0,z.body-0.4)*1.1, ribsR:Math.max(0,z.body-0.4)*1.1};
     const worseL=z.lEye>=z.rEye, bld={browL:worseL?cut*1.1:0, browR:worseL?0:cut*1.1, mouth:Math.max(0,z.nose-0.55)*1.6, nose:Math.max(0,z.nose-0.7)*1.2};
     const {D,M}=dmgMasks(), d=this._dmgImg.data;
-    for(let p=0;p<D*D;p++){ let r=0,g=0,b=0;
-      for(const k in M){ const w=M[k][p]; if(!w) continue; r+=w*(red[k]||0); g+=w*(bru[k]||0); b+=w*(bld[k]||0); }
-      d[p*4]=Math.min(255,r*255); d[p*4+1]=Math.min(255,g*255); d[p*4+2]=Math.min(255,b*255); d[p*4+3]=255; }
+    const Q=M._q||(M._q=Object.keys(M).filter(k=>k[0]!=='_').map(k=>{ const ix=[]; for(let p=0;p<D*D;p++) if(M[k][p]) ix.push(p); return [k,Uint32Array.from(ix),Float32Array.from(ix,p=>M[k][p]*255)]; })), A=M._a||(M._a=new Float32Array(D*D*3)); A.fill(0);
+    for(const [k,ix,w] of Q){ const r=red[k]||0, g=bru[k]||0, b=bld[k]||0; if(!r&&!g&&!b) continue; for(let i=0;i<ix.length;i++){ const o=ix[i]*3, q=w[i]; A[o]+=q*r; A[o+1]+=q*g; A[o+2]+=q*b; } }
+    for(let p=0,o=0,e=0;p<D*D;p++,o+=3,e+=4){ d[e]=A[o]; d[e+1]=A[o+1]; d[e+2]=A[o+2]; d[e+3]=255; }
     this._dmgCx.putImageData(this._dmgImg,0,0); this._dmgTex.needsUpdate=true;
   }
   // eyes for the sculpted face: real eyeballs with iris + upper/lower lids, riding the Head bone.
@@ -4353,7 +4384,7 @@ function phState(b){ return b._ph||(b._ph={a:PH_J.map(()=>[0,0,0]), v:PH_J.map((
 // at: contact point (world), dir: unit flight direction of the glove (world), imp: impulse in N·s (a jab ~7, a bomb ~24)
 function phHit(b, at, dir, imp, share=1){
   if(!b.realB || b.isRef) return; const S=phState(b); b.root.updateMatrixWorld(true);
-  const p=b.root.worldToLocal(_pA.copy(at)), d=b.root.worldToLocal(_pB.copy(at).add(dir)).sub(p).normalize(), J=imp*share;
+  const p=b.root.worldToLocal(_pA.copy(at)), d=b.root.worldToLocal(_pB.copy(at).add(dir)).sub(p).normalize(), J=imp*share*clamp(0.36+imp*0.032,0.5,1);
   for(let i=0;i<PH_J.length;i++){ const c=b.root.worldToLocal(b.j[PH_J[i]].getWorldPosition(_pC)), r=_pD.subVectors(p,c);
     const above=c.y>p.y+0.05, I=PH_I[i]*(above?1.9:1);                                      // parts above the blow only lag behind it
     const x=(r.y*d.z-r.z*d.y)*J/I, y=(r.z*d.x-r.x*d.z)*J/I, z=(r.x*d.y-r.y*d.x)*J/I, v=S.v[i];
@@ -4367,8 +4398,8 @@ function phApply(b, dt){
   if(b.down){ S.on=0; for(const v of S.v) v.fill(0); for(const a of S.a) a.fill(0); S.dip=S.dipV=0; return; }
   const daze=clamp(b.stun/85,0,1), weak=clamp((45-b.stamina)/60,0,0.6), tone=(1-0.42*daze-0.22*weak)*(0.42+0.58*_ss(0.09,0.42,S.ht=(S.ht??9)+dt)), n=Math.max(1,Math.ceil(dt/0.007)), h=dt/n; let e=0;
   for(let i=0;i<PH_J.length;i++){ const a=S.a[i], v=S.v[i], om=PH_W[i]*tone, ze=0.40-0.15*daze+(i<3?0.18:0);
-    for(let k=0;k<3;k++){ const L=PH_LIM[i][k]; for(let s=0;s<n;s++){ const bi=S.bias?S.bias[i][k]:0, over=Math.abs(a[k])-L, kk=om*om*(1+(over>0? over/L*5 : 0)); v[k]+=(-kk*(a[k]-bi)-2*ze*om*v[k]*(over>0?2:1))*h; a[k]+=v[k]*h; } a[k]=clamp(a[k],-L*1.5,L*1.5); e+=Math.abs(a[k])+Math.abs(v[k])*0.05; } }
-  S.dipV+=(-95*(S.dip-(S.bias?S.dipB||0:0))-(11-4*daze)*S.dipV)*dt; S.dip=clamp(S.dip+S.dipV*dt,-0.01,0.13); e+=Math.abs(S.dip)*4;
+    for(let k=0;k<3;k++){ const L=PH_LIM[i][k]; for(let s=0;s<n;s++){ const bi=S.bias?S.bias[i][k]:0, over=Math.abs(a[k])-L, kk=om*om*(1+(over>0? over/L*5 : 0)); v[k]=clamp(v[k]+(-kk*(a[k]-bi)-2*ze*om*v[k]*(over>0?2:1))*h,-32,32); a[k]=clamp(a[k]+v[k]*h,-L*1.5,L*1.5); if((a[k]>=L*1.5&&v[k]>0)||(a[k]<=-L*1.5&&v[k]<0)) v[k]*=-0.15; if(a[k]!==a[k]||v[k]!==v[k]) a[k]=v[k]=0; } e+=Math.abs(a[k])+Math.abs(v[k])*0.05; } }
+  S.dipV+=(-95*(S.dip-(S.bias?S.dipB||0:0))-(11-4*daze)*S.dipV)*dt; S.dipV=clamp(S.dipV,-4,4); S.dip=clamp(S.dip+S.dipV*dt,-0.01,0.13); if(S.dip!==S.dip) S.dip=S.dipV=0; e+=Math.abs(S.dip)*4;
   S.on = e<0.012? 0 : 1;
   b.root.updateMatrixWorld(true); b.root.worldToLocal(b.worldHead(S.head0));                  // where the skull would be without the blow: the hands aim at that
   S.base=PH_J.map(n=>{ const R=b.j[n].rotation; return [R.x,R.y,R.z]; });
@@ -4403,19 +4434,24 @@ function hullPen(H,p,r,front){ let best=0; for(let k=0;k<3;k++){ const q=_hq.cop
 const _as=new THREE.Vector3(), _ae=new THREE.Vector3(), _aw=new THREE.Vector3(), _ad=new THREE.Vector3(), _ap=new THREE.Vector3(), _aq=new THREE.Vector3(), _ax=new THREE.Vector3(), _af=new THREE.Vector3(), _at=new THREE.Vector3(), _apen=new THREE.Vector3();
 // where the elbow ends up for a given swing of the arm around the line shoulder → wrist
 function armElbow(S0,T,pole,an,a,b,E,W){ _ad.subVectors(T,S0); let L=_ad.length()||1e-4; _ad.multiplyScalar(1/L); L=Math.max(Math.abs(a-b)+0.02,Math.min(a+b-0.002,L)); const ca=Math.max(-1,Math.min(1,(a*a+L*L-b*b)/(2*a*L))), sa=Math.sqrt(1-ca*ca); _ap.copy(pole).addScaledVector(_ad,-pole.dot(_ad)); if(_ap.lengthSq()<1e-6) _ap.set(0,-1,0).addScaledVector(_ad,_ad.y); _ap.normalize(); if(an) _ap.applyAxisAngle(_ad,an); E.copy(S0).addScaledVector(_ad,a*ca).addScaledVector(_ap,a*sa); W.copy(S0).addScaledVector(_ad,L); }
+// his own head: an egg that is deeper to the front (nose, chin) than to the side, wherever the head really is right now
+const _hh=new THREE.Vector3(), _hqh=new THREE.Quaternion(), _hqr=new THREE.Quaternion(), _hv=new THREE.Vector3();
+function headFrame(b){ b.root.worldToLocal(b.worldHead(_hh)); b.j.head.getWorldQuaternion(_hqh); b.root.getWorldQuaternion(_hqr); _hqh.premultiply(_hqr.invert()); }
+function headPush(p,r,k,out){ const d=_hv.subVectors(p,_hh); out.copy(_hqh).invert(); d.applyQuaternion(out); const rx=0.080*k+r, ry=0.118*k+r, rz=(d.z>0?0.112:0.100)*k+r, e=Math.sqrt((d.x/rx)**2+(d.y/ry)**2+(d.z/rz)**2); if(e>=1) return 0; if(e<0.2){ d.set(d.x,d.y,d.z+0.05*k); } const e2=Math.max(0.12,Math.sqrt((d.x/rx)**2+(d.y/ry)**2+(d.z/rz)**2)), m=d.length()*(1/e2-1); d.multiplyScalar(1/e2-1).applyQuaternion(_hqh); if(d.y<0){ d.z-=d.y*0.9; d.y*=0.15; } return m; }      // off the chin means forward, not down into the chest
+const _hq2=new THREE.Quaternion();
 const _ANG=[0,0.22,-0.22,0.45,-0.45,0.7,-0.7,1.0,-1.0,1.35,-1.35,1.75,-1.75,2.2,-2.2];
 // keeps glove, wrist, forearm and elbow of one arm out of his own trunk and face; moves the target only as far as it must
 function armClear(b,side,T,pole,Hh,dt,own){
-  const H=b._hull, S=b._ikS; if(!H||G.clinch) return; const k=(b.def.heightM||1.8)/1.8, el=b.j['el'+side], gl=b.j['g'+side], a=el.position.length(), c=gl.position.length(), S0=b.root.worldToLocal(b.j['sh'+side].getWorldPosition(_as)); const A=S.pa||(S.pa={L:0,R:0}), rg=0.066*k, ra=0.036*k;
+  const H=b._hull, S=b._ikS; if(!H||G.clinch||!(T.x+T.y+T.z+pole.x+pole.y+pole.z<1e6)) return; const k=(b.def.heightM||1.8)/1.8, el=b.j['el'+side], gl=b.j['g'+side], a=el.position.length(), c=gl.position.length(), S0=b.root.worldToLocal(b.j['sh'+side].getWorldPosition(_as)); if(Hh) headFrame(b); const A=S.pa||(S.pa={L:0,R:0}), rg=0.066*k, ra=0.036*k;
   const pen=(an)=>{ armElbow(S0,T,pole,an,a,c,_ae,_aw); _af.subVectors(_aw,_ae).normalize(); let m=hullPen(H,_ae,ra+0.006,false); for(const u of [0.3,0.55,0.8]) m=Math.max(m,hullPen(H,_at.lerpVectors(_ae,_aw,u),ra,true)*1.1); return m; };
   { _ad.subVectors(T,S0); const L=_ad.length(), mx=a+c-0.004, mn=Math.abs(a-c)+0.03; if(L>mx) T.copy(S0).addScaledVector(_ad,mx/L); else if(L<mn) T.copy(S0).addScaledVector(_ad,mn/Math.max(L,1e-4)); }
-  for(let it=0;it<5;it++){
+  for(let it=0;it<7;it++){
     armElbow(S0,T,pole,A[side],a,c,_ae,_aw); _af.subVectors(_aw,_ae).normalize();                       // the fist: out of the trunk, off his own chin
     const gc=_aq.copy(_aw).addScaledVector(_af,0.09*k); let d=hullPen(H,gc,rg,true); if(d>0.001) T.add(_hd); else { const w=hullPen(H,_aw,ra*1.15,true); if(w>0.001) T.add(_hd); }
-    if(Hh){ _apen.subVectors(gc,Hh); const L=_apen.length(), R=(own?0.140:0.152)*k; if(L<R&&L>1e-4) T.addScaledVector(_apen,(R-L)/L); }
+    let hp=0; if(Hh){ if((hp=headPush(gc,(own?0.048:0.060)*k,k,_hq2))>0.0008) T.add(_hv); else if(headPush(_aw,ra,k,_hq2)>0.002) T.add(_hv); else if(headPush(_at.lerpVectors(_ae,_aw,0.6),ra,k,_hq2)>0.004) T.addScaledVector(_hv,1.3); }
     let best=A[side], bs=1e9; for(const q of _ANG){ const s=pen(q)*14+Math.abs(q)*0.05+Math.abs(q-A[side])*0.05; if(s<bs){ bs=s; best=q; } if(q===0&&bs<0.004) break; }          // the elbow: the smallest swing that clears the ribs
     A[side]+=(best-A[side])*(it===0? 1-Math.exp(-dt*30) : 0.55);
-    armElbow(S0,T,pole,A[side],a,c,_ae,_aw); let wd=0; for(const u of [0.25,0.5,0.75]){ const q=hullPen(H,_at.lerpVectors(_ae,_aw,u),ra,true); if(q>wd){ wd=q; _apen.copy(_hd).multiplyScalar(1/Math.max(0.45,u)); } } if(wd>0.002) T.addScaledVector(_apen,1); else if(d<=0.001) break; }
+    armElbow(S0,T,pole,A[side],a,c,_ae,_aw); let wd=0; for(const u of [0.25,0.5,0.75]){ const q=hullPen(H,_at.lerpVectors(_ae,_aw,u),ra,true); if(q>wd){ wd=q; _apen.copy(_hd).multiplyScalar(1/Math.max(0.45,u)); } } if(wd>0.002) T.addScaledVector(_apen,1); else if(d<=0.001&&hp<=0.0008) break; }
   _ad.subVectors(T,S0).normalize(); _ap.copy(pole).addScaledVector(_ad,-pole.dot(_ad)); if(_ap.lengthSq()>1e-6&&Math.abs(A[side])>1e-3){ _ap.normalize().applyAxisAngle(_ad,A[side]); pole.copy(_ap); }
 }
 
@@ -4434,10 +4470,10 @@ function hurtHim(b, at, hd, imp, body, up){
 const hurtLocked=b=>(b._lock||0)>0;
 function hurtTick(b,dt){ if(b._lock>0) b._lock-=dt; const h=b._hurt, S=b._ph; if(b._stum){ const q=b._stum; q.t+=dt; const e=1-q.t/q.dur; if(e<=0||b.down) b._stum=null; else { const s=Math.sin(q.t*11)*q.s; b.kb.x+=(q.x*2.6+q.z*s*3.2)*q.q*e*dt; b.kb.z+=(q.z*2.6-q.x*s*3.2)*q.q*e*dt; } }
   if(!h) return; h.t+=dt; if(h.t>=h.dur||b.down){ b._hurt=null; if(S) S.bias=null; return; }
-  const u=h.t/h.dur, w=h.w=_ss(0,0.09,h.t)*(1-_ss(0.42,1,u)), q=h.sev*w, st=phState(b), B=st.bias||(st.bias=[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]); st.on=Math.max(st.on,1); const x=clamp(h.x,-1,1), late=_ss(0.40,0.75,u)*(1-_ss(0.85,1,u))*h.sev;
-  if(h.body){ B[1][0]=0.40*q; B[2][0]=0.34*q; B[1][2]=-h.side*0.20*q; B[2][2]=-h.side*0.14*q; B[2][1]=h.side*0.16*q; B[3][0]=0.10*q; B[4][0]=-0.12*q; B[0][0]=0.10*q; st.dipB=0.085*q; }          // folds over the glove, elbow clamps the ribs
-  else if(h.up){ B[1][0]=-0.24*q; B[2][0]=-0.26*q+0.12*late; B[3][0]=-0.20*q; B[4][0]=-0.16*q+0.2*late; B[1][2]=-x*0.10*q; st.dipB=0.04*q+0.03*late; }                                              // lifted, arched, then the knees give
-  else { const bk=clamp(-h.z,0,1), sd=Math.abs(x); B[1][0]=(-0.24*bk)*q+0.18*late; B[2][0]=(-0.22*bk)*q+0.16*late; B[1][2]=-x*0.24*q; B[2][2]=-x*0.24*q; B[2][1]=x*0.42*q; B[1][1]=x*0.18*q; B[3][1]=x*0.22*q; B[4][1]=x*0.34*q; B[4][2]=-x*0.22*q; B[3][0]=-0.10*bk*q+0.08*late; B[4][0]=-0.14*bk*q+0.12*late; st.dipB=(0.03+0.03*sd)*q+0.03*late; }
+  const u=h.t/h.dur, w=h.w=_ss(0,0.09,h.t)*(1-_ss(0.42,1,u)), q=h.sev*w, st=phState(b), B=st.bias||(st.bias=[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]]); st.on=Math.max(st.on,1); for(const r of B) r[0]=r[1]=r[2]=0; const x=clamp(h.x,-1,1), late=_ss(0.40,0.75,u)*(1-_ss(0.85,1,u))*h.sev;
+  if(h.body){ B[1][0]=0.31*q; B[2][0]=0.26*q; B[1][2]=-h.side*0.20*q; B[2][2]=-h.side*0.14*q; B[2][1]=h.side*0.16*q; B[3][0]=0.10*q; B[4][0]=-0.12*q; B[0][0]=0.10*q; st.dipB=0.065*q; }          // folds over the glove, elbow clamps the ribs
+  else if(h.up){ B[1][0]=-0.18*q; B[2][0]=-0.19*q+0.12*late; B[3][0]=-0.20*q; B[4][0]=-0.16*q+0.2*late; B[1][2]=-x*0.10*q; st.dipB=0.04*q+0.03*late; }                                              // lifted, arched, then the knees give
+  else { const bk=clamp(-h.z,0,1), sd=Math.abs(x); B[1][0]=(-0.17*bk)*q+0.18*late; B[2][0]=(-0.15*bk)*q+0.16*late; B[1][2]=-x*0.24*q; B[2][2]=-x*0.24*q; B[2][1]=x*0.42*q; B[1][1]=x*0.18*q; B[3][1]=x*0.22*q; B[4][1]=x*0.34*q; B[4][2]=-x*0.22*q; B[3][0]=-0.10*bk*q+0.08*late; B[4][0]=-0.14*bk*q+0.12*late; st.dipB=(0.03+0.03*sd)*q+0.03*late; }
   if(h.sev>0.6&&!h.body){ const wob=Math.sin(h.t*12+h.ph)*0.11*q; B[0][2]+=wob; B[1][2]-=wob*1.3; B[2][2]-=wob*0.6; }                                                                                      // the ground is moving
   if(h.sev>0.3&&h.sev<0.95&&!h.body&&u>0.62&&h.r[0]<0.5) B[4][1]+=Math.sin((u-0.62)*42)*0.16*(1-u)/0.38; }                                                                                                 // shakes it off
 // where the hands go: forward, up, out (added to the guard)
@@ -4664,7 +4700,7 @@ function lifePose(b, dt, r, opp){
   if(b.punch){ const P=b.punch, k=P.key, u=clamp(P.t/P.dur,0,1), pk=PUNCH_ANIM[k].peak, w=clamp(punchW(k,clamp(u+0.075,0,1),P.v),-0.3,1.12), W=Math.max(0,w), lo=punchLoad(k,u)*(1+0.7*(P.v&&P.v.load||0)), bd=(P.v&&P.v.body)||1, M=LIFE_PUNCH[k];
     if(M){ ox+=(M[0]*lo+M[3]*W)*bd; oz+=(M[1]*lo+M[4]*W)*bd; dip+=(M[2]*lo+M[5]*W); } }
   // ---- height of the stance ----
-  const gs=b.def.guardStyle, lowW=(b._portrait? 0 : gs==='peekaboo'?0.085: gs==='compact'?0.075: gs==='lowhands'?0.035: gs==='shell'?0.05: 0.060)*box - rx*0.012 + tired*0.012*box; L.low+=(lowW-L.low)*(1-Math.exp(-dt*5));
+  const gs=b.def.guardStyle, lowW=(b._portrait? 0 : gs==='peekaboo'?0.045: gs==='compact'?0.045: gs==='lowhands'?0.030: gs==='shell'?0.040: 0.045)*box - rx*0.012 + tired*0.012*box; L.low+=(lowW-L.low)*(1-Math.exp(-dt*5));
   if(rx>0 && !b.celebrate){ const lk=r.head[1]-REST.head[1], la=Math.abs(lk), look=(la<0.55? lk : Math.sign(lk)*Math.max(0,1.1-la))*0.8-lk*0.45;      // he looks at the other man, but not over his own back
     for(const n in RELAX){ const q=r[n], z=RELAX[n]; for(let i=0;i<3;i++) q[i]=q[i]+(z[i]+(n==='head'&&i===1?look:0)+(q[i]-REST[n][i])*0.45-q[i])*rx; } ox*=1-rx*0.35; oz*=1-rx*0.6;
     r.spine[0]+=0.02*rx*Math.min(1,Math.hypot(vf,vs)); }
@@ -4676,9 +4712,9 @@ function lifePose(b, dt, r, opp){
     const o=h.tz>0.065?19:9.5; for(const [k,v,g] of [['x','vx','tx'],['y','vy','ty'],['z','vz','tz']]){ h[v]+=(o*o*(h[g]-h[k])-1.35*o*h[v])*dt; h[k]+=h[v]*dt; } }
 }
 // [side, forward, down] while loading, then the same at full drive (metres of pelvis travel over planted feet)
-const LIFE_PUNCH={ jab:[0.012,-0.012,0.008, -0.004,0.050,0.012], low:[0.01,-0.01,0.03, 0,0.05,0.09], cross:[0.022,-0.025,0.014, -0.030,0.062,0.020],
-  lhook:[-0.034,0.020,0.022, 0.034,0.006,0.012], rhook:[0.034,-0.024,0.024, -0.036,0.040,0.018], lupper:[-0.030,0.010,0.062, 0.012,0.030,-0.018], rupper:[0.030,-0.018,0.066, -0.026,0.040,-0.016],
-  lbody:[-0.040,0.010,0.060, 0.010,0.034,0.085], rbody:[0.034,-0.016,0.060, -0.030,0.046,0.085] };
+const LIFE_PUNCH={ jab:[0.012,-0.020,0.010, -0.004,0.085,0.018], low:[0.01,-0.02,0.03, 0,0.08,0.10], cross:[0.028,-0.050,0.022, -0.040,0.125,0.034],
+  lhook:[-0.048,0.014,0.034, 0.050,0.050,0.022], rhook:[0.044,-0.048,0.036, -0.050,0.092,0.030], lupper:[-0.036,0.000,0.080, 0.018,0.058,-0.022], rupper:[0.036,-0.030,0.086, -0.034,0.080,-0.020],
+  lbody:[-0.050,0.004,0.070, 0.016,0.066,0.082], rbody:[0.042,-0.030,0.070, -0.038,0.088,0.082] };
 // inertia: what the trunk and the skull do when the hips speed up, stop or turn underneath them (feeds the same springs as the blows)
 function lifeInertia(b, dt){ const L=b._life; if(!L||dt<1e-4||b.isRef) return; const p=b.root.position;
   if(!L.pp||Math.hypot(p.x-L.pp.x,p.z-L.pp.z)>0.35||G.replay){ L.pp=p.clone(); L.pv.set(0,0,0); L.pa.set(0,0,0); L.py=b._yaw||0; L.yr=0; return; }
@@ -4746,7 +4782,7 @@ function updateReferee(dt){
   const ref=G.referee; if(!ref) return;
   const you=player(), foe=ai(); if(!you||!foe) return;
   if(G.state==='result' && G.celebrant && G.mode!=='guest'){ const l=G.celebrant===you? foe : you; l.punch=l.nextPunch=null; l.fidget=null; l.blocking=false;
-    if(!l.down && !l.sitting){ const c=cornerFor(l), q={x:c.x*0.86,z:c.z*0.86}, w=G.celebrant.pos; if((l._offT=(l._offT||0)+dt)>0.8){ const there=stepToward(l,q.x,q.z,0.85,dt); l.faceTarget(there? {x:w.x*0.3,z:w.z*0.3} : q); } } }
+    if(!l.down && !l.sitting){ const w=G.celebrant.pos, c0=cornerFor(l), wf=G.celebrant; if(G._ceW===wf&&G._ceV!=null&&!wf.down){ const e=Math.atan2(Math.sin(G._ceV-wf.facing),Math.cos(G._ceV-wf.facing)); wf.facing+=clamp(e,-1,1)*Math.min(1,dt*2.2); } if(!l._offC||l._offT===0||l._offT==null){ let bs=1e9; for(const [sx,sz] of [[1,1],[-1,-1],[1,-1],[-1,1]]){ const x=sx*1.8, z=sz*1.8, s=Math.hypot(l.pos.x-x,l.pos.z-z)+(Math.hypot(w.x-x,w.z-z)<2?9:0)+(x===c0.x&&z===c0.z?-1:0); if(s<bs){ bs=s; l._offC={x,z}; } } } const c=l._offC, q={x:c.x*0.86,z:c.z*0.86}; if((l._offT=(l._offT||0)+dt)>0.8){ const there=stepToward(l,q.x,q.z,0.85,dt); l.faceTarget(there? {x:w.x*0.3,z:w.z*0.3} : q); } } }
   ref.bob+=dt*3.0;
   const mid=tmp.set((you.pos.x+foe.pos.x)/2,0,(you.pos.z+foe.pos.z)/2);
   const dx=foe.pos.x-you.pos.x, dz=foe.pos.z-you.pos.z, len=Math.max(Math.hypot(dx,dz),0.001);
@@ -4761,7 +4797,8 @@ function updateReferee(dt){
     const vx=cx-camera.position.x, vz=cz-camera.position.z, vl=Math.hypot(vx,vz)||1;
     const off=Math.acos(clamp((vx*cf.x+vz*cf.z)/vl,-1,1));                       // angle away from the lens axis
     const prev=ref._goal? Math.hypot(cx-ref._goal.x, cz-ref._goal.z) : 0;
-    const score=off - 0.35*prev - (vl<1.2? 2 : 0);
+    let cov=0; for(const f of [you,foe]){ const fx=f.pos.x-camera.position.x, fz=f.pos.z-camera.position.z, fl=Math.hypot(fx,fz)||1, al=(vx*fx+vz*fz)/fl, pe=Math.abs(vx*fz-vz*fx)/fl; if(al>0&&al<fl+0.25) cov+=Math.max(0,0.95-pe)*3.2; cov+=Math.max(0,1.25-Math.hypot(cx-f.pos.x,cz-f.pos.z))*1.6; }
+    const score=Math.min(off,0.9) - 0.35*prev - (vl<1.2? 2 : 0) - cov;
     if(score>best){ best=score; tx=cx; tz=cz; } }
   ref._goal={x:tx,z:tz};
   if(ref.boxer){                                  // real referee: walks (speed-limited, real steps) instead of gliding
@@ -4773,7 +4810,7 @@ function updateReferee(dt){
       tx=w.pos.x-w.pos.x/d*0.62+w.pos.z/d*0.12; tz=w.pos.z-w.pos.z/d*0.62-w.pos.x/d*0.12; }
     else if(G.state==='ringwalk' && G.walkin && (G.walkin.phase==='center'||G.walkin.phase==='back')){ tx=-0.8; tz=0; }   // between them for the instructions (far side from the lens)
     const dx=tx-b.pos.x, dz=tz-b.pos.z, dist=Math.hypot(dx,dz);
-    if(dist>(kd?0.05:0.3)){ const k=Math.min(1,(kd?2.6:1.5)*dt/dist); b.pos.x+=dx*k; b.pos.z+=dz*k; b.moving=Math.min(1,dist*2.5); }
+    if(dist>(kd?0.05:0.3)){ const k=Math.min(1,(kd?2.6:1.9)*dt/dist); b.pos.x+=dx*k; b.pos.z+=dz*k; b.moving=Math.min(1,dist*2.5); }
     if(kd){ const d=G.knockdownActor, c=(d.realB&&d.realB.Hips)? d.realB.Hips.getWorldPosition(tmp2) : d.pos;
       b.faceTarget(c); b._chop=Math.pow((G.countT%0.95)/0.95,0.65); b._look=0; }
     else if(G.state==='result' && G.celebrant){ b.faceTarget({x:0,z:-4}); b._chop=undefined; b._look=0; }
@@ -4842,7 +4879,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
   let zone=1;
   if(p.body){ zone = 1.0; }
   else { zone = D.up? 1.25 : (p.key==='cross'||p.key==='rhook'? 1.15:1.0); }
-  let dmg = pwr*zone*12*mult*(D.power>0.75? 0.93+0.24*(p0.v&&p0.v.load||0) : 1);          // lower base = fighters take more punishment before dropping (FNC-style)
+  let dmg = pwr*zone*(p.body?10.5:11.8)*mult*(D.power>0.75? 0.93+0.24*(p0.v&&p0.v.load||0) : 1);          // lower base = fighters take more punishment before dropping (FNC-style)
   // chin resistance — but accumulated head trauma erodes it: the same shot in round 10 hurts more than in round 1
   const wear = clamp(def._cumHead/340, 0, 0.40);
   if(p0.pw!=null) dmg=pwDmg(att,p0,blocked||hz==='guard'); else if((def._frz||0)>0) dmg*=1.4;   // superpower · a frozen man cannot ride the punch
@@ -4907,7 +4944,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
     att.kb.addScaledVector(fdir, clamp(dmg*0.045,0,0.5)); { const q=phState(att); q.dipV+=clamp(dmg*0.05,0,0.45)*(D.power>0.75?1:0.3); q.on=1.6; } camKick(hd,dmg,p.key);                        // the puncher drives through the shot
     if(p.body) def.react('body', push, power, false);
     else def.react(((def.stun>48 || dmg>9) && !p0.graze)?'stagger':'light', push, power, D.up);
-    if(dmg>3) G.hitStop = clamp(0.012 + dmg*0.0112, 0.02, 0.17);              // impact freeze grows with the blow
+    if(dmg>5) G.hitStop = clamp(dmg*0.0045, 0.02, 0.07);              // impact freeze grows with the blow
     if(!G.debugCam) camera.fov -= clamp(dmg*0.32,0,5.5);                        // the lens 'punches in' and eases back
   } else {
     def.recoil.add(fdir.clone().multiplyScalar(clamp(dmg*0.008,0,0.05)));
@@ -5269,7 +5306,7 @@ function humanInput(slot){
   inp.f=clamp(inp.f,-1,1); inp.s=clamp(inp.s,-1,1); return inp; }
 function humanPunch(slot,key){
   if(G.mode==='guest'){ netSend({t:'p',k:key}); guestPunch(key); return; }
-  const b=G.fighters[slot]; if(b && !b.down && G.state==='fight' && !G.paused) b.startPunch(key); }
+  const b=G.fighters[slot]; if(b && !b.down && G.state==='fight' && !G.paused) wantPunch(b,key); }
 function humanClinch(slot){
   if(G.mode==='guest'){ netSend({t:'c'}); return; }
   if(G.state==='fight' && !G.paused && G.fighters[slot]) startClinch(G.fighters[slot]); }
@@ -5358,7 +5395,7 @@ const NET={peer:null, conn:null, mq:null, mqs:[], via:null, role:null, paired:fa
 // TWO WAYS TO CONNECT: first a DIRECT link between the two devices (WebRTC — fastest). Many routers, school/company
 // networks and phone networks block that, so after a few seconds the game falls back to a RELAY: both devices talk
 // through a free public message server (MQTT over a secure websocket). A little more delay, but it gets through.
-const NET_V=9;                                   // bump whenever the online protocol changes
+const NET_V=10;                                   // bump whenever the online protocol changes
 const MQ_URLS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
 function netOpen(){ return NET.via==='p2p'? !!(NET.conn && NET.conn.open) : NET.via==='mq'? !!(NET.mq && NET.mq.connected && NET.paired) : false; }
 function mqTopic(side){ return 'fnlegacy/v1/'+NET.code+'/'+side; }
@@ -5468,7 +5505,7 @@ async function joinOnline(code){
     if(NET.paired || NET.role!=='guest' || NET.code!==code) return;
     netStatus('⏳ Direkte Verbindung blockiert — verbinde über den Server…');
     const got=new Promise(r=>{ NET._welcome=r; });                       // ask on every relay at once: the quickest answer wins
-    for(const url of MQ_URLS) mqClient(url,'g','h').then(c=>{ if(NET.role!=='guest'||NET.code!==code||(NET.paired&&NET.mq)){ c.end(true); return; } NET.mqs.push(c); c.on('message',(t,msg)=>netRecv(msg,'mq',c)); c.publish(mqTopic('h'),mqEncode({t:'join'}),{qos:0}); setTimeout(()=>{ if(!NET.paired&&c.connected) c.publish(mqTopic('h'),mqEncode({t:'join'}),{qos:0}); },2500); }).catch(()=>{});
+    for(const url of MQ_URLS) mqClient(url,'g','h').then(c=>{ if(NET.role!=='guest'||NET.code!==code||(NET.paired&&NET.mq)){ c.end(true); return; } NET.mqs.push(c); c.on('message',(t,msg)=>netRecv(msg,'mq',c)); if(url===MQ_URLS[0]) c.publish(mqTopic('h'),mqEncode({t:'join'}),{qos:0}); setTimeout(()=>{ if(!NET.paired&&c.connected) c.publish(mqTopic('h'),mqEncode({t:'join'}),{qos:0}); },2500); }).catch(()=>{});
     await Promise.race([got,new Promise(r=>setTimeout(()=>r(false),9000))]);
     if(!NET.paired) netStatus('❌ Kein Spiel mit diesem Code gefunden. Stimmt der Code? Ist das Spiel beim anderen noch offen?');
   }, window.__noP2P? 200 : 4000);
@@ -5488,7 +5525,7 @@ function netLeave(silent){
 function netOnData(m){
   if(G.mode==='host'){
     if(m.t==='i'){ if(m.q&&m.q<(NET.iq||0)) return; NET.iq=m.q||0; } if(m.t==='i') NET.inp={f:+m.f||0, s:+m.s||0, block:!!m.b, dodge:!!m.d};
-    else if(m.t==='p'){ const b=ai(); if(b && !b.down && G.state==='fight' && !G.paused && PUNCHES[m.k]) b.startPunch(m.k); }
+    else if(m.t==='p'){ const b=ai(); if(b && !b.down && G.state==='fight' && !G.paused && PUNCHES[m.k]) wantPunch(b,m.k); }
     else if(m.t==='c'){ if(G.state==='fight' && !G.paused && ai()) startClinch(ai()); }
     else if(m.t==='m') humanMash(1);
     return; }
@@ -5928,7 +5965,7 @@ function moveHuman(you, opp, inp, dt){
   if(!you||!opp||you.down||G.state!=='fight'||G.paused) return;
   if(pwBusy(you)){ you.blocking=false; return; }
   if(G.clinch){ you.blocking=false; return; }
-  you.blocking = !!inp.block;                      // Block = hold SPACEBAR / R1
+  you.blocking = !!inp.block && !you._want && !(you.punch && you.punch.t/you.punch.dur<you.punch.anim.peak+0.25); if(you.blocking&&you.punch) you.punch=null;                      // Block = hold SPACEBAR / R1
   // SCREEN-RELATIVE basis (side camera: opponent is always screen-right)
   const d=tmp.copy(opp.pos).sub(you.pos).setY(0);
   if(d.lengthSq()<1e-5) d.set(0,0,1); d.normalize();
@@ -5953,21 +5990,21 @@ function moveHuman(you, opp, inp, dt){
   // left↔right instantly. Velocity eases toward the desired direction (heavy to start, heavier to reverse).
   const moving = mv.lengthSq()>0;
   // heavy men move deliberately; throwing a punch roots you to the spot
-  const maxSp = (you.blocking?0.75 : (you.stamina<20?0.9:1.25)) * (you.punch?0.35:1);
+  const maxSp = (you.blocking?0.75 : (you.stamina<20?1.0:1.38)) * (you.punch?0.5:1);
   const spd = (dodging?1.8:1)*maxSp;
   let wx=0, wz=0;
   if(moving){ const L=Math.hypot(mv.x,mv.z), a=Math.min(1,L); wx=mv.x/L*spd*a; wz=mv.z/L*spd*a; }   // a half-pushed stick = a half step
   if(!you.moveVel) you.moveVel=new THREE.Vector3();
-  const accel = dodging?14 : (moving?4.0:11);                      // slow to get going, quick to plant (stop)
+  const accel = moving?7.5:9;                      // slow to get going, quick to plant (stop)
   const f=clamp(accel*dt,0,1);
   you.moveVel.x += (wx - you.moveVel.x)*f;
   you.moveVel.z += (wz - you.moveVel.z)*f;
   // the body advances in STEP PULSES (only while a foot is travelling), not as a constant glide
-  const LF=you._life, pulse=LF? clamp(LF.pulse/Math.max(0.5,LF.avg),0.45,1.6) : 1;
+  const LF=you._life, pulse=LF? 1+(clamp(LF.pulse/Math.max(0.5,LF.avg),0.45,1.6)-1)*0.22 : 1;
   you.pos.x += you.moveVel.x*dt*pulse; you.pos.z += you.moveVel.z*dt*pulse;
   const speed=Math.hypot(you.moveVel.x, you.moveVel.z);
   you.moving = clamp(speed/maxSp, 0, 1);
-  if(speed>0.1) you.stamina=clamp(you.stamina - dt*(dodging?2.4:1.0)*you.moving, 0,100);
+  
   clampToRing(you); maintainSeparation(you,opp);
   you.faceTarget(opp.pos);
 }
@@ -6158,7 +6195,7 @@ function aiThink(me,opp,dt){
   // how the fight stands
   const prog=G.rounds>1? (G.round-1)/(G.rounds-1) : 0.5, pace=lerp(S.pace[0],S.pace[1],prog), last10=G.clock<11, lastR=G.round===G.rounds;
   let card=0; for(const s of G.scores||[]) card+=(me===player()?1:-1)*((s.ys||0)-(s.os||0)); const behind=card<0&&prog>0.4, ahead=card>1&&prog>0.6;
-  const hurt=me.headHP<30||me.bodyHP<25||me.stun>52, gassed=me.stamina<30, trouble=(hurt&&me.stun>32)||me.stun>60;
+  const hurt=me.headHP<30||me.bodyHP<25||me.stun>52, gassed=(me._gas= me.stamina<(me._gas? 50 : 30)), trouble=(hurt&&me.stun>32)||me.stun>60;
   const finish=!trouble&&!gassed&&(opp.stun>50||opp.headHP<32||(opp.bodyHP<22)||pwBusy(opp)), holds=me._pow!=null, fears=opp._pow!=null;
   if(M.circ===undefined) M.circ=Math.random()<0.5?-1:1; if(Math.random()<dt*0.22) M.circ*=-1;
   M.fearT=fears? (M.fearT||0)+dt : 0;
@@ -6191,7 +6228,7 @@ function aiThink(me,opp,dt){
   }
   // ---- 2. the feet (heavy men need longer to get going) ----
   sp*=me.punch?0.35:1; if(!me.moveVel) me.moveVel=new THREE.Vector3(); const wantV=mv.lengthSq()>1e-6? mv.normalize().multiplyScalar(sp) : mv.set(0,0,0), acc=5.2*Math.sqrt(85/(D.weightKg||85));
-  me.moveVel.lerp(wantV,clamp((wantV.lengthSq()>0?acc:acc*2.2)*dt,0,1)); const LF=me._life, pulse=LF? clamp(LF.pulse/Math.max(0.5,LF.avg),0.45,1.6) : 1; me.pos.addScaledVector(me.moveVel,dt*pulse); me.moving=clamp(me.moveVel.length()/Math.max(sp,0.5),0,1);
+  me.moveVel.lerp(wantV,clamp((wantV.lengthSq()>0?acc:acc*2.2)*dt,0,1)); const LF=me._life, pulse=LF? 1+(clamp(LF.pulse/Math.max(0.5,LF.avg),0.45,1.6)-1)*0.22 : 1; me.pos.addScaledVector(me.moveVel,dt*pulse); me.moving=clamp(me.moveVel.length()/Math.max(sp,0.5),0,1);
   clampToRing(me); maintainSeparation(me,opp); me.faceTarget(opp.pos);
 
   // ---- 3. his punch is coming: one decision per punch, after a human reaction time ----
@@ -6260,6 +6297,13 @@ function cycleCam(){ const list = G.state==='fight'? [0,6,5,2,3,1] : [0,1,2,3,4,
 function keepCam(i){ G.preferredCam=i; try{ localStorage.setItem('fn_cam2',i); }catch(e){} }
 function updateCamTag(){ $('#camtag').textContent='CAM · '+G.camNames[G.cam]; }
 
+function celebAngle(dt,far){ const c=G.celebrant, w=c.pos, D=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))), ob=[];
+  if(G.referee&&G.referee.root) ob.push(G.referee.root.position); for(const f of G.fighters) if(f&&f!==c) ob.push(f.pos);
+  if(G._ceW!==c){ G._ceW=c; G._ceA=null; G._ceV=null; } let best=0, bs=1e9;
+  for(let i=0;i<36;i++){ const a=i/36*Math.PI*2, cx=clamp(w.x+Math.sin(a)*2.5,-2.45,2.45), cz=clamp(w.z+Math.cos(a)*2.5,-2.45,2.45), L=Math.hypot(cx-w.x,cz-w.z)||1e-3, ux=(cx-w.x)/L, uz=(cz-w.z)/L; let s=D(a,c.facing)*0.35+Math.max(0,2.3-L)*2.2;
+    for(const o of ob){ const dx=o.x-w.x, dz=o.z-w.z, al=clamp(dx*ux+dz*uz,0,L+0.5), pe=Math.hypot(dx-ux*al,dz-uz*al); if(al>0.02) s+=Math.max(0,0.85-pe)*7; s+=Math.max(0,1.5-Math.hypot(o.x-cx,o.z-cz))*5; }
+    if(G._ceV!=null) s+=D(a,G._ceV)*0.3; if(s<bs){ bs=s; best=a; } }
+  G._ceV=best; if(G._ceA==null||D(best,G._ceA)>1.5) G._ceA=best; G._ceA+=Math.atan2(Math.sin(best-G._ceA),Math.cos(best-G._ceA))*(1-Math.exp(-dt*1.8)); return G._ceA+Math.sin(G.t*0.4)*0.14; }
 function updateCamera(dt){
   G._lens=(G._lens||0)*Math.exp(-dt*9); if(gradePass) gradePass.uniforms.uHit.value=G._lens<0.02?0:G._lens;
   const you=player(), opp=ai();
@@ -6300,7 +6344,7 @@ function updateCamera(dt){
         camPos.add(you.headRecoil.clone().multiplyScalar(0.3));
         break; }
       case 4: { // cinematic / KO low angle / celebration
-        if(G.celebrant){ const w=G.celebrant.pos, far=clamp((Math.hypot(w.x,w.z)-0.35)/0.7,0,1), a=far>0? Math.atan2(-w.x,-w.z)+Math.sin(G.t*0.35)*(1.25-0.5*far) : G.t*0.4;       // low, looking up at the champ + belt
+        if(G.celebrant){ const w=G.celebrant.pos, far=clamp((Math.hypot(w.x,w.z)-0.35)/0.7,0,1), a=celebAngle(dt,far);       // low, looking up at the champ + belt
           camPos.set(clamp(w.x+Math.sin(a)*2.5,-2.45,2.45), G.matTop+0.7, clamp(w.z+Math.cos(a)*2.5,-2.45,2.45));
           look.copy(G.celebrant.pos); look.y=G.matTop+1.45; break; }
         // knockdown: slow low orbit around where the body actually LIES (its hips), kept inside the ropes
@@ -6641,7 +6685,7 @@ function beginRound(){
       const wH=clamp(f._cumHead/360,0,0.55), wB=clamp(f._cumBody/360,0,0.50);
       f.headMax=clamp((f.headMax??100)+5*(1-wH),0,100); f.bodyMax=clamp((f.bodyMax??100)+5*(1-wB),0,100);
       f.headHP=clamp(f.headHP+30*(1-wH),0,f.headMax); f.bodyHP=clamp(f.bodyHP+30*(1-wB),0,f.bodyMax);
-      f.stamina=clamp(f.stamina+55*(1-wB*0.6),0,100); f.stun=0; f.balance=100;
+      f.stamina=clamp(f.stamina+80*(1-wB*0.5),0,100); f.stun=0; f.balance=100;
       // #3 cutman works the swelling down a little; the hands rest more — but the damage doesn't fully heal
       for(const k in f.dmgZone){ f.dmgZone[k]*= (k==='lHand'||k==='rHand')?0.5:0.80; } } }
   refreshHUD();
@@ -6876,25 +6920,25 @@ function updateFightTimer(dt){
 
 let fpsAcc=0, fpsN=0;
 function dynRes(raw){
-  if(isLowGfx() || !G._basePR || raw>0.1 || raw<=0 || document.hidden) return;      // hidden tabs / hitches don't count
-  const D=G._dyn||(G._dyn={ema:1/60, t:0, cool:3});
-  D.ema+=(raw-D.ema)*0.05; D.t+=raw; D.cool-=raw;
-  if(D.cool>0) return;
-  let sc=G._resScale||1;
-  let down=false;
-  if(D.ema>1/48 && sc>0.72){ sc=Math.max(0.72, sc-0.08); down=true; }   // under ~48 fps: a little smaller
-  else if(D.ema<1/58 && sc<1) sc=Math.min(1, sc+0.04);                 // smooth again: back up, gently
-  else return;
-  G._resScale=Math.round(sc*100)/100; sc=G._resScale; D.cool=down? 6 : 2.5;   // after a step down, wait longer before trying higher
-  renderer.setPixelRatio(G._basePR*sc); renderer.setSize(vpW(), vpH());
-  if(composer){ composer.setPixelRatio(G._basePR*sc); composer.setSize(vpW(), vpH()); }
-}
+  if(isLowGfx() || !G._basePR || raw>0.25 || raw<=0 || document.hidden) return;      // hidden tabs / hitches don't count
+  const D=G._dyn||(G._dyn={n:0,s:0,cool:1.2,up:0,cap:1}); D.cool-=raw; if(D.cool>0){ D.n=D.s=0; return; } D.n++; D.s+=raw; if(D.s<1) return;
+  const avg=D.s/D.n, sc=G._resScale||1; D.n=D.s=0; let to=sc;
+  if(D.was){ const w=D.was; D.was=null; if(avg>w.avg*0.94){ setResScale(w.sc); D.lock=20; D.cap=1; D.cool=0.8; try{ localStorage.setItem('fn_res',G._resScale.toFixed(2)); }catch(e){} return; } }      // fewer pixels did not help: back to the sharp picture
+  if(D.lock>0) D.lock--;
+  if(avg>1/52 && sc>0.74 && !(D.lock>0)){ D.was={avg,sc}; to=Math.max(0.74, sc*clamp(Math.sqrt((1/60)/avg)*0.98,0.75,0.95)); D.cap=Math.max(0.74,sc-0.03); D.up=0; }
+  else if(avg<1/57 && sc<Math.min(1,D.cap)){ if(++D.up>6){ to=Math.min(1,D.cap,sc+0.05); D.up=0; } } else { D.up=0; }
+  G._half=avg>1/52||G._half&&avg>1/58;                                              // the shadows may take turns
+  if(Math.abs(to-sc)<0.015) return; setResScale(to); D.cool=0.8; try{ localStorage.setItem('fn_res',G._resScale.toFixed(2)); }catch(e){} }
+function setResScale(sc){ G._resScale=Math.round(sc*100)/100; const pr=G._basePR*G._resScale; if(composer){ composer.setPixelRatio(pr); composer.setSize(vpW(), vpH()); } renderer.setPixelRatio(pr); renderer.setSize(vpW(), vpH()); }
+function shadowTurn(){ const S=renderer.shadowMap; G._shN=(G._shN||0)+1; S.autoUpdate=!G._half; if(G._half&&(G._shN&1)) S.needsUpdate=true; }
+function evenStep(raw){ const T=G._stp||(G._stp={e:1/60,o:0}); if(!(raw>0)) return 0; if(raw>0.075){ T.o=0; return 0.05; }
+  T.e+=(raw-T.e)*(Math.abs(raw-T.e)>0.012?0.35:0.12); T.o=clamp(T.o+raw-T.e,-0.05,0.05); const g=T.o*0.15; T.o-=g; return clamp(T.e+g,0.001,0.05); }
 function animate(){
   requestAnimationFrame(animate);
-  const raw=clock.getDelta(), dt=Math.max(0,Math.min(raw,0.05)); G.t+=dt; dynRes(raw);
+  const raw=clock.getDelta(), dt=evenStep(raw); G.t+=dt; dynRes(raw); shadowTurn();
   // hit-stop: briefly freeze the action on heavy impacts so punches land with weight
   let gdt=dt;
-  if(G.hitStop>0){ G.hitStop-=dt; gdt=dt*0.10; }
+  if(G.hitStop>0){ G.hitStop-=dt; gdt=dt*0.30; }
   else if(G.koSlowmo>0){ G.koSlowmo-=dt; gdt=dt*0.28; }
   else if(G.pwSlow>0 && G.mode!=='guest'){ G.pwSlow-=dt; gdt=dt*0.36; }                     // a superpower stretches the moment   // flash-KO slow-motion
   G.dt=gdt;
@@ -6988,6 +7032,7 @@ function cycleFighter(side,dir){
   if(card){ card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap'); }
   const tb=$('#fnTable'); if(tb){ tb.classList.remove('swap'); void tb.offsetWidth; tb.classList.add('swap'); }
 }
+function roundsPref(){ if(!G.roundsPref){ let n=0; try{ n=+localStorage.getItem('fn_rounds'); }catch(e){} G.roundsPref=[1,3,5,8,10,12].includes(n)? n : 3; } return G.roundsPref; }
 function buildSelectUI(){
   if(!FIGHTERS.includes(G.you)) G.you=FIGHTERS[0];   // exhibition uses the real roster, not the story-only James
   if(!FIGHTERS.includes(G.opp)) G.opp=FIGHTERS[4];
@@ -6997,6 +7042,7 @@ function buildSelectUI(){
     el.innerHTML='<span>'+a.name+'</span>'; el.onclick=()=>{ G.arena=a; [...as.children].forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); };
     as.appendChild(el); });
   const ms=$('#modeStrip'); ms.innerHTML=''; [['Klassisch',false],['Superpower',true]].forEach(([t,v])=>{ const el=document.createElement('div'); el.className='fnchip'+(v?' pw':'')+(!!G.powerMode===v?' sel':''); el.textContent=t; el.onclick=()=>{ G.powerMode=v; [...ms.children].forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); renderSelect(); }; ms.appendChild(el); });
+  const rs=$('#rdStrip'); rs.innerHTML=''; [1,3,5,8,10,12].forEach(n=>{ const el=document.createElement('div'); el.className='fnchip'+(roundsPref()===n?' sel':''); el.textContent=n; el.onclick=()=>{ G.roundsPref=n; try{ localStorage.setItem('fn_rounds',n); }catch(e){} [...rs.children].forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); }; rs.appendChild(el); });
   const cs=$('#camStrip'); cs.innerHTML='';
   CAM_PRESETS.forEach(c=>{ const el=document.createElement('div'); el.className='fnchip'+(G.preferredCam===c.id?' sel':'');
     el.textContent=CAM_DE[c.id]||c.label; el.onclick=()=>{ keepCam(c.id); [...cs.children].forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); };
@@ -7693,7 +7739,7 @@ function wireMenus(){
   $('#btnPadTest').onclick=()=>{ const b=$('#padTest'); b.classList.toggle('on'); padTestDraw(); };
   $('#btnCtlBack').onclick=()=>show('scrTitle');
   $('#btnBack').onclick=()=>show('scrTitle');
-  $('#btnFight').onclick=()=>{ Audio.init();Audio.resume();
+  $('#btnFight').onclick=()=>{ G.rounds=roundsPref(); Audio.init();Audio.resume();
     G.you = (G.you===JAMES)? FIGHTERS[0] : G.you;     // exhibition never fields the story-only player
     buildArena(G.arena); fillTicker(); fillCtlBar();
     show(null);
