@@ -1111,6 +1111,8 @@
 #mvTag{font-family:var(--disp)!important;letter-spacing:.03em!important;padding:7px 20px 8px 18px!important;background:rgba(8,10,15,.86)!important;color:#f6c453!important;text-shadow:none!important;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);border-bottom:3px solid #e0263b}
 #mvTag.on{animation:mvTagB 1.7s cubic-bezier(.2,.9,.3,1)}
 @keyframes mvTagB{0%{opacity:0;clip-path:polygon(50% 0,50% 0,50% 100%,50% 100%)}12%{opacity:1}18%{clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}78%{opacity:1;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}100%{opacity:0;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}}
+.hitfeed.slip{color:#9fe3ff;font-size:19px;letter-spacing:.06em}
+@media (max-height:520px){ .hitfeed.slip{font-size:14px} }
 </style>
 </head>
 <body>
@@ -1239,7 +1241,8 @@
           <div class="kr"><span>Body hook left, right</span><em><kbd>←</kbd>+<kbd>↓</kbd> <kbd>→</kbd>+<kbd>↓</kbd></em></div>
           <div class="kr"><span>Straight to the body</span><em><kbd>↓</kbd></em></div>
           <div class="kr"><span>Block (hold)</span><em><kbd>Space</kbd></em></div>
-          <div class="kr"><span>Slip and lean</span><em><kbd>Shift</kbd>+<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></em></div>
+          <div class="kr"><span>Move the head (hold)</span><em><kbd>Shift</kbd>+<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></em></div>
+          <div class="kr"><span>Roll under, weave</span><em>hold <kbd>Shift</kbd>, <kbd>W</kbd> then <kbd>S</kbd></em></div>
           <div class="kr"><span>Clinch</span><em><kbd>E</kbd></em></div>
           <div class="kr hot"><span>Signature move</span><em><kbd>Q</kbd></em></div>
           <div class="kr hot"><span>Taunt</span><em><kbd>T</kbd></em></div>
@@ -1253,7 +1256,8 @@
           <div class="kr"><span>Uppercut left, right</span><em><kbd>L3</kbd><kbd>R3</kbd></em></div>
           <div class="kr"><span>To the body</span><em>hold <kbd>L1</kbd> + punch</em></div>
           <div class="kr"><span>Block</span><em><kbd>R1</kbd></em></div>
-          <div class="kr"><span>Slip and lean</span><em><kbd>L2</kbd> + left stick</em></div>
+          <div class="kr"><span>Move the head (hold)</span><em><kbd>L2</kbd> + left stick</em></div>
+          <div class="kr"><span>Roll under, weave</span><em>hold <kbd>L2</kbd>, stick side to side</em></div>
           <div class="kr"><span>Clinch</span><em><kbd>R2</kbd></em></div>
           <div class="kr hot"><span>Signature move</span><em>D-pad <kbd>↓</kbd></em></div>
           <div class="kr hot"><span>Taunt</span><em>D-pad <kbd>←</kbd><kbd>→</kbd></em></div>
@@ -1693,6 +1697,8 @@ const Audio = (()=> {
   function slam(q=1, head=false){ if(!ready||G.reelMode) return; const t=ctx.currentTime, j=0.92+R()*0.16; q=Math.max(0.05,Math.min(1.3,q)); const osc=(f0,f1,d,g0,at=0)=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(f0*j,t+at); o.frequency.exponentialRampToValueAtTime(f1,t+at+d*0.7); g.gain.setValueAtTime(0.0001,t+at); g.gain.exponentialRampToValueAtTime(Math.max(0.0002,g0),t+at+0.009); g.gain.exponentialRampToValueAtTime(0.0001,t+at+d); o.connect(g); g.connect(fx); o.start(t+at); o.stop(t+at+d+0.05); };
     osc(68,27,0.30+0.35*q,0.25+0.85*q); osc(131,58,0.14,0.22*q); osc(88,41,0.22,0.16*q,0.055+R()*0.02); if(q>.25) play('bodyH',.55*Math.min(1,q),.62,0,1800);
     burst(t,.3,'bandpass',900*j,.7,.30*q+.0002,.10); burst(t+.004,.3,'lowpass',240,.8,.55*q+.0002,.28); burst(t+.05,.3,'bandpass',2600*j,2.5,.035*q+.0002,.28); if(head){ osc(190,92,0.10,0.35); burst(t,.1,'bandpass',1500,1.2,.3,.05); } }
+  function clap(v=.6,x=0){ if(!ready||G.reelMode||!BUF.block) return; let pan=0; try{ if(G.state==='fight'||G.state==='ringwalk'){ const q=new THREE.Vector3(x,1.6,0).project(camera); pan=Math.max(-.35,Math.min(.35,q.x*.5)); } }catch(e){} play('block',.40*v,1.20+R()*.16,0,0,pan); play('arm',.16*v,1.42+R()*.2,.002,0,pan); }
+  function sniff(){ if(!ready||G.reelMode) return; const t=ctx.currentTime; burst(t,.12,'bandpass',2600,1.4,.05,.09); burst(t+.10,.12,'bandpass',3100,1.4,.035,.08); }
   function thud(power=1, miss=false){ if(!ready||G.reelMode) return; if(BUF.body) play(miss?'step':'body',(miss?.12:.55)*power,miss?.8:.72,0,miss?0:1400); }
   // fighter vocalisation — a short exhale/grunt (body shots = a deeper 'oof', effort punches = a sharp 'huh')
   function grunt(power=0.6, low=false){
@@ -1702,7 +1708,7 @@ const Audio = (()=> {
     burst(t,.3,'bandpass',low?900:1500,.9,.075*power,.17); }
   function bell(times=1){ if(!ready||!BUF.bell) return; for(let k=0;k<times;k++) play('bell',.38,1,k*.36); }
   function vol(o){ Object.assign(VOL,o); if(!ready) return; const t=ctx.currentTime; master.gain.setTargetAtTime(.95*VOL.master,t,.03); fx.gain.setTargetAtTime(VOL.fx,t,.03); if(voG) voG.gain.setTargetAtTime(VOL.voice,t,.03); cL=-1; }
-  return {init,resume,crowd,swell,slam,thud,bell,grunt,roar,hit,slowHit,step,daze,whoosh,ooh,announce,say,hush,talking,loadVoices,heart,vol,VOL,BUF,LOOPS,setRoom,KIND,punchBuf, get ready(){return ready;}, get ctx(){return ctx;}, get out(){return fx;}, get tap(){return ear;}};
+  return {init,resume,crowd,swell,slam,clap,sniff,thud,bell,grunt,roar,hit,slowHit,step,daze,whoosh,ooh,announce,say,hush,talking,loadVoices,heart,vol,VOL,BUF,LOOPS,setRoom,KIND,punchBuf, get ready(){return ready;}, get ctx(){return ctx;}, get out(){return fx;}, get tap(){return ear;}};
 })();
 
 /* =============================== SCENE ==================================== */
@@ -3228,7 +3234,7 @@ const MV={
   // Tyson: gloves on the cheeks, down through the knees and round in a U
   bobw:{d:1.95,i:.18,o:.26,cr:.6,b(r,e,t){ const a=_hz(t,1.2), q=_uq(t,2.4); r.knL[0]+=(.36+.36*(1-q))*e; r.knR[0]+=(.36+.36*(1-q))*e; r.thL[0]-=(.16+.16*(1-q))*e; r.thR[0]-=(.16+.16*(1-q))*e; r.spine[2]-=.30*a*e; r.chest[2]-=.13*a*e; r.head[2]+=.06*a*e; r.spine[0]+=(.13+.07*(1-q))*e; r.hips[2]+=.06*a*e; },h(c,s,e){ c.to('h',.145,-.15,.078,.9*e); }},
   // Fury: hands behind his back, the chin hung out: "hit me"
-  wiggle:{d:2.3,i:.24,o:.26,open:1,cr:.95,b(r,e,t){ const a=_hz(t,1.1), q=_hz(t,1.1,.9); r.spine[0]+=.15*e; r.spine[2]-=.24*a*e; r.chest[2]-=.11*q*e; r.head[2]+=.24*q*e; r.head[0]-=.14*e; r.hips[2]+=.07*a*e; r.knL[0]+=.20*e; r.knR[0]+=.20*e; },h(c,s,e){ c.to('p',-.16,.12,.06,e); c.el(-1,-.1,.75,e); },f:(t,e)=>[(.25+.2*Math.abs(_hz(t,2.2)))*e,0,0]},
+  wiggle:{d:2.3,i:.24,o:.26,open:1,cr:.95,b(r,e,t){ const a=_hz(t,1.1), q=_hz(t,1.1,.9); r.spine[0]+=.15*e; r.spine[2]-=.24*a*e; r.chest[2]-=.11*q*e; r.head[2]+=.24*q*e; r.head[0]-=.14*e; r.hips[2]+=.07*a*e; r.knL[0]+=.20*e; r.knR[0]+=.20*e; },h(c,s,e,t){ c.to('p',-.02+.05*_hz(t,1.1,s*.9),-.055,.295,e); c.el(-.75,.15,.8,e); },f:(t,e)=>[(.25+.2*Math.abs(_hz(t,2.2)))*e,0,0]},
   hipdance:{d:2.4,i:.25,o:.3,open:1,cr:.65,b(r,e,t){ const a=_hz(t,1.2); r.hips[1]+=.26*a*e; r.hips[2]+=.09*_hz(t,1.2,1.2)*e; r.spine[2]-=.11*a*e; r.chest[1]-=.24*a*e; r.head[2]+=.07*a*e; r.head[0]+=(-.06+.05*_hz(t,2.4))*e; r.knL[0]+=(.13+.09*Math.max(0,a))*e; r.knR[0]+=(.13+.09*Math.max(0,-a))*e; },h(c,s,e,t){ const a=_hz(t,1.2,s>0?Math.PI:0); c.to('c',.25+.07*a,-.32+.06*a,.24,e); c.el(-.4,-.8,.7,e); }},
   // Usyk: the little Cossack dance, knee up, arms swinging
   march:{d:2.2,i:.18,o:.26,open:1,feet:'march',hz:1.75,cr:.75,om:22,b(r,e,t,b){ const a=_hz(t,1.75); r.hips[2]+=.07*a*e; r.spine[2]-=.09*a*e; r.chest[1]+=.18*a*e; r.head[2]+=.08*a*e; r.spine[0]-=.05*e; r.knL[0]+=.10*e; r.knR[0]+=.10*e; b.bobY=(b.bobY||0)*(1-e)+.022*Math.abs(a)*e; b._mvS[0]=.012*Math.max(0,a)*e; b._mvS[1]=.012*Math.max(0,-a)*e; },h(c,s,e,t){ const a=_hz(t,1.75,s>0?0:Math.PI); c.to('h',.23+.13*a,-.42+.15*Math.max(0,a),.17-.05*Math.max(0,a),e); c.el(-.5,-.8,.6,e); }},
@@ -3285,9 +3291,10 @@ function mvBusy(b){ return !!(b.punch||b.evade||b.blocking||b.reaction||b.sittin
 const mvFeetOn=b=>!!(b.fidget&&MV[b.fidget.type]&&MV[b.fidget.type].feet), mvStill=b=>!!(b.fidget&&MV[b.fidget.type]&&MV[b.fidget.type].still);
 function mvStart(b,type,o){ const M=MV[type]; if(!M) return null; const fd={type,t:0,dur:M.d*(M.d>0.6?rand(0.92,1.1):1),e:0,sd:Math.random()<0.5?-1:1};
   if(type==='look'||type==='louder'||type==='kiss'||type==='flex'){ const c=type==='look'? cornerFor(b) : {x:b.pos.x*3+rand(-1,1),z:b.pos.z*3+rand(-1,1)}, a=Math.atan2(c.x-b.pos.x,c.z-b.pos.z)-b.facing; fd.sd=(Math.sin(a)>=0?1:-1)*(b.mirror||1); }      // his own people / the nearest stand
+  if(type==='slap'){ const q=_oppOf(b); fd.hs=q&&(q.mirror||1)!==(b.mirror||1)? -1 : 1; }
   return b.fidget=Object.assign(fd,o||{}); }
 function mvPick(b,opp){ const sc=mvScene(b), T=MV_SC[sc], P=mvOf(b), L=[]; let tot=0; const d=opp&&opp.pos? b.pos.distanceTo(opp.pos) : 9, tired=clamp((55-b.stamina)/55,0,1), bm=b.def.bounceMul||1, wv=b.def.weaveMul||1, walks=b.moving>0.35;
-  const put=(k,w)=>{ const M=MV[k]; if(!M||w<=0) return; if(sc==='fight'){ if(M.open&&(d<1.5||(opp&&opp.punch)||b.stun>30)) return; } if((M.st0||M.feet||M.still||k==='squat'||k==='bent')&&walks) return; if(k===b._mvL) w*=0.15;
+  const put=(k,w)=>{ const M=MV[k]; if(!M||w<=0) return; if(sc==='fight'){ if(M.open? (d<1.5||(opp&&opp.punch)||b.stun>30) : M.cut&&(d<(M.min||1.10)||(opp&&opp.punch)||b.stun>45)) return; if((M.max&&d>M.max)||(M.min&&d<M.min)) return; if(k==='slap'&&opp&&opp.blocking) return; } if((M.st0||(M.feet&&k!=='stomp')||M.still||k==='squat'||k==='bent')&&walks) return; if(k===b._mvL) w*=0.15;
     if(k==='toes') w*=clamp((bm-0.75)*1.8,0,1.6)*(1-tired); else if(k==='slip2') w*=clamp((wv-0.7)*1.3,0,1.8); else if(k==='breath') w*=tired*3; else if(k==='bent'||k==='hipsH') w*=tired*2.2; else if(k==='sweat') w*=clamp((b.sweat||0)*1.6,0,1.4); else if(k==='talk') w*=P.c; L.push([k,w]); tot+=w; };
   for(const k in T) put(k,T[k]*(P.x[k]!=null&&k!==P.sig? P.x[k] : 1)); if(sc==='fight'||sc==='pre') for(const k in P.x) if(T[k]==null) put(k,P.x[k]*(tired>0.6?0.3:1));
   let r=Math.random()*tot; for(const q of L){ r-=q[1]; if(r<=0) return q[0]; } return null; }
@@ -3299,20 +3306,20 @@ function humanMove(slot,w){ if(G.mode==='guest'){ netSend({t:'v',k:w}); return; 
   if(mvShow(b,k,true)&&w==='sig') mvTag(P.n,b); }
 function mvTag(n,b){ netEmit('mt',[n,G.fighters.indexOf(b)]); let e=$('#mvTag'); if(!e){ e=document.createElement('div'); e.id='mvTag'; document.body.appendChild(e); } e.textContent=n; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 function mvTick(b,dt,opp){
-  const busy=mvBusy(b), fd=b.fidget; b._mvF=null;
+  const busy=mvBusy(b), fd=b.fidget; b._mvF=null; mvApart(b,opp,dt);
   if(fd){ const M=MV[fd.type], t0=fd.t; fd.t+=dt;
     if(M){ if(M.at) for(const a of M.at) if(fd.t>=a[0]&&t0<a[0]) a[1](b); if(fd.cr&&fd.t>0.26){ const c=fd.cr; fd.cr=0; crowdExcite=clamp(crowdExcite+0.32*c,0.2,1); Audio.swell(0.85*c); flashBurst(Math.round(8*c)); }
-      if(M.open&&!fd.own&&fd.cut==null&&G.state==='fight'&&!G.postKD&&opp&&(opp.punch||opp._netPunch)&&b.pos.distanceTo(opp.pos)<1.75&&(fd.see=(fd.see||0)+dt)>(fd.show?0.17:0.05)) fd.cut=fd.t;        // a fist is coming: hands up again
+      if((M.open||M.cut)&&!fd.own&&fd.cut==null&&G.state==='fight'&&!G.postKD&&opp&&(opp.punch||opp._netPunch)&&b.pos.distanceTo(opp.pos)<1.75&&(fd.see=(fd.see||0)+dt)>(fd.show?0.17:0.05)) fd.cut=fd.t;        // a fist is coming: hands up again
       if(fd.own&&M.feet&&fd.t>0.45&&b.moveVel&&b.moveVel.length()>0.75&&fd.cut==null) fd.cut=fd.t;
       fd.e=_ss(0,M.i||0.16,fd.t)*(1-_ss(fd.dur-(M.o||0.22),fd.dur,fd.t))*(fd.cut!=null? 1-_ss(0,0.13,fd.t-fd.cut) : 1); if(M.f) b._mvF=M.f(fd.t,fd.e); }
     const end=fd.t>=fd.dur||(fd.cut!=null&&fd.t-fd.cut>0.13);
     if(end||(busy&&fd.type!=='feint')){ if(end&&fd.own&&fd.cut==null&&G.state==='fight'&&!(b._mvCd>G.t)){ b._mvCd=G.t+9; b.momentum=clamp(b.momentum+7,0,100); } b._mvL=fd.type; b.fidget=null; b._mvF=null; const g=MV_GAP[mvScene(b)]; b._fidT=g[0]+Math.random()*g[1]; }
     return; }
   if(busy){ b._fidT=Math.max(0.15,(b._fidT||0)-dt*0.7); return; }                                  // the next one is already on its way while he works
-  const Q=b._mvQ; if(Q){ Q.t-=dt; if(Q.t<=0&&!(MV[Q.k].open&&G.state==='fight'&&!G.postKD&&opp&&(opp.punch||b.pos.distanceTo(opp.pos)<1.25))){ b._mvQ=null; mvStart(b,Q.k); return; } if((Q.x-=dt)<=0) b._mvQ=null; }
+  const Q=b._mvQ; if(Q){ Q.t-=dt; const QM=MV[Q.k], qd=opp&&opp.pos? b.pos.distanceTo(opp.pos) : 9; if(Q.t<=0&&!((QM.open||QM.cut)&&G.state==='fight'&&!G.postKD&&opp&&(opp.punch||qd<(QM.open?1.35:QM.min||1.10)))&&!(QM.max&&qd>QM.max)){ b._mvQ=null; mvStart(b,Q.k); return; } if((Q.x-=dt)<=0) b._mvQ=null; }
   if((b._fidT-=dt)<=0){ const k=mvPick(b,opp); if(k) mvStart(b,k); else b._fidT=0.35; } }
 // the trunk, the head and the knees
-function mvBody(b,r){ const S=b._mvS||(b._mvS=[0,0]); S[0]=S[1]=0; const fd=b.fidget, M=fd&&MV[fd.type]; if(M&&M.b&&fd.e>0.001) M.b(r,fd.e,fd.t,b); }
+function mvBody(b,r){ const S=b._mvS||(b._mvS=[0,0]); S[0]=S[1]=0; if(!b._mvD) b._mvD=[0,0,0]; const fd=b.fidget, M=fd&&MV[fd.type]; if(M&&M.b&&fd.e>0.001) M.b(r,fd.e,fd.t,b); }
 // one hand (rig space). When he does not face the other man, "forward" is where his own body points
 function mvHand(b,s,g,Hh,F,out){ const fd=b.fidget, M=MV[fd.type], c=MVC, E=b._mvE||(b._mvE={L:[0,0,0,0],R:[0,0,0,0]}); c.q=E[s<0?'L':'R']; c.q[3]=0; if(!M||!M.h||!(fd.e>0.001)) return;
   c.k=(b.def.heightM||1.8)/1.8; c.g=g; c.H.copy(Hh); if(F.z>0.55){ c.F.copy(F); c.O.copy(out); } else { c.F.set(0,0,1); c.O.set(s,0,0); }
@@ -3320,9 +3327,10 @@ function mvHand(b,s,g,Hh,F,out){ const fd=b.fidget, M=MV[fd.type], c=MVC, E=b._m
 function mvPole(b,side,pole){ const q=b._mvE&&b._mvE[side], c=MVC; if(!b.fidget||!q||!(q[3]>0)) return; const l=pole.length()||1; c.v.set(0,q[1],0).addScaledVector(c.F,q[0]).addScaledVector(c.O,q[2]).normalize().multiplyScalar(l); pole.lerp(c.v,q[3]); }
 // the feet: the scissor of the shuffle, the knees of the dance, the sole on the canvas
 function mvFeet(b,F,gy,yw,place,dt){ const fd=b.fidget, M=MV[fd.type], e=fd.e, k=(b.def.heightM||1.8)/1.8, fx=Math.sin(yw), fz=Math.cos(yw), ph=fd.t*M.hz*Math.PI*2, mx=(F.L.want.x+F.R.want.x)/2, mz=(F.L.want.z+F.R.want.z)/2, n=Math.floor(ph/Math.PI);
-  if(M.feet!=='scuff'&&n!==fd.n){ if(fd.n!=null&&e>0.4) Audio.step(M.feet==='scissor'?0.42:0.6,b===G.fighters[1]?1:0); fd.n=n; }
+  if(M.feet!=='scuff'&&M.feet!=='stomp'&&n!==fd.n){ if(fd.n!=null&&e>0.4) Audio.step(M.feet==='scissor'?0.42:0.6,b===G.fighters[1]?1:0); fd.n=n; }
   for(const sd of ['L','R']){ const f=F[sd], q=sd==='L'?1:-1, wx=f.want.x-mx, wz=f.want.z-mz, al=wx*fx+wz*fz, lx=wx-fx*al, lz=wz-fz*al, r=1-Math.exp(-dt*22); f.step=null; f.jf=null; f.ry*=Math.exp(-dt*12); let a=al, y=0, w=1;
     if(M.feet==='scissor'){ const c=Math.cos(ph), g=Math.tanh(1.9*c)/0.956; a=al+(q*g*0.17*k-al)*e; w=1-0.25*e; y=Math.abs(Math.sin(ph))*(q*Math.sin(ph)<0? 0.055 : 0.016)*k*e; }          // they change places, the one coming forward passes over the other
+    else if(M.feet==='stomp'){ if(sd==='L'){ y=.095*_bmp(fd.t,.11,.10)*k; a=al+.13*_ss(.04,.19,fd.t)*(1-_ss(.40,.66,fd.t))*k; } }
     else if(M.feet==='march'){ const u=Math.max(0,q*Math.sin(ph)); y=Math.pow(u,0.8)*0.105*k*e; a=al+0.05*u*k*e; }
     else if(sd==='R'){ a=al+(0.02+0.085*Math.sin(ph))*k*e; y=0.008*e; }
     const tx=mx+lx*w+fx*a, tz=mz+lz*w+fz*a; if(M.feet==='scissor'){ f.p.x+=(tx-f.p.x)*(1-Math.exp(-dt*60)); f.p.z+=(tz-f.p.z)*(1-Math.exp(-dt*60)); } else { f.p.x+=(tx-f.p.x)*r; f.p.z+=(tz-f.p.z)*r; }
@@ -3347,6 +3355,82 @@ function refGest(k,at=0){ const R=G.referee&&G.referee.boxer; if(R&&RG[k]) R._rg
 function refMove(b,r,dt,sp){ const big=b._chop!==undefined||b._raise||b._wave, Q=b._rgQ; if(Q&&(Q.t-=dt)<=0){ b._rgQ=null; b._rg={k:Q.k,t:0,sd:1,e:0}; }
   let g=b._rg; if(!g){ if(big||sp>0.35) return; if((b._rgT=(b._rgT??3)-dt)>0) return; b._rgT=rand(1.6,5); const [p,q]=G.fighters, near=p&&q&&p.pos.distanceTo(q.pos)<1.15; const L=G.state==='fight'&&near? ['peer','peer','knees','front'] : ['front','front','peer','tie']; g=b._rg={k:L[Math.random()*L.length|0],t:0,sd:Math.random()<.5?-1:1,e:0}; }
   const M=RG[g.k]; g.t+=dt; if((big||(M.q&&sp>0.45))&&!g.x) g.x=g.t; const e=_ss(0,M.q?.35:.16,g.t)*(1-_ss(M.d-(M.q?.4:.25),M.d,g.t))*(g.x? 1-_ss(0,.22,g.t-g.x) : 1); if(!big) M.p(r,e,g.t,g.sd); if(g.t>=M.d||(g.x&&g.t-g.x>.22)) b._rg=null; }
+/* ---- WHAT YOU SEE FROM THE CHEAP SEATS ---- the television camera stands at the side: a glove that moves five centimetres
+   across is lost, a glove that comes down on the other one is not. So here are the big, everyday ones: the gloves smacked
+   together (you hear it), the slaps on his own cheeks, the thumb over the nose, a stamp with the front foot, the lead hand
+   that measures, the glove he paws out of the way, the hop to the side, rocking from foot to foot.
+     cut  hands up again as soon as a fist comes · min / max  how far away the other man has to be ---- */
+const _cl=v=>b=>gClap(b,v), _cq=(t,a,p)=>Math.abs(Math.sin((t-a)*Math.PI/p)), _oppOf=b=>G.fighters[0]===b? G.fighters[1] : G.fighters[0];
+function gClap(b,v){ const i=G.fighters.indexOf(b); if(i===0) netEmit('gl',[v,+b.pos.x.toFixed(2)]); Audio.clap(v,b.pos.x); }
+const _hop=(sx,sz,h)=>b=>{ const c=Math.cos(b.facing), n=Math.sin(b.facing), s=(b.fidget?b.fidget.sd:1)*sx; b.kb.x+=c*s+n*sz; b.kb.z+=-n*s+c*sz; if(!b._jump&&!b.punch) b._jump={t:0,dur:.23,h}; };
+Object.assign(MV,{
+  // the gloves: one comes down on the other · knuckles together · arms wide and SMACK · three quick ones low down
+  tap:{d:1.02,i:.14,o:.20,cut:1,om:27,at:[[.24,_cl(.62)],[.50,_cl(.74)],[.76,_cl(.6)]],b(r,e,t){ const q=_cq(t,.24,.26); r.spine[0]+=.07*(1-q)*e; r.head[0]+=.13*(1-q)*e; r.knL[0]+=.13*(1-q)*e; r.knR[0]+=.13*(1-q)*e; },h(c,s,e,t){ const q=_cq(t,.24,.26); if(s<0) c.to('c',.285,-.165-.04*q,.03,e); else c.to('c',.265,-.085+.195*q,.04,e); c.el(-.2,-.62,.8,e); }},
+  tap2:{d:.98,i:.14,o:.20,cut:1,om:27,at:[[.26,_cl(.6)],[.56,_cl(.72)]],b(r,e,t,b){ const q=_cq(t,.26,.30); r.head[0]+=.10*(1-q)*e; r.chest[0]+=(.05*(1-q)-.04*q)*e; r.knL[0]+=.10*(1-q)*e; r.knR[0]+=.10*(1-q)*e; b._mvS[0]=b._mvS[1]=.018*(1-q)*e; },h(c,s,e,t){ const q=_cq(t,.26,.30); c.to('c',.19+.14*(1-q),-.03-.10*q,.098+.18*q,e); c.el(-.2,-.15,1,e); }},
+  smack:{d:1.30,i:.18,o:.24,cut:1,min:1.3,om:28,at:[[.42,_cl(.95)],[.88,_cl(1.1)]],b(r,e,t,b){ const q=_cq(t,.42,.46); r.chest[0]+=(.10*(1-q)-.13*q)*e; r.spine[0]+=(.10*(1-q)-.05*q)*e; r.head[0]+=(.14*(1-q)-.05)*e; r.knL[0]+=.24*(1-q)*e; r.knR[0]+=.24*(1-q)*e; b._mvS[0]=b._mvS[1]=.034*(1-q)*e; },h(c,s,e,t){ const q=_cq(t,.42,.46); c.to('c',.05+.30*(1-q),-.12+.03*q,.072+.34*q,e); c.el(-.35,-.12,1,e); },f:(t,e)=>[0,.55*e,0]},
+  tap3:{d:.86,i:.10,o:.16,cut:1,om:31,at:[[.17,_cl(.5)],[.33,_cl(.55)],[.49,_cl(.6)]],b(r,e,t){ const q=_cq(t,.17,.16); r.knL[0]+=.12*(1-q)*e; r.knR[0]+=.12*(1-q)*e; r.head[0]+=.06*(1-q)*e; },h(c,s,e,t){ const q=_cq(t,.17,.16); if(s<0) c.to('c',.27,-.285-.05*q,.03,e); else c.to('c',.265,-.225+.17*q,.04,e); c.el(-.2,-.5,1,e); }},
+  // wakes himself up: gloves on the cheeks, on the forehead
+  cheeks:{d:1.05,i:.14,o:.20,cut:1,om:27,at:[[.26,_cl(.34)],[.48,_cl(.38)],[.70,_cl(.40)]],b(r,e,t){ const q=_cq(t,.26,.22); r.head[0]+=(.05+.12*(1-q))*e; r.knL[0]+=.08*(1-q)*e; r.knR[0]+=.08*(1-q)*e; r.chest[0]+=.04*(1-q)*e; },h(c,s,e,t){ const q=_cq(t,.26,.22); c.to('h',.055+.18*q,-.155+.02*q,.118+.10*q,e); c.el(-.05,-.7,.9,e); },f:(t,e)=>[0,.45*e,.7*e*(1-_cq(t,.26,.22))]},
+  brow:{d:.92,i:.14,o:.20,cut:1,om:27,at:[[.26,_cl(.30)],[.50,_cl(.34)]],b(r,e,t){ const q=_cq(t,.26,.24); r.head[0]+=(.02+.12*(1-q))*e; },h(c,s,e,t){ if(s>0){ const q=_cq(t,.26,.24); c.to('h',.125+.16*q,-.06,.025,e); c.el(-.05,-.5,1,e); } else c.add(-.02*e,-.10*e,.05*e); }},
+  temple:{d:1.35,i:.28,o:.28,cut:1,min:1.25,om:24,b(r,e,t){ r.head[2]-=.16*e; r.head[0]+=.07*_cq(t,.36,.3)*e; r.spine[0]-=.05*e; },h(c,s,e,t){ if(s<0){ c.to('h',.045,-.12,.202+.045*_cq(t,.36,.3),e); c.el(.05,-.5,1,e); } else c.add(0,-.05*e,.02*e); },f:(t,e)=>[.18*e,0,0]},
+  // the thumb over the nose, and flicked away
+  wipe:{d:.66,i:.13,o:.18,cut:1,om:26,b(r,e,t){ const q=_bmp(t,.40,.18); r.head[0]+=.05*e-.17*q; r.head[1]+=.10*q; },h(c,s,e,t){ if(s<0){ const q=_ss(.30,.44,t); c.to('h',.162+.20*q,-.13-.09*q,-.01+.05*q,e); c.el(-.1,-.6,.9,e); } }},
+  sniff:{d:.70,i:.13,o:.18,cut:1,om:26,at:[[.34,b=>Audio.sniff&&Audio.sniff()]],b(r,e,t){ const q=_bmp(t,.38,.20); r.head[0]+=.04*e-.15*q; r.head[2]+=.10*q; r.chest[0]-=.05*q; },h(c,s,e,t){ if(s>0){ const q=_ss(.32,.46,t); c.to('h',.158+.15*q,-.12-.10*q,-.005+.08*q,e); c.el(-.1,-.5,1,e); } }},
+  // the shoulders go round, the arms hang for a moment
+  shoulders:{d:1.35,i:.18,o:.26,cut:1,min:1.2,b(r,e,t,b){ const a=t*Math.PI*2*1.5, u=Math.max(0,Math.sin(a)), f=Math.cos(a); b._mvS[0]=b._mvS[1]=.052*u*e; r.chest[0]+=.09*f*e; r.spine[0]-=.03*e; r.head[0]-=.05*e; r.head[2]+=.10*_hz(t,.75)*e; },h(c,s,e,t){ c.add(-.05*e,(-.15+.04*_hz(t,1.5))*e,.075*e); c.el(-.35,-.35,1,.8*e); }},
+  neck:{d:1.35,b(r,e,t){ const a=t*Math.PI*2*.86; r.head[2]+=.36*Math.sin(a)*e; r.head[0]+=.17*Math.cos(a)*e; r.neck[2]+=.12*Math.sin(a)*e; },h(c,s,e){ c.add(0,-.05*e,.02*e); }},
+  // one arm at a time is shaken out
+  shake:{d:1.15,i:.16,o:.24,open:1,om:30,b(r,e,t,b){ r.head[2]+=.08*b.fidget.sd*e; b._mvS[b.fidget.sd>0?1:0]=(-.012+.012*_hz(t,6.4))*e; r.chest[1]+=.08*b.fidget.sd*e; },h(c,s,e,t,b){ if(s===b.fidget.sd){ c.to('c',.08+.03*_hz(t,3.2),-.48+.045*_hz(t,6.4),.25+.03*_hz(t,6.4,1),e); c.el(-.5,-.4,.8,e); } }},
+  // ---- the feet ----
+  stomp:{d:.70,i:.05,o:.22,cut:1,feet:'stomp',hz:1,min:1.05,max:1.9,om:26,at:[[.20,b=>{ gStomp(b); }]],b(r,e,t){ const u=_bmp(t,.10,.12), q=_bmp(t,.24,.20); r.spine[0]+=(-.05*u+.12*q)*e; r.chest[1]+=.16*q*e; r.hips[1]+=.10*q*e; r.knR[0]+=.20*q*e; r.knL[0]+=.12*q*e; r.head[0]-=.04*q*e; },h(c,s,e,t){ const q=_bmp(t,.23,.17); if(s<0) c.add(.20*q*e,-.03*q*e,-.03*q*e); else c.add(.02*q*e,.03*q*e,0); }},
+  skip:{d:.78,i:.06,o:.2,at:[[.03,_hop(1.9,0,.045)],[.40,_hop(-1.2,-.5,.035)]],b(r,e,t){ const l=_bmp(t,.30,.12)+_bmp(t,.66,.12); r.knL[0]+=.16*l; r.knR[0]+=.16*l; },h(c,s,e,t){ c.add(.02*_hz(t,2.6)*e,.045*_hz(t,2.6,s)*e,.01*e); }},
+  rock:{d:2.1,i:.22,o:.32,b(r,e,t,b){ const w=_hz(t,1.15); b._mvD[2]=.62*w*e; b._mvD[1]=(.10+.07*Math.abs(w))*e; r.knL[0]+=.20*Math.max(0,w)*e; r.knR[0]+=.20*Math.max(0,-w)*e; },h(c,s,e,t){ c.add(.035*_hz(t,1.15,.5)*e,.03*_hz(t,2.3,s)*e,0); }},
+  hipsw:{d:1.7,i:.2,o:.28,cut:1,min:1.35,b(r,e,t){ const a=_hz(t,1.5); r.hips[2]+=.12*a*e; r.hips[1]+=.14*_hz(t,1.5,1)*e; r.spine[2]-=.15*a*e; r.chest[1]-=.10*_hz(t,1.5,1)*e; r.knL[0]+=(.10+.12*Math.max(0,a))*e; r.knR[0]+=(.10+.12*Math.max(0,-a))*e; },h(c,s,e,t){ c.add(0,(-.10+.03*_hz(t,3,s))*e,.04*e); }},
+  // ---- the hands talk to the other man's ----
+  measure:{d:1.55,i:.16,o:.20,cut:1,min:1.12,max:2.4,om:22,b(r,e,t,b){ r.chest[1]+=.17*e; r.hips[1]+=.06*e; b._mvD[2]=-.30*e; r.spine[0]-=.03*e; b._mvS[0]=.02*e; },h(c,s,e,t){ if(s<0){ c.to('h',.50+.035*_hz(t,1.7),-.13+.045*_hz(t,1.7,1.5),.015,e); c.el(-.05,-1,.45,e); } else c.add(-.02*e,.02*e,-.01*e); }},
+  slap:{d:.54,i:.07,o:.18,cut:1,min:.95,max:1.55,om:30,at:[[.19,b=>gSlap(b)]],b(r,e,t){ const q=_bmp(t,.19,.15); r.chest[1]+=.10*q*e; r.spine[0]+=.05*q*e; },h(c,s,e,t,b){ if(s===(b.fidget.hs||-1)){ const f=_ss(0,.13,t), d=_ss(.13,.23,t); c.add((.25*f+.03*d)*e*(s<0?1:1.25),(.07*f-.27*d)*e,-.02*e); } }},
+  dbl:{d:.68,i:.05,o:.16,om:27,b(r,e,t,b){ const a=_bmp(t,.12,.11), z=_bmp(t,.40,.14); r.hips[1]+=.10*(a+z)*e; r.chest[1]+=.12*(a+z)*e; b._mvD[1]=(.18*a+.42*z)*e; b._mvD[2]=(.25*a+.45*z)*e; },h(c,s,e,t){ const a=_bmp(t,.12,.11), z=_bmp(t,.40,.14); if(s<0) c.add((.17*a+.24*z)*e,-.05*z*e,-.02*e); else c.add(.03*z*e,.03*z*e,0); }},
+  rfeint:{d:.42,i:.05,o:.16,om:26,b(r,e,t){ const q=_bmp(t,.17,.16); r.chest[1]-=.24*q*e; r.hips[1]-=.12*q*e; r.spine[0]+=.07*q*e; r.knR[0]+=.18*q*e; },h(c,s,e,t){ const q=_bmp(t,.17,.16); if(s>0) c.add(.17*q*e,.03*q*e,-.02*q*e); }},
+  // ---- hands down ----
+  cuff:{d:1.35,i:.22,o:.26,open:1,om:22,b(r,e,t){ r.head[0]+=.30*e; r.spine[0]+=.05*e; r.head[1]-=.10*e; },h(c,s,e,t){ if(s<0) c.to('c',.27,-.24,.03,e); else c.to('c',.17-.05*_cq(t,.3,.34),-.20-.05*_cq(t,.3,.34),.035,e); c.el(-.2,-.4,1,e); }},
+  gwipe:{d:1.25,i:.22,o:.26,open:1,om:22,b(r,e,t){ r.head[0]+=.10*e; r.spine[0]+=.06*e; r.knL[0]+=.10*e; r.knR[0]+=.10*e; r.chest[1]+=.06*_hz(t,1.7)*e; },h(c,s,e,t){ c.to('p',.11,-.07+.095*_hz(t,1.7,s>0?0:Math.PI),.155,e); c.el(-.6,-.1,1,e); }},
+  chin:{d:1.7,i:.2,o:.24,open:1,cr:.25,om:24,at:[[.62,_cl(.16)],[.90,_cl(.18)]],b(r,e,t,b){ b._mvD[2]=.55*e; b._mvD[1]=.16*e; r.neck[0]+=.16*e; r.head[0]-=.34*e; r.head[2]+=.12*_hz(t,.9)*e; },h(c,s,e,t){ if(s<0){ c.to('h',.15+.12*_cq(t,.62,.28),-.215,.02,e); c.el(-.05,-.8,.6,e); } else { c.to('c',.05,-.46,.22,e); c.el(-.6,-.3,.7,e); } },f:(t,e)=>[.3*e,0,0]},
+  leanb:{d:1.15,i:.16,o:.26,cut:1,min:1.05,b(r,e,t,b){ b._mvD[2]=-.95*e; r.head[0]+=.05*_hz(t,2)*e; },h(c,s,e){ if(s<0) c.add(.05*e,-.16*e,.03*e); else c.add(0,-.05*e,.02*e); }},
+});
+// slips and rolls that are only for show go through the same body as the real ones
+MV.weave={d:1.0,i:.12,o:.22,b(r,e,t,b){ const s=_dw(t*Math.PI*2*1.05)*b.fidget.sd; b._mvD[0]=.62*s*e; b._mvD[1]=(.12+.55*(1-s*s))*e; }};
+MV.slip2={d:1.55,i:.14,o:.24,b(r,e,t,b){ const s=_dw(t*Math.PI*2*1.30)*b.fidget.sd; b._mvD[0]=.74*s*e; b._mvD[1]=(.16+.30*(1-s*s))*e; }};
+Object.assign(MV.bobw,{om:22,b(r,e,t,b){ const s=_dw(t*Math.PI*2*1.15); b._mvD[0]=.95*s*e; b._mvD[1]=(.30+.62*(1-s*s))*e; b._mvD[2]=.12*e; }});
+Object.assign(MV.dodge,{b(r,e,t,b){ const g=1-_ss(1.25,1.45,t), w=_dw(t*Math.PI*2*1.55)*g; b._mvD[0]=1.0*w*e; b._mvD[1]=(.10+.32*(1-w*w)*g)*e; r.head[1]+=.34*_hz(t,2.0)*(1-g)*e; r.head[0]-=.05*(1-g)*e; }});
+function gStomp(b){ Audio.step(1.2,G.fighters[0]===b?0:1); Audio.thud(.30,true); Audio.thud(.10); lifeState(b).dipV+=.35; }
+// he paws the other man's front hand out of the way: with the lead hand if they stand mirrored, else with the rear one
+function gSlap(b){ const o=_oppOf(b); if(!o||o.down||o.punch||o.blocking||b.pos.distanceTo(o.pos)>1.5||G.mode==='guest') return; phGlove(o,'L',new THREE.Vector3(Math.sin(b.facing)*.25,-1,Math.cos(b.facing)*.25).normalize(),2.7); gClap(b,.5); o._gOpen=Math.max(o._gOpen||0,.12); o._gOpenS='L'; }
+// how much more often than others, what he does when the bell goes, what he does when they have come apart again
+{ const T={
+  ali:       {bell:['toes','tap2','smack'],      ap:['toes','loose','measure','wipe','shoulders','leanb','skip','tap2'],  x:{measure:2.2,skip:2,leanb:2.4,shoulders:1.2,smack:.3,cheeks:.3}},
+  tyson:     {bell:['smack','cheeks','crack'],   ap:['weave','shoulders','crack','tap','smack','sniff','slip2','weave'],  x:{weave:3,smack:1.8,cheeks:1.6,measure:0,skip:.3,leanb:0,rock:.4,shoulders:1.8}},
+  fury:      {bell:['smack','tap','clapo'],      ap:['loose','measure','slap','chin','shoulders','rock','gwipe','leanb'], x:{measure:3,slap:2.6,chin:2,rock:1.8,leanb:1.8,skip:.3}},
+  usyk:      {bell:['tap','hipsw','smack'],      ap:['paw','slap','skip','tap','rock','dbl','toes','hipsw'],              x:{slap:2.6,dbl:2,skip:2,rock:1.6,stomp:1.6,hipsw:1.5}},
+  canelo:    {bell:['tap','smack'],              ap:['slip2','shoulders','proll','tap','weave','sniff','temple'],         x:{weave:2.4,shoulders:2.2,measure:.3,skip:.3,temple:.6}},
+  inoue:     {bell:['tap2','tap','cheeks'],      ap:['rock','tap','cuff','kneedip','stomp','dbl','tap2'],                 x:{rock:2.6,dbl:2,stomp:1.6,tap2:1.6,cuff:1.4,measure:.5}},
+  mayweather:{bell:['tap2','shoulders'],         ap:['proll','wipe','measure','leanb','slap','cuff','tap2','temple'],     x:{leanb:2.4,measure:1.5,slap:1.6,wipe:1.8,temple:1.2,cuff:1.4,smack:.3}},
+  pacquiao:  {bell:['tap3','smack','tap3'],      ap:['tap3','skip','toes','cheeks','dbl','tap','tap3'],                   x:{tap3:4,skip:2.6,dbl:2,cheeks:1.6,measure:.3}},
+  garcia:    {bell:['tap','cheeks'],             ap:['measure','sniff','skip','paw','shoulders','tap2','wipe'],           x:{measure:2.6,skip:1.8,sniff:1.6,slap:1.2}},
+  custom:    {bell:['smack','tap'],              ap:['tap','weave','sniff','shoulders','rock','slip2','measure'],         x:{weave:1.4,rock:1.3}},
+  james:     {bell:['tap2','tap'],               ap:['paw','reset','measure','tap2','proll','cuff','tap'],                x:{measure:1.8,tap2:1.8,cuff:1.5,skip:1.4}},
+  vale:      {bell:['tap3','smack'],             ap:['chin','skip','wipe','toes','temple','dbl','leanb'],                 x:{chin:2.4,skip:2.2,temple:1.8,wipe:1.6}},
+  kane:      {bell:['smack','brow','cheeks'],    ap:['smack','crack','stomp','glare','shoulders','gwipe','brow'],         x:{smack:2.6,stomp:2,brow:1.8,cheeks:1.6,skip:0,measure:.3,rfeint:1.8}},
+  stokes:    {bell:['smack','chest'],            ap:['shoulders','smack','tap','gwipe','crack','brow'],                   x:{smack:2.2,shoulders:2.4,skip:0,brow:1.4}},
+  frost:     {bell:['tap2','glare'],             ap:['measure','rock','tap2','glare','shoulders','cuff'],                 x:{measure:2.4,rock:1.6,skip:0,smack:.3,cheeks:.2,stomp:.3}},
+}; for(const k in T){ const M=MV_OF[k]; M.bell=T[k].bell; M.ap=T[k].ap; M.x=Object.assign(M.x||{},T[k].x); } }
+Object.assign(MV_SC.fight,{feint:1.5,shfeint:.9,tap:2.2,tap2:1.6,tap3:.5,smack:.9,cheeks:.7,brow:.5,wipe:1.0,sniff:.9,temple:.25,shoulders:1.3,shake:.9,neck:.7,reset:.8,kneedip:.7,paw:1.2,slip2:.7,weave:.8,rock:1.0,skip:.7,stomp:.8,dbl:.9,rfeint:.8,measure:.8,slap:1.0,hipsw:.4,leanb:.4,cuff:.5,gwipe:.6,trunks:.5,chin:0});
+Object.assign(MV_SC.pre,{smack:1,tap2:.8,cheeks:.7,hipsw:.8,rock:.6,cuff:.6,sniff:.5}); Object.assign(MV_SC.corner,{smack:.7,tap2:.6,rock:.6,gwipe:.6,cuff:.5}); Object.assign(MV_SC.post,{wipe:1,sniff:.6,gwipe:.5,tap2:.5}); Object.assign(MV_SC.stare,{tap2:.6,sniff:.6});
+MV_GAP.fight=[.35,1.35];
+MV_RE.miss.push('leanb','wipe','proll','temple'); MV_RE.land.push('tap2','wipe','shoulders'); MV_RE.hit.push('cheeks','smack','sniff','tap','shoulders'); MV_RE.brk=['trunks','shoulders','tap','cuff','wipe','shake','gwipe'];
+const _pickOf=(L,not)=>{ const M=L.filter(k=>MV[k]&&k!==not); return M[Math.random()*M.length|0]||L[0]; };
+// the bell · the referee has split them · they have come apart after an exchange
+function mvCue(b,kind){ if(!b||b.isRef||b.down||!b.def) return; const P=mvOf(b), L=kind==='bell'? P.bell : kind==='brk'? MV_RE.brk : P.ap; if(!L) return; b._mvQ={k:_pickOf(L,b._mvL),t:kind==='bell'? rand(.15,.75) : kind==='brk'? rand(.25,.6) : rand(.05,.35),x:kind==='bell'?2.6:1.5}; }
+function mvApart(b,opp,dt){ if(G.state!=='fight'||G.postKD||!opp||!opp.pos||opp.down) return; const d=b.pos.distanceTo(opp.pos); if(b.punch||((opp.punch||opp._netPunch)&&d<1.7)||b.reaction){ b._exA=1; b._exT=0; return; } if(!b._exA) return; b._exT+=dt; if(b._exT>.30&&d>1.18){ b._exA=0; if(!b._mvQ&&!b.fidget&&Math.random()<.7) mvCue(b,'ap'); } else if(b._exT>2.2) b._exA=0; }
 // the punch's extension curve w(u): anticipation (w<0) → explosive snap → hold/overshoot → recoil (0)
 const _hvOf=k=>clamp((PUNCHES[k].power-0.55)/0.65,0,1), _cuOf=k=>PUNCH_ANIM[k].peak*(0.27+_hvOf(k)*0.05);       // how heavy a punch is; when its wind-up ends
 function punchW(key,u,v){
@@ -3432,7 +3516,7 @@ class Boxer{
     this.headMax=100; this.bodyMax=100; this._hitT=9; this._grace=0;   // FNC: health ceiling + time since last hit + post-KD second wind
     this.momentum=50; this.threwZone={head:0, body:0};   // #7 momentum swing + #2 which zone this fighter attacks
     this.dmgZone={lEye:0, rEye:0, nose:0, body:0, lHand:0, rHand:0};   // #3 localized damage (0..1 severity per region)
-    this.blocking=false; this.slip=0; this.slipT=0; this.duckT=0; this.duckDrop=0;
+    this.blocking=false; this._dg=null; this._ctW=0;
     this.down=false; this.koState=null; this.knockdowns=0; this.kdThisRound=0; this.koTime=0; this.koDrop=0;
     this.koTilt=new THREE.Vector3();
     this.punch=null; this.reaction=null; this.nextPunch=null;   // active action / buffered next / hit-reaction overlays
@@ -3678,7 +3762,7 @@ class Boxer{
       else if(R()<0.35){ v.power=true; v.spd*=1.1; v.body*=1.35; } }
     if(key==='jab' && R()<0.3) v.aimY-=0.04;                                      // up the middle to the nose
     { const hv=_hvOf(key), combo=(this._pGap||0)<0.20; v.load= hv<0.3? (v.power? 0.45 : 0) : combo? R()*0.18 : clamp(0.30+R()*0.75,0,1)*(this.stamina<25?0.6:1); if(R()<0.12 && hv>0.45 && !combo) v.load=1; }
-    this.punch={key, def, body:!!def.body, anim:PUNCH_ANIM[key], t:0, dur:def.dur*slow*v.spd, hit:false, v};
+    this.punch={key, def, body:!!def.body, anim:PUNCH_ANIM[key], t:0, dur:def.dur*slow*v.spd, hit:false, v, ld:dgLoad(this,key)};
     this.nextPunch=null;
     if(G.state==='fight'&&!this.evade){ const o=G.fighters[0]===this? G.fighters[1] : G.fighters[0]; if(o&&!o.down){ const x=o.pos.x-this.pos.x, z=o.pos.z-this.pos.z, L=Math.hypot(x,z)||1, k=(this.def.reachL||1)*(this.def.hScale||1), r=(def.up?0.92 : /hook|body/.test(key)?1.06 : 1.14)*k, st=clamp(L-r,0,0.30); if(L-r<0.55&&st>0.03){ const g=st*8.5*(this===player()||G.mode!=='cpu'? 1 : 0.25)*(this.stamina<20?0.6:1); this.kb.x+=x/L*g; this.kb.z+=z/L*g; } } }
     this._chain=(this._pT||0)<0.55? (this._chain||0)+1 : 1;                       // no pause between the punches: from the fifth on each one costs more
@@ -3725,12 +3809,11 @@ class Boxer{
   // begin an evasion: 'slip' (s = rig-lateral side ±1), 'duck' (bob & weave), 'pull' (lean back out of range)
   startEvade(type, s){
     if(this.punch && this.punch.t/this.punch.dur>this.punch.anim.peak+0.16 && !this.nextPunch) this.punch=null;
-    if(this.down || this.punch || pwBusy(this) || hurtLocked(this) || (this.evade && this.evade.t<this.evade.dur*0.7)) return false;
-    const dur={slip:0.50, duck:0.60, pull:0.54}[type]; if(!dur) return false;
-    this.evade={type, s: s||(Math.random()<0.5?-1:1), t:0, dur};
-    this.stamina=clamp(this.stamina-2.5,0,100);
-    if(type==='slip'){ this.slip=this.evade.s; this.slipT=dur*0.8; } else this.slip=0;
-    if(type==='pull'){ this.kb.addScaledVector(new THREE.Vector3(Math.sin(this.facing),0,Math.cos(this.facing)),-1.1); }
+    if(this.down || this.punch || pwBusy(this) || hurtLocked(this) || (this.evade && (this.evade.live || this.evade.t<this.evade.dur*0.56))) return false;
+    const dur=DG_DUR[type]; if(!dur) return false; const D=dgState(this);
+    if(!s) s= this.evade? -this.evade.s : Math.abs(D.x)>0.25? -Math.sign(D.x) : (Math.random()<0.5?-1:1);                          // the second one goes the other way
+    this.evade={type, s, t:0, dur}; D.last=0;
+    if(type==='pull') this.kb.addScaledVector(new THREE.Vector3(Math.sin(this.facing),0,Math.cos(this.facing)),-1.1);
     return true;
   }
   // a blocked shot drives the gloves back into the face
@@ -3744,7 +3827,7 @@ class Boxer{
     this._prevPos.copy(this.pos);
     if(this.down){ this.koTime+=dt; }
     else {
-      if(this.slipT>0){ this.slipT-=dt; if(this.slipT<=0) this.slip=0; }
+      if(this._ctW>0) this._ctW-=dt;
       // stamina recovers fastest when standing off (resting); slow while pressing/blocking, none while punching
       { const P=this.punch; if(P){ this._pT=0; if(!P.hit&&!P.air&&P.anim&&P.t/P.dur>P.anim.peak+0.14){ P.air=1; if(G.state==='fight'&&!G.reelMode) this.stamina=clamp(this.stamina-(P.cost||0)*0.35,0,100); } } else this._pT=(this._pT||0)+dt; }      // hitting air is what really tires a man
       const resting = !this.punch && this.moving<0.15 && !this.blocking;
@@ -3753,7 +3836,7 @@ class Boxer{
       const aiTire = G.mode==='cpu'&&this===ai()? [0.62,0.80,0.98,1.12][G.difficulty]??0.8 : 1;
       const breath = aiTire - clamp(this.dmgZone.nose*0.18 + this.dmgZone.body*0.14, 0, 0.30);   // #3 broken nose / hurt ribs = harder to recover
       const calm = clamp((this._pT-0.15)/0.55,0,1);                                 // the arms need a moment: right after a punch only half of it comes back
-      const regen = (this.blocking?7.5 : (resting?21 : 14)) * (0.42+0.58*calm) * bodyWorn * breath * this.rx.regen;
+      const regen = (this.blocking?7.5 : (resting?21 : 14)) * (0.42+0.58*calm) * bodyWorn * breath * this.rx.regen * (1-0.45*dgT(this));                    // a man who keeps ducking and weaving does not get his breath back
       this.stamina=clamp(this.stamina + regen*dt, 0,this.staMax);
       if(G.state==='fight'&&!G.postKD){ this._emT+=dt; this._em+=dt*(1-clamp(this.stamina/Math.max(1,this.staMax),0,1)); }
       if(G.state==='fight') this.sweat=clamp(this.sweat + dt*0.0042*(1 + (100-this.stamina)/80 + (this.punch?1:0)), 0, 1);
@@ -3787,7 +3870,7 @@ class Boxer{
       if(this.punch){ this.punch.t+=dt*punchRate(this.punch);
         const P=this.punch, pu=P.t/P.dur; if(P.pw===0 && !P.shot && pu>=PUNCH_ANIM[P.key].peak*0.9 && G.state==='fight') pwShoot(this);
         // a power shot that finds only air drags the puncher forward, off balance (overcommitted)
-        if(!P.hit && !P.missDone && pu>PUNCH_ANIM[P.key].peak+0.12){ P.missDone=true; if(opp&&P.def.power>0.5&&G.state==='fight'&&this.pos.distanceTo(opp.pos)<1.6) mvReact(opp,'miss',opp.evade?1:0.6);
+        if(!P.hit && !P.missDone && pu>PUNCH_ANIM[P.key].peak+0.12){ P.missDone=true; if(opp) dodgeWon(opp,this,P); if(opp&&P.def.power>0.5&&G.state==='fight'&&this.pos.distanceTo(opp.pos)<1.6) mvReact(opp,'miss',opp.evade?1:0.6);
           if(P.def.power>0.8){ const f=new THREE.Vector3(Math.sin(this.facing),0,Math.cos(this.facing));
             this.kb.addScaledVector(f, 0.35+P.def.power*0.25); this.balance-=10;
             this.reaction={type:'lurch', t:0, dur:0.38, amt:[0.12,0,0], sp:[0.28,0], tw:0, kn:0.12}; } }
@@ -3928,8 +4011,7 @@ class Boxer{
       }
       // signature rhythm: weaveMul = upper-body movement (Tyson/Canelo), applied on top of the sway
       const wv=(this.def.weaveMul||1)-1;
-      if(wv>0){ r.spine[2]+=Math.sin(this.bob*0.55)*0.045*wv; r.head[2]+=Math.sin(this.bob*0.55+0.6)*0.05*wv;
-        r.head[1]+=Math.sin(this.bob*0.33)*0.05*wv; }
+      if(wv>0){ r.head[2]+=Math.sin(this.bob*0.55+0.6)*0.03*wv; r.head[1]+=Math.sin(this.bob*0.33)*0.04*wv; }
     } else { this.bobY=0; this.bobFwd=0; this._jump=null; this._jumpHeel=0; this._land=0; }
     if(this._jump && (this.reaction||this.sitting||G.clinch||this.punch)){ this._jump=null; this._jumpHeel=0; }
 
@@ -3958,27 +4040,8 @@ class Boxer{
       r.shL=[-1.18,0.30,0.55]; r.elL=[-2.3,0,0]; r.shR=[-1.12,-0.32,-0.55]; r.elR=[-2.35,0,0];
       r.head=[0.16,0,0]; r.spine[0]+=0.12; r.chest[0]+=0.05;
     }
-    // EVASIONS — each its own body movement (in quick, hold, ease out):
-    //  slip  = the head leaves the centre line sideways (torso bends + turns, knees give, opposite hip pushes out)
-    //  duck  = bob & weave: sink through the knees, bend forward at the hips and roll in a U under the punch
-    //  pull  = lean back out of range: hips go back, weight onto the rear leg, chin stays tucked
-    if(this.evade && !this.down){
-      const E=this.evade; E.t+=dt; const u=E.t/E.dur, e=_ss(0,E.type==='duck'?0.1:0.15,u)*(1-_ss(0.6,1,u)), sg=E.s;   // the head is gone fast
-      if(E.type==='slip'){
-        r.spine[2]+=-sg*0.30*e; r.chest[2]+=-sg*0.13*e; r.head[2]+=-sg*0.14*e; r.spine[1]+=sg*0.16*e; r.chest[1]+=sg*0.08*e;
-        r.hips[2]+=sg*0.06*e; r.knL[0]+=0.17*e; r.knR[0]+=0.17*e; r.spine[0]+=0.08*e;
-      } else if(E.type==='duck'){
-        const w=Math.sin(Math.PI*clamp(u,0,1));
-        r.knL[0]+=0.98*e; r.knR[0]+=0.94*e; r.thL[0]+=-0.46*e; r.thR[0]+=-0.44*e;        // sink deep through the legs...
-        r.spine[0]+=0.14*e; r.chest[0]+=0.05*e; r.hips[0]+=-0.06*e; r.head[0]+=-0.04*e;   // ...hips back, not diving forward into the punch
-        r.spine[2]+=-sg*0.24*w*e; r.chest[2]+=-sg*0.1*w*e;                            // the weave: roll across
-      } else if(E.type==='pull'){
-        r.spine[0]+=-0.32*e; r.chest[0]+=-0.12*e; r.hips[0]+=-0.10*e; r.head[0]+=0.06*e;
-        r.knR[0]+=0.24*e; r.knL[0]+=-0.03*e; r.thR[0]+=-0.06*e;
-      }
-      this.duckT = E.type==='duck'? Math.max(0,E.dur-E.t) : 0;
-      if(E.t>=E.dur){ this.evade=null; this.duckT=0; }
-    }
+    // HEAD MOVEMENT: slips, rolls, ducks, leans, and the rhythm every man has (dodge.js, groove.js)
+    if(!this.down) dodgeTick(this,dt,r,opp);
 
     // persistent state: badly rocked (high stun) wobbles, exhausted (low stamina) sags — both visible
     if(!this.down && !this.punch){
@@ -4004,14 +4067,9 @@ class Boxer{
       r.spine[0]+=0.32; r.chest[0]+=0.1; r.head[1]+=0.55; r.head[2]+=0.18; r.knL[0]+=0.14; r.knR[0]+=0.14; r.hips[1]-=0.2; }
     this._shrugX=0; if(!this.isRef&&!this.down) mvBody(this,r);
     if(this.fidget && !this.down){ const fd=this.fidget, fu=clamp(fd.t/fd.dur,0,1), fe=Math.sin(Math.PI*fu);
-      if(fd.type==='shoulders'){ r.chest[0]+=Math.sin(fu*Math.PI*4)*0.05*fe; r.head[2]+=Math.sin(fu*Math.PI*2)*0.12*fe; this._shrugX=Math.max(0,Math.sin(fu*Math.PI*4))*0.03*fe; }
-      else if(fd.type==='neck'){ const a=fu*Math.PI*2; r.head[2]+=Math.sin(a)*0.24*fe; r.head[0]+=Math.cos(a)*0.12*fe; r.neck[2]+=Math.sin(a)*0.08*fe; }
+      if(0){}
       else if(fd.type==='feint'){ r.hips[1]+=0.09*fe; r.chest[1]+=0.07*fe; r.knL[0]+=0.09*fe; r.spine[0]+=0.06*fe; }
-      else if(fd.type==='shake'){ r.chest[1]+=0.06*fe; r.head[2]+=0.05*fe; }
-      else if(fd.type==='wipe'){ r.head[0]+=0.06*fe; }
       else if(fd.type==='reset'){ this.moving=Math.max(this.moving,0.75*fe); }                       // re-sets the feet
-      else if(fd.type==='weave'){ const w=Math.sin(fu*Math.PI*2); r.spine[2]+=-w*0.16*fe; r.chest[2]+=-w*0.07*fe;
-        r.knL[0]+=0.14*fe; r.knR[0]+=0.14*fe; r.spine[0]+=0.08*fe; }                                  // bob & weave rhythm
     }
     if(opp && opp.root && !this.down && !this.sitting && !this.celebrate){
       const op=this.root.worldToLocal(opp.worldHead(Boxer._la||(Boxer._la=new THREE.Vector3())));
@@ -4090,8 +4148,8 @@ class Boxer{
     // momentum, overshoots a touch and settles — mass, not a puppet. Punches use a stiff, well-damped spring;
     // hit reactions a loose one (the head and torso wobble back); KO a heavy, dead one.
     const ikOn = !this.down && !this.celebrate && !(this.ritual && this.ritual.keyed);
-    const om0 = this.punch?30 : (this.celebrate?12 : (this.down?34 : (this.evade?21 : (this.reaction?12:14))));   // evasions snap
-    const ze = this.punch?0.86 : (this.reaction?0.5 : (this.down?1.0 : 0.66));
+    const om0 = this.punch?30 : (this.celebrate?12 : (this.down?34 : (this.reaction?12 : 14+16*dgT(this))));   // evasions snap
+    const ze = this.punch?0.86 : (this.reaction?0.5 : (this.down?1.0 : 0.66+0.22*dgT(this)));
     const jv=this._jv||(this._jv={}), nsub= dt>0.02? 3 : 1, h=dt/nsub, wrap=a=>a-Math.PI*2*Math.round(a/(Math.PI*2));
     for(const name in r){ const j=this.j[name]; if(!j) continue; const t=r[name], v=jv[name]||(jv[name]=[0,0,0]), om=this.down? om0 : om0*(LIFE_OM[name]||1);   // hips first, the head last
       if(ikOn && (name[0]==='s'&&name[1]==='h' || name[0]==='e'&&name[1]==='l')){ v[0]=v[1]=v[2]=0; continue; }   // arms: IK below
@@ -4106,11 +4164,11 @@ class Boxer{
       if(this.punch && !this.down){ const w=clamp(punchW(this.punch.key, clamp(this.punch.t/this.punch.dur,0,1), this.punch.v),0,1.1);
         if(/^r|cross/.test(this.punch.key)) hr+=0.42*w; else if(this.punch.key!=='jab') hl+=0.22*w; }
       if(this.celebrate) hl=hr=clamp((this._celebJump||0)*6,0,0.75)+0.02;
-      if(this.evade && this.evade.type==='duck'){ hl+=0.12; hr+=0.12; }
+      if(this._dg && !this.down && !this.sitting){ const D=this._dg, x=D.X||0, y=Math.max(0,D.Y||0); hl+=0.12*y+0.26*Math.max(0,x); hr+=0.16*y+0.24*Math.max(0,-x)-0.10*(D.bk||0); }
       if(this._jumpHeel){ hl+=this._jumpHeel; hr+=this._jumpHeel; }
       if(this.fidget && !this.down && MV[this.fidget.type] && MV[this.fidget.type].heel){ const q=MV[this.fidget.type].heel*(this.fidget.e||0); hl+=q; hr+=q; }
       { const L=this._life, rx=L? L.relax : 0, P=this.punch, w=P&&!this.down? clamp(punchW(P.key,clamp(P.t/P.dur+0.06,0,1)),-0.2,1.1) : 0; let pl=0, pr=0;
-        if(P){ if(gloveBoneOf[P.key]==='gR') pr=-0.72*w; else if(P.key!=='jab'&&P.key!=='low') pl=0.62*w; }
+        if(P){ if(gloveBoneOf[P.key]==='gR') pr=-0.72*w; else if(P.key!=='jab'&&P.key!=='low') pl=0.62*w; } else if(this._dg&&!this.down&&!this.sitting){ const x=this._dg.X||0; pl=0.34*Math.max(0,x); pr=-0.40*Math.max(0,-x); }
         const kp=1-Math.exp(-dt*(P?22:9)); for(const [e,sd,pv] of [[this._feet.L,'L',pl],[this._feet.R,'R',pr]]) if(e){ e.piv=(e.piv||0)+(pv-(e.piv||0))*kp; const st=this._fp&&this._fp[sd];
           const base=this.down||this.sitting||this._portrait? FOOT_REL[sd] : FOOT_YAW[sd]*(1-rx)+FOOT_REL[sd]*rx; e.base=(e.base??base)+(base-(e.base??base))*(1-Math.exp(-dt*7)); e.yaw=e.base+e.piv+(st&&st.ry||0); }
         if(rx>0.02&&this._fp){ const F=this._fp; hl=hl*(1-rx)+(F.L&&F.L.hp||0)*rx; hr=hr*(1-rx)+(F.R&&F.R.hp||0)*rx; } }
@@ -4142,7 +4200,7 @@ class Boxer{
     else { Ho.set(Hh.x, Hh.y, Hh.z+0.9); Bo.copy(Ho); Bo.y-=0.45; }
     const up=v[3].set(0,1,0), F=v[4].copy(Ho).sub(Hh); F.y=0; if(F.lengthSq()<1e-4) F.set(0,0,1); F.normalize();
     const SX=v[5].crossVectors(up,F).normalize();          // +SX = rig-R (rear) side, −SX = lead side
-    const LF=lifeState(this), alert=this.blocking||(opp&&opp.punch)? 1 : 0; LF.al=(LF.al||0)+(alert-(LF.al||0))*(1-Math.exp(-dt*14)); if(!S.init) LF.hs.copy(Hh); LF.hs.lerp(Hh,1-Math.exp(-dt*(9+26*LF.al)));
+    const LF=lifeState(this), alert=this.blocking||(opp&&opp.punch)||(this._dg&&this._dg.act>0.3)? 1 : 0; LF.al=(LF.al||0)+(alert-(LF.al||0))*(1-Math.exp(-dt*14)); if(!S.init) LF.hs.copy(Hh); LF.hs.lerp(Hh,1-Math.exp(-dt*(9+26*LF.al)));
     const gs=this.def.guardStyle||'', t=this.bob;
     const rocked=clamp((this.stun-42)/58,0,1), gassed=clamp((38-this.stamina)/38,0,1);
     const stag=(this.reaction&&this.reaction.type==='stagger')? 1-clamp(this.reaction.t/this.reaction.dur,0,1) : 0;
@@ -4161,7 +4219,7 @@ class Boxer{
       const out=v[6].copy(SX).multiplyScalar(s);           // this arm's outside
       const ph=s>0?2.1:0, gx=(Math.sin(t*0.9+ph)*0.5+Math.sin(t*1.63+ph*1.7)*0.3+Math.sin(t*2.71+ph*2.3)*0.2)*0.022,
             gy=(Math.cos(t*0.72+ph)*0.5+Math.cos(t*1.37+ph*1.3)*0.3+Math.cos(t*2.29+ph*0.7)*0.2)*0.018;   // never still, never mechanical
-      const hd=LF.hand[side], guard=v[7].copy(LF.hs).addScaledVector(F,g[0]+gx+hd.z).addScaledVector(up,g[1]+gy-drop+(this._gdrift||0)+hd.y).addScaledVector(out,g[2]+hd.x);
+      const hd=LF.hand[side], guard=v[7].copy(LF.hs).addScaledVector(F,g[0]+gx+hd.z).addScaledVector(up,g[1]+gy-drop+(this._gdrift||0)+hd.y).addScaledVector(out,g[2]+hd.x); dgHand(this,side,guard,F,up,out);
       if(LF.relax>0.01 && !this._portrait){ const k=(this.def.heightM||1.8)/1.8, sh=rig(this.j['sh'+side].getWorldPosition(v[10])), sw=clamp(-s*LF.swing*-0.62,-0.3,0.3), still=1-clamp(Math.abs(LF.swing)*3,0,1);   // arms hang and swing against the legs
         sh.y+=(-0.47+0.05*Math.abs(sw)+0.10*still)*k+hd.y; sh.x+=s*((0.085-0.02*still)*k+hd.x); sh.z+=(0.055+sw+0.10*still)*k+hd.z*0.5; guard.lerp(sh,LF.relax); }
       if(G.clinch && opp && opp.j && (this===player()||this===ai())){   // arms wrap over his shoulders / round his back
@@ -4169,13 +4227,8 @@ class Boxer{
         guard.copy(nk).addScaledVector(out,0.17).addScaledVector(F,0.10+(s>0?0.05:0)).addScaledVector(up,-0.06-(s>0?0.1:0));
       }
       if(this.fidget){ const fd=this.fidget, fu=clamp(fd.t/fd.dur,0,1), fe=Math.sin(Math.PI*fu);
-        if(fd.type==='tap'){ const c=v[10].copy(Hh).addScaledVector(F,0.30).addScaledVector(up,-0.27), tp=Math.abs(Math.sin(fu*Math.PI*2));
-          c.addScaledVector(out,0.02+0.05*tp); guard.lerp(c, fe*0.95); }                                 // gloves knock together twice
-        else if(fd.type==='wipe' && s<0){ const c=v[10].copy(Hh).addScaledVector(F,0.11).addScaledVector(up,-0.05).addScaledVector(out,-0.03);
-          c.addScaledVector(out,Math.sin(fu*Math.PI*3)*0.03); guard.lerp(c, fe*0.95); }                   // thumb across the nose
-        else if(fd.type==='shake' && s>0){ guard.addScaledVector(up,-0.42*fe).addScaledVector(out,0.09*fe).addScaledVector(F,-0.06*fe);
-          guard.y+=Math.sin(fd.t*36)*0.03*fe; }                                                          // rear arm hangs and shakes loose
-        else if(fd.type==='feint' && s<0){ guard.addScaledVector(F,0.17*fe).addScaledVector(up,-0.02*fe); }  // the jab that isn't
+        if(0){}
+        else if(fd.type==='feint' && s<0){ guard.addScaledVector(F,0.20*fe).addScaledVector(up,-0.03*fe); }  // the jab that isn't
         mvHand(this,s,guard,Hh,F,out);
       }
       if(this._gOpen>0){ const q=clamp(this._gOpen/0.3,0,1)*(this._gOpenS===side?1:0.35); guard.addScaledVector(out,0.13*q).addScaledVector(up,-0.10*q); }   // the guard has been split
@@ -4198,7 +4251,7 @@ class Boxer{
         P.lastW=w; const bell=Math.sin(Math.PI*clamp(w,0,1));
         const key=P.key, body=P.def.body, upc=!!P.def.up, hook=/hook|body/.test(key);
         // strike target: tracked through the wind-up, then locked in WORLD space (slips and ducks really make it miss)
-        if(!P.tgtW || u<0.05 || (u<_cuOf(P.key) && !(opp&&opp.evade))){ const tw=(P.tgtW||(P.tgtW=new THREE.Vector3()));   // committed at the launch: duck or slip after that and it misses
+        if(!P.tgtW || u<0.05 || (u<_cuOf(P.key) && !(opp&&dgLost(opp)))){ const tw=(P.tgtW||(P.tgtW=new THREE.Vector3()));   // committed at the launch: duck or slip after that and it misses
           if(opp && opp.root){ if(body) opp.worldBody(tw); else opp.worldHead(tw); if(upc) tw.y-=0.09;
             if(!body && opp.blocking && opp.j.gL){                       // shelled up: the shot lands on the gloves
               const g1=opp.j.gL.localToWorld(new THREE.Vector3(0,-0.1,0)), g2=opp.j.gR.localToWorld(new THREE.Vector3(0,-0.1,0));
@@ -4245,7 +4298,8 @@ class Boxer{
       else { const mO=this.fidget&&MV[this.fidget.type]&&MV[this.fidget.type].om, om=Math.max(mO||0,lerp(this._portrait?19:12.5,19,LF.al)), ze=0.68, ax=v[9].subVectors(want,cur).multiplyScalar(om*om).addScaledVector(vel,-2*ze*om);
         vel.addScaledVector(ax,dt); cur.addScaledVector(vel,dt); cp.lerp(pole,1-Math.exp(-dt*14));
         const keep=(cen,r)=>{ const d=v[9].copy(cur).addScaledVector(up,0.085).sub(cen), L=d.length(); if(L<r && L>1e-4) cur.addScaledVector(d,(r-L)/L); };   // leather is solid:
-        keep(Hh,0.128); const oP=opp && opp.punch; if(oP && !oP.def.body && opp.gloveBones && !G.clinch) keep(rig(opp.gloveBones[gloveBoneOf[oP.key]].localToWorld(v[10].set(0,-0.1,0))),0.15); }   // not through his own face, not through the other man's glove
+        keep(Hh,0.128); const oP=opp && opp.punch; if(oP && !oP.def.body && opp.gloveBones && !G.clinch) keep(rig(opp.gloveBones[gloveBoneOf[oP.key]].localToWorld(v[10].set(0,-0.1,0))),0.15);
+        { const gb=this.gloveBones; if(gb&&!this._portrait){ const a=rig(gb['g'+side].localToWorld(v[9].set(0,-0.1,0))), d=a.sub(rig(gb[side==='L'?'gR':'gL'].localToWorld(v[10].set(0,-0.1,0)))), L=d.length(), k=0.138*(this.def.heightM||1.8)/1.8; if(L<k&&L>1e-3) cur.addScaledVector(d,(k-L)*0.5/L); } } }   // not through his own face, not through the other man's glove
       // shoulder girdle: the shoulder drives FORWARD into a punch and shrugs up to cover the chin in the guard
       { const sb=this._shBase[side], k=(this.def.heightM||1.8)/1.8;
         let ext=0; if(P && gloveBoneOf[P.key]===('g'+side)) ext=clamp(punchW(P.key,clamp(P.t/P.dur,0,1),P.v),0,1.15);
@@ -4515,8 +4569,8 @@ class Boxer{
     const gdir=new THREE.Vector3().subVectors(gw,g0); if(gdir.lengthSq()<1e-7) gdir.set(Math.sin(this.facing),0,Math.cos(this.facing)); gdir.normalize(); P.gdir=gdir;
     const hits=[];
     // his gloves (the guard) — only when they are up in front of him, not hanging at his hips
-    const ev=opp.evade, dodging=ev && ev.t/ev.dur>0.06 && ev.t/ev.dur<0.85;     // slipping / ducking / leaning: the guard goes with the head
-    if(opp.j && opp.j.gL && !dodging && !P.thru) for(const g of [opp.j.gL,opp.j.gR]){ const gc=g.localToWorld(C.d.set(0,-0.1,0));
+    // (slipping, ducking, leaning: his gloves go with his head and are exactly where you see them)
+    if(opp.j && opp.j.gL && !P.thru) for(const g of [opp.j.gL,opp.j.gR]){ const gc=g.localToWorld(C.d.set(0,-0.1,0));
       const lim=(rg+0.08*ko)*(opp.blocking?1:0.88), d=seg(gc,C.e); if(d<lim) hits.push({zone:'guard', d:d-lim, at:C.e.clone(), side:g===opp.j.gL?'L':'R', gc:gc.clone()}); }
     // his head
     { const h=opp.worldHead(C.d); const d=seg(h,C.e); if(d<rg+0.115*ko) hits.push({zone:'head', d:d-(rg+0.115*ko), at:C.e.clone()}); }
@@ -4547,17 +4601,14 @@ class Boxer{
         P.tgtT=opp.worldHead(new THREE.Vector3()); if(P.def.up) P.tgtT.y-=0.09; P.t=Math.min(P.t,PUNCH_ANIM[P.key].peak*P.dur*0.88); Audio.hit(0.4,'block'); return; } }
     P.gside=h.side;
     if(h.zone!=='guard' && P.pw==null && -h.d<(h.soft?0.06:0.035) && !last){ if(!P.pend || h.d<P.pend.d || (P.pend.soft&&!h.soft)) P.pend=h; return; } if(P.pend&&P.pend.soft===h.soft&&P.pend.d<h.d) h=P.pend; P.pend=null;
-    P.zone=h.zone; this._lastZone=h.zone; P.graze = P.pw==null && h.zone!=='guard' && -h.d<0.035;   // only just touched: a glancing blow
+    P.zone=h.zone; this._lastZone=h.zone; P.graze = P.pw==null && h.zone!=='guard' && -h.d<0.035+(h.zone==='head'&&opp._dg&&opp.evade? 0.065*clamp((opp._dg.spd-0.45)/1.0,0,1) : 0);   // only just touched: a glancing blow
     if(P.graze) this._lastZone=h.zone+'-graze';
     resolveHit(this, opp, P, h.at, h.zone);
   }
   syncRoot(dt){
     this._ldt=dt;
     if(this.down && this._fall){ this._fall.pose(dt); this._koRested=true; if(this.realMap) this.syncReal(); return; }
-    const duckTarget = this.duckT>0? 0.2 : 0;     // physically lower the body when ducking — a real bob, head under the punch line
-    { const E=this.evade, u=E? E.t/E.dur : 0, sl=(E && E.type==='slip' && !this.down)? E.s*_ss(0,0.15,u)*(1-_ss(0.6,1,u)) : 0;
-      this._slipOff=lerp(this._slipOff||0, sl*0.13*SLIP_SIGN, clamp(dt*16,0,1)); }
-    this.duckDrop = lerp(this.duckDrop||0, duckTarget, clamp(dt*24,0,1));
+    const DG=this._dg&&!this.down&&!this.sitting&&!this.isRef? this._dg : null;
     this.sitDrop = this._co? (this._co.dr||0)*_ss(0,1,this._co.q||0) : lerp(this.sitDrop||0, this.sitting?0.40:0, clamp(dt*5,0,1));   // lower onto the stool
     let bf=this.bobFwd||0;
     // weight-shift: drive forward off the back foot during the strike of a POWER punch (steps into the shot)
@@ -4570,9 +4621,9 @@ class Boxer{
       if(step>0.05 && (this.def.bounceMul||1)>1.15) this.bobY=(this.bobY||0)+drive*0.018;                         // dancers spring into the jab
       bf += drive*(heavy*0.12 + step);
     }
-    const so=this._slipOff||0, mr=(this.mirror||1);
+    const so=DG? DG.px||0 : 0, mr=(this.mirror||1); if(DG) bf+=DG.pz||0;
     const kdip = (this._home && !this.down && !this.sitting)? clamp(this._kneeDip||0, -0.1, 1.3)*0.16 + (this._ph? this._ph.dip : 0) + (this._life&&!this.isRef? this._life.pd||0 : 0) : 0;   // bent knees = a lower body
-    this.root.position.set(this.pos.x + this.recoil.x + Math.sin(this.facing)*bf + Math.cos(this.facing)*so*mr, (this.groundY??G.matTop) - kdip - this.koDrop - this.duckDrop - (this.sitDrop||0) + (this.bobY||0) - this.standDrop + (this._celebJump||0), this.pos.z + this.recoil.z + Math.cos(this.facing)*bf - Math.sin(this.facing)*so*mr);
+    this.root.position.set(this.pos.x + this.recoil.x + Math.sin(this.facing)*bf + Math.cos(this.facing)*so*mr, (this.groundY??G.matTop) - kdip - this.koDrop - (DG? DG.pd||0 : 0) - (this.sitDrop||0) + (this.bobY||0) - this.standDrop + (this._celebJump||0), this.pos.z + this.recoil.z + Math.cos(this.facing)*bf - Math.sin(this.facing)*so*mr);
     if(this._yaw==null) this._yaw=this.facing;                       // turn with inertia (feet have to pivot)
     let dy=this.facing-this._yaw; while(dy>Math.PI) dy-=Math.PI*2; while(dy<-Math.PI) dy+=Math.PI*2;
     if(this._co){ this._yv=(this._yv||0)+(clamp(dy*5,-2.8,2.8)-(this._yv||0))*(1-Math.exp(-dt*12)); this._yaw+=this._yv*dt; } else this._yaw+=dy*(1-Math.exp(-dt*(this.down?3:9)));
@@ -5177,6 +5228,124 @@ const _nz=(t,p)=>Math.sin(t+p)*0.55+Math.sin(t*1.73+p*2.1)*0.3+Math.sin(t*2.9+p*
 function lifeRelaxWant(b){
   if(b._rw!=null) return b._rw; if(b.celebrate) return 1; if(b.isRef||b.down||b.sitting||b._portrait||b.punch||b.blocking||G.clinch||b.reaction||(b.ritual&&b.ritual.type!=='mv')) return 0; if(b.ritual) return 0.55; if(b._touchG>0.02) return 0.25;
   const s=G.state; if(s==='fight'&&!G.postKD) return 0; if(s==='ringwalk'||s==='between') return G.walkin&&G.walkin.phase==='center'? 0.75 : 1; if(s==='knockdown'||G.postKD||s==='result'||s==='replay') return 0.9; return 0; }
+/* ============================ HEAD MOVEMENT ============================
+   Hold Shift (L2 / SLIP) and steer: the head goes where you push, at once, as far and as long as you push.
+     W / S  slip to that side · A  lean back · D  duck in under it · D+W, D+S  low to the side · A+W, A+S  back at an angle
+   From one side to the other nobody stands up in the middle, where the punch comes: he rolls UNDER it. Shift alone = down,
+   and if you keep holding he weaves by himself. The head is a mass: it is pushed off, travels and is caught again.
+   One body for everything: the player, the online guest, the computer's slips, and (small) the rhythm every man has anyway.
+     D.x  side (+1 = the rig's right, about 28 cm) · D.y  depth (1 = about 36 cm lower) · D.z  forward / back (-1 = about 28 cm) ---- */
+const DG_K={ // sp how quick · sd how far to the side · dn how deep · bk how far back · hz his own weave
+  tyson:{sp:1.14,sd:1.04,dn:1.05,bk:.70,hz:1.02}, ali:{sp:1.12,sd:.92,dn:.80,bk:1.18,hz:.78}, fury:{sp:.94,sd:1.10,dn:.95,bk:1.14,hz:.66}, usyk:{sp:1.07,sd:.96,dn:.95,bk:.95,hz:.95},
+  canelo:{sp:1.07,sd:1.02,dn:.95,bk:.88,hz:.84}, inoue:{sp:1.10,sd:.92,dn:.96,bk:1.00,hz:.96}, mayweather:{sp:1.14,sd:1.02,dn:.86,bk:1.12,hz:.74}, pacquiao:{sp:1.12,sd:.98,dn:1.00,bk:.90,hz:1.06},
+  garcia:{sp:1.05,sd:.90,dn:.86,bk:1.10,hz:.80}, custom:{sp:1.03,sd:1.00,dn:.98,bk:.95,hz:.88}, kane:{sp:.90,sd:.92,dn:.95,bk:.85,hz:.70}, stokes:{sp:.92,sd:.90,dn:.95,bk:.85,hz:.70} };
+const dgK=b=>b._dgk||(b._dgk=DG_K[b.def.id]||DG_K[AI_KIN[b.def.plan]]||DG_K.custom);
+const DG_DUR={slip:.52,duck:.64,pull:.56};
+const dgState=b=>b._dg||(b._dg={x:0,y:0,z:0,vx:0,vy:0,vz:0,X:0,Y:0,Z:0,roll:0,auto:0,sd:1,held:0,heldT:0,act:0,last:9,spd:0,mov:0,px:0,py:0,pz:0,gx:0,gy:0,gz:0,ox:0,oy:0,oz:0,ux:0,uy:0,uz:0,carry:null});
+const dgOk=b=>!(b.down||b.sitting||b.celebrate||G.clinch||pwBusy(b)||hurtLocked(b));
+// the player holds Shift: f = towards(+) / away(-), lat = the rig's side. Called every frame while it is held
+function dodgeHold(b,f,lat,dt){ const D=dgState(b), af=Math.abs(f), al=Math.abs(lat); if(!dgOk(b)) return; let x=0,y=0,z=0,ty='duck';
+  if(al>.28||af>.28){ D.auto=0; x=clamp(lat*1.2,-1,1); if(al<=.28) x=0;
+    if(f<-.28){ z=clamp(f*1.2,-1,0); y=.08; x*=.82; ty=al>af*1.05?'slip':'pull'; } else if(f>.28){ y=al>.28?.90:1; z=.55; } else { y=.27; z=.10; ty='slip'; } if(x) D.sd=Math.sign(x); }
+  else { D.auto+=dt; y=1; const T=D.auto-.42; if(T>0){ const h=.5/dgK(b).hz, n=Math.floor(T/h); if(n!==D.an){ D.an=n; D.sd=-D.sd; } x=.80*D.sd; y=.60; } else D.an=-1; }        // nothing pushed: down, and then his own weave
+  const sd=x>.15?1:x<-.15?-1:0; if(b.punch){ D.carry=[x,y,z,.08]; return; }                                  // he punches out of the lean
+  let E=b.evade; if(!E||!E.live||E.rel||E.type!==ty||(sd&&E.s!==sd)){ const n=!E||!E.live||E.rel; E=b.evade={type:ty,s:sd||D.sd,t:0,dur:DG_DUR[ty],live:1,age:0,w:[0,0,0],hold:0,rel:0}; D.last=0;
+    if(G.state==='fight') Audio.whoosh(n?.16:.10); if(ty==='pull') b.kb.addScaledVector(_dgv.set(Math.sin(b.facing),0,Math.cos(b.facing)),-1.0); }
+  E.w[0]=x; E.w[1]=y; E.w[2]=z; E.hold=.055; D.heldT+=dt; }
+const _dgv=new THREE.Vector3();
+// how much he may walk while he does it: first the head, then the feet
+const dgWalk=b=>{ const D=b._dg, E=b.evade; if(!D||!E||!E.live) return 0; return (E.w[2]<-.3?.34:E.w[2]>.3?.50:.40)*_ss(.20,.42,D.heldT); };
+// one axis: pushed off, travels, is caught (limits, not an elastic band)
+function _dgAx(D,k,v,w,vm,am,h){ let a=clamp(676*(w-D[k])-52*D[v],-am,am); D[v]=clamp(D[v]+a*h,-vm,vm); D[k]+=D[v]*h; }
+function dodgeTick(b,dt,r,opp){ const D=dgState(b), K=dgK(b), E=b.evade, P=b.punch; let wx=0,wy=0,wz=0,on=0;
+  if(b.down||b.sitting||b.celebrate){ D.x=D.y=D.z=D.vx=D.vy=D.vz=D.X=D.Y=D.Z=D.gx=D.gy=D.gz=D.px=D.pz=D.pd=D.roll=D.heldT=0; b.evade=null; b._slipOff=0; return; }
+  if(E){ E.age=(E.age||0)+dt;
+    if(E.live){ E.hold-=dt; if((E.hold>0||E.t<.15)&&!E.rel){ E.t=Math.min(E.t+dt,E.dur*.5); wx=E.w[0]; wy=E.w[1]; wz=E.w[2]; on=1; } else { E.rel=1; E.t=Math.max(E.t,E.dur*.58)+dt; } }                          // a tap still makes a whole small slip
+    else { E.t+=dt; const u=E.t/E.dur, s=E.s; if(E.type==='slip'){ if(u<.56){ wx=s; wy=E.low?.72:.27; wz=.10; on=1; } } else if(E.type==='duck'){ if(u<.62){ wx=u<.13?-.34*s:.86*s; wy=1; wz=.28; on=1; } } else if(u<.58){ wz=-1; wx=.16*s; wy=.06; on=1; } }    // the computer's: under the hook and up on the other side
+    if(E.t>=E.dur) b.evade=null; }
+  if(!b.evade||!b.evade.live||b.evade.rel) D.heldT=P&&D.carry? D.heldT : 0;
+  if(P){ const C=D.carry, pk=PUNCH_ANIM[P.key].peak, u=P.t/P.dur, k=u<pk? .66 : .66*(1-_ss(pk,pk+.26,u)); if(C&&(C[3]-=dt)>0){ wx=C[0]; wy=C[1]; wz=C[2]; on=1; } wx*=k; wy*=k; wz*=k; }                                              // the weight he has loaded goes into the punch
+  else D.carry=null;
+  const tired=clamp((40-b.stamina)/40,0,1), q=K.sp*(.90+.20*clamp(((b.def.def||80)-65)/32,0,1))*(1-.26*tired)*(1-.22*clamp((b.stun-45)/50,0,1)), n=Math.max(1,Math.ceil(dt/.007)), h=dt/n;
+  if(on&&wx*D.x<0&&Math.abs(D.x)>.30&&Math.abs(wx)>.28) D.roll=Math.sign(wx);
+  let kx=1; if(D.roll){ if(wx*D.roll<.28||D.x*D.roll>.42) D.roll=0; else { wy=Math.max(wy,1.0); wz=Math.max(wz,.16); } }
+  const x0=D.x,y0=D.y,z0=D.z;
+  for(let i=0;i<n;i++){ if(D.roll) kx=D.x*D.roll<0? .16+.84*clamp((D.y-.22)/.40,0,1) : 1; const bk=on?1:.74;
+    _dgAx(D,'x','vx',wx,(D.roll?7.2:8.6)*q*bk*kx,(on?165:78)*q,h); _dgAx(D,'y','vy',wy,(wy>D.y?7.8:4.3)*q,(wy>D.y?155:62)*q,h); _dgAx(D,'z','vz',wz,(on?7.8:5.6)*q,(on?150:66)*q,h); }
+  D.act=Math.min(1,Math.abs(D.x)+D.y+Math.abs(D.z)); D.spd=Math.hypot(D.vx*.28,D.vy*.36,D.vz*.28); if(on&&D.act>.3) D.last=0; else D.last+=dt; D.held=on;
+  if(G.state==='fight'&&(b.evade||D.act>.12)&&!G.reelMode){ const way=Math.abs(D.x-x0)+.8*Math.abs(D.y-y0)+.8*Math.abs(D.z-z0); b.stamina=clamp(b.stamina-way*1.0-(on?dt*1.8:0),0,100); }          // moving the head costs legs
+  D.mov+=(clamp((D.spd-.3)/1.0,0,1)-(D.mov||0))*(1-Math.exp(-dt*2.2)); grooveTick(b,dt,opp,D); if(b._gv) r.chest[1]+=b._gv.c; const M=b._mvD||(b._mvD=[0,0,0]);
+  // while he is held out there he is never frozen: he hangs on his legs and breathes
+  const li=D.act*(1-Math.min(1,D.spd)), t=lifeState(b).t||0, X=D.x+.034*D.vx+D.gx+M[0]+li*.045*_nz(t*2.3,1.7), Y=Math.max(-.12,D.y+.030*D.vy+D.gy+M[1]+li*(.050*Math.sin(t*7.4)+.030*_nz(t*1.9,4.1))), Z=D.z+.030*D.vz+D.gz+M[2]+li*.04*_nz(t*2.0,2.9);          // (the v terms: the joints are springs and come a moment late)
+  const oq=1-Math.exp(-dt*17); D.ox+=(D.gx+M[0]-D.ox)*oq; D.oy+=(D.gy+M[1]-D.oy)*oq; D.oz+=(D.gz+M[2]-D.oz)*oq; M[0]=M[1]=M[2]=0;
+  dodgePose(b,r,X,Y,Z,D,K); }
+// the lens: a camera in his eyes (or on his face) follows what he does on purpose; his own rhythm and little habits reach it only softly
+const dgCalm=(b,v,k=.72)=>{ const D=b._dg; if(!D||b.down) return v; const m=b.mirror||1, c=Math.cos(b.facing), n=Math.sin(b.facing), x=D.ox*.28*m, z=D.oz*.28; return v.set(v.x-(c*x+n*z)*k, v.y+D.oy*.36*k, v.z-(-n*x+c*z)*k); };
+// a bend in the direction he LOOKS (p forward, s to the side): his hips stand half sideways, so it has to be turned back into each joint
+const _bd=(q,p,s,y)=>{ const c=Math.cos(y), n=Math.sin(y); q[0]+=p*c+s*n; q[2]+=p*n-s*c; };
+// the picture of it: the trunk bends over the hip he goes to and turns with it, the legs take it, the eyes stay on the other man
+// the other man's fist is on its way to where the head was when the dodge began; hang out there and he finds you again
+const dgLost=o=>{ const E=o.evade, D=o._dg; return !!E&&(!E.live||E.age<.36||!D||D.spd>.75); };
+function dodgePose(b,r,X,Y,Z,D,K){ const x=X*K.sd, y=clamp(Y,-.15,1.12)*K.dn, bk=Math.max(0,-Z)*K.bk, fw=Math.max(0,Z), ax=Math.abs(x), k=(b.def.heightM||1.8)/1.8; D.X=x; D.Y=y; D.Z=Z; D.bk=bk;
+  const yh=r.hips[1], ys=yh+r.spine[1], yc=ys+r.chest[1]+r.neck[1];
+  r.hips[2]+=.045*x; r.hips[1]+=.10*x; r.hips[0]+=-.06*Math.max(0,y)-.10*bk;
+  _bd(r.spine,.09*ax+.21*y+.05*fw-.30*bk,.315*x,yh); r.spine[1]+=.17*x;
+  _bd(r.chest,.03*ax+.09*y+.03*fw-.12*bk,.145*x,ys); r.chest[1]+=.13*x;
+  r.neck[2]+=.03*x; r.neck[0]+=.12*bk; _bd(r.head,-.05*ax-.15*y-.04*fw+.43*bk,-.06*x,yc);          // chin down, he never looks at the ceiling
+  r.knL[0]+=.86*y+.10*ax+.16*Math.max(0,-x)-.02*bk; r.knR[0]+=.84*y+.10*ax+.16*Math.max(0,x)+.22*bk; r.thL[0]-=.44*y; r.thR[0]-=.42*y;
+  D.px=.082*x*k; D.pz=(.045*fw-.085*bk-.035*Math.max(0,y))*k; D.pd=(.195*y+.012*ax+.015*bk)*k; }
+// how fast the head is going, in the world: along the fist's way he rides the blow, against it he runs into it
+const _hvv=new THREE.Vector3(), dgVel=b=>{ const D=b._dg; if(!D) return _hvv.set(0,0,0); const m=b.mirror||1, c=Math.cos(b.facing), n=Math.sin(b.facing), x=D.vx*.28*m, z=D.vz*.28; return _hvv.set(c*x+n*z,-D.vy*.36,-n*x+c*z); };
+const dgRide=(b,dir)=>{ if(!dir||!b._dg||b._dg.spd<.35) return 1; const q=dgVel(b).dot(dir); return q>0? 1-.42*clamp(q/1.5,0,1) : 1+.14*clamp(-q/1.6,0,1); };
+// a fist went past him because he moved: he has a moment now
+function dodgeWon(b,att,P){ const D=b._dg; if(!D||b.down||G.state!=='fight'||G.reelMode||(D.last>.22&&!b.evade)||D.act<.22&&D.last>.12) return; if(b.pos.distanceTo(att.pos)>1.50||P.pw!=null) return; const wh=b.worldHead(new THREE.Vector3()); if(P.def.body? D.z>-.45 : !P.tgtW||wh.distanceTo(P.tgtW)<(P.v&&P.v.miss?.19:.15)) return;          // his head was the target, and it was gone
+  b._ctW=.95; Audio.whoosh(.75); if(P.def.power>.8){ crowdExcite=clamp(crowdExcite+.10,0,1); Audio.ooh(.45); } const i=G.fighters.indexOf(b); netEmit('sl',[i]); slipWord(i); }
+let _slT=0; function slipWord(i){ if(!hfMine(i)||!HF.f.length) return; const t=performance.now(); if(t-_slT<900) return; _slT=t; const L=G.mode==='local2p'? i===0 : true, el=$('#hf'+(L?'L':'R')), f=G.fighters[G.mode==='guest'?0:i]; if(!el||!f) return;
+  el.className='hitfeed slip'; el.innerHTML='<span>SLIPPED</span>'; HF.last={el,f,at:f.worldHead(new THREE.Vector3()),s:L?-1:1,end:t+800}; el.getAnimations().forEach(a=>a.cancel()); el.animate([{opacity:0,scale:1.12},{opacity:1,scale:1,offset:.12},{opacity:1,scale:1,offset:.62},{opacity:0,scale:1}],{duration:760,easing:'ease-out'}); }
+// 0…1: how much he is dodging right now (his joints follow the head more closely then)
+const dgT=b=>b._dg? Math.min(1,b._dg.act*1.7) : 0;
+// the hands of a man who moves his head: his rhythm, and in a slip the glove on that side stays at the cheek, the other covers
+function dgHand(b,side,g,F,up,out){ const V=b._gv, D=b._dg; if(V){ const h=V.H[side]; g.addScaledVector(F,h[0]).addScaledVector(up,h[1]).addScaledVector(out,h[2]); }
+  if(!D) return; const a=dgT(b)*(b.punch?0:1); if(a<.02) return; const gs=b.def.guardStyle, low=gs==='lowhands'||gs==='shell', L=side==='L', y=Math.max(0,D.Y||0), x=(D.X||0)*(L?-1:1);
+  g.addScaledVector(up,a*((low&&L?.17:.015)*y+.02*Math.max(0,-x)-.03*(D.bk||0)*(low?0:1))).addScaledVector(F,a*(-(low&&L?.10:.02)*y+.05*(D.bk||0)*(L?1:.3))).addScaledVector(out,-.012*a*y); }
+// what he has loaded by leaning to a side: the hook on that side, the uppercut out of the crouch
+function dgLoad(b,key){ const D=b._dg; if(!D||D.act<.25) return 0; const arm=PUNCHES[key].arm? 1 : -1, x=D.X||0, big=key!=='jab'&&key!=='low', side=clamp((x*arm-.25)/.5,0,1), low=clamp(((D.Y||0)-.3)/.5,0,1)*(PUNCHES[key].up||PUNCHES[key].body?1:0); return big? .11*Math.max(side,low*.8) : 0; }
+/* ============================ EVERY MAN HAS HIS OWN MUSIC ============================
+   Watch any real fight with the sound off: nobody holds his head still. Tyson swings from side to side under his gloves,
+   Ali leans away on his toes with the hands low, Fury sways like a tree and paws, Usyk ticks and taps, Pacquiao pumps both
+   fists, Canelo slips by centimetres. This is that rhythm: the same body as the dodge, only smaller, never the same twice,
+   with pauses, smaller when he works or shells up, slower when he is tired, tight when a fist is on its way.
+     f(p,o)  p = phase · o.x side, o.y depth, o.z forward (units of the dodge) · o.L / o.R gloves (forward, up, out) in metres · o.c turn of the chest ---- */
+const _dw=p=>Math.tanh(1.7*Math.sin(p))/.9354, _S=Math.sin, _C=Math.cos, _up=v=>Math.max(0,v);
+const GRV={
+  tyson:     {hz:.86,f(p,o){ const s=_dw(p); o.x=.50*s; o.y=.13+.34*(1-s*s); o.z=.08; o.c=.05*s; o.L[1]=.012*s; o.R[1]=-.012*s; }},
+  ali:       {hz:.62,f(p,o){ o.x=.24*_S(p); o.y=.03+.04*_C(2*p); o.z=-.22+.17*_S(p*.5+.6); o.c=.07*_S(p); o.L[0]=.035*_S(3*p); o.L[1]=.060*_S(3*p+.7); o.L[2]=.025*_C(3*p); o.R[0]=.02*_S(2*p); o.R[1]=.032*_S(3*p+2.4); }},
+  fury:      {hz:.44,f(p,o){ o.x=.44*_S(p); o.y=.07+.07*_C(2*p); o.z=-.16+.30*_S(p+1.2); o.c=.09*_S(p+.5); o.L[0]=.085*_C(2.6*p); o.L[1]=.090*_S(2.6*p); o.L[2]=.03*_S(1.3*p); o.R[0]=.03*_S(1.3*p+1); o.R[1]=.045*_S(2.6*p+2); }},
+  usyk:      {hz:.80,f(p,o){ const t=_up(_S(2*p)); o.x=.24*_S(p); o.y=.08+.09*_C(2*p); o.z=.02+.17*_S(2*p+.8); o.c=-.05*t; o.L[0]=.120*t*t; o.L[1]=.022*_S(4*p); o.R[1]=.018*_S(4*p+1.5); }},
+  canelo:    {hz:.48,f(p,o){ const s=_dw(p); o.x=.40*s; o.y=.11+.17*(1-s*s); o.z=-.03+.06*_S(p+1); o.c=.10*s; o.L[1]=.020*s; o.R[1]=-.020*s; o.L[0]=.02*_S(2*p); }},
+  inoue:     {hz:.98,f(p,o){ o.x=.14*_S(p*.5); o.y=.05+.13*_up(-_S(p)); o.z=.03+.28*_S(p); o.c=.03*_S(p); o.L[0]=.055*_S(2*p); o.L[1]=.022*_C(2*p); o.R[1]=.024*_S(2*p+1); }},
+  mayweather:{hz:.52,f(p,o){ o.x=.30*_S(p)+.05; o.y=.05+.07*_C(2*p); o.z=-.26+.18*_S(p+1.4); o.c=.12*_S(p); o.L[0]=.030*_S(2*p); o.L[1]=.050*_S(2*p+.5); o.L[2]=-.035*_S(p); o.R[1]=.018*_S(2*p+2); }},
+  pacquiao:  {hz:1.05,f(p,o){ o.x=.27*_S(p); o.y=.07+.12*_C(2*p); o.z=.13*_S(2*p+.4); o.c=.07*_S(p); o.L[0]=.03*_C(2*p); o.L[1]=.055*_S(2*p); o.R[0]=-.03*_C(2*p); o.R[1]=-.055*_S(2*p); }},
+  garcia:    {hz:.70,f(p,o){ o.x=.18*_S(p); o.y=.03+.05*_C(2*p); o.z=-.15+.19*_S(p+.6); o.c=.05*_S(p); o.L[0]=.045*_S(2*p); o.L[1]=.065*_S(2*p+.8); o.R[1]=.020*_S(2*p+2); }},
+  custom:    {hz:.64,f(p,o){ const s=_dw(p); o.x=.32*s; o.y=.08+.16*(1-s*s); o.z=.10*_S(2*p+.7); o.c=.07*s; o.L[0]=.045*_S(2*p); o.L[1]=.030*_S(3*p); o.R[1]=.022*_S(2*p+2); }},
+  james:     {hz:.90,f(p,o){ const t=_up(_S(p)); o.x=.10*_S(p*.5); o.y=.05+.05*_C(2*p); o.z=.26*_S(p); o.c=.03*_S(p); o.L[0]=.075*t; o.L[1]=.020*_S(2*p); o.R[1]=.016*_S(2*p); }},
+  vale:      {hz:.84,f(p,o){ o.x=.30*_S(p); o.y=.03+.06*_C(2*p); o.z=-.17+.18*_C(p); o.c=.12*_S(2*p); o.L[0]=.05*_S(2*p); o.L[1]=-.04+.075*_S(2*p+.5); o.R[1]=.05*_S(2*p+2.6); }},
+  kane:      {hz:.38,f(p,o){ const s=_dw(p); o.x=.26*s; o.y=.10+.06*(1-s*s); o.z=.03+.12*_S(p+.8); o.c=.09*s; o.L[1]=.026*_S(2*p); o.R[0]=-.035*_up(_S(2*p)); o.R[1]=.030*_S(2*p+1.4); }},
+  stokes:    {hz:.50,f(p,o){ o.x=.24*_S(p); o.y=.08+.08*_C(2*p); o.z=.05+.12*_S(p+2); o.c=.10*_S(p); o.L[1]=.045*_S(2*p); o.R[1]=-.045*_S(2*p); }},
+  frost:     {hz:.27,f(p,o){ o.x=.20*_S(p); o.y=.05; o.z=-.10+.10*_S(p*.5+1); o.c=.05*_S(p); o.L[0]=.03*_S(p*2); o.L[1]=.015*_S(p*3); o.R[1]=.012*_S(p*3+1); }},
+};
+const _go={x:0,y:0,z:0,c:0,L:[0,0,0],R:[0,0,0]};
+function grooveTick(b,dt,opp,D){ const V=b._gv||(b._gv={p:Math.random()*20,A:.8,W:.8,T:0,hz:1,a:0,tw:0,twv:0,H:{L:[0,0,0],R:[0,0,0]},c:0,seen:null}), M=GRV[b.def.id]||GRV[AI_KIN[b.def.plan]]||GRV.custom, o=_go;
+  const d=opp&&opp.pos? Math.hypot(opp.pos.x-b.pos.x,opp.pos.z-b.pos.z) : 9, L=lifeState(b), fresh=clamp((b.stamina-12)/50,0,1), hot=opp&&(opp.punch||opp._netPunch)&&d<1.55;
+  if((V.T-=dt)<=0){ const r=Math.random(); V.T=r<.13? rand(.45,1.1) : rand(1.3,3.8); V.W=r<.13? .18 : rand(.62,1.14); V.hw=rand(.86,1.16); }                      // nobody is a metronome
+  V.A+=(V.W-V.A)*(1-Math.exp(-dt*2.2)); V.hz+=((V.hw||1)-V.hz)*(1-Math.exp(-dt*1.2));
+  let k=(b.isRef||b._portrait||G.clinch||b.reaction||mvStill(b)||b.sitting||b.celebrate)? 0 : (1-L.relax)*(b.evade?0:1)*(b.punch?.22:b.blocking?.42:1)*(hot?.40:1)*(b.fidget&&MV[b.fidget.type]&&MV[b.fidget.type].h?.55:1)*(.58+.42*fresh)*(1-.8*clamp((b.stun-38)/40,0,1))*(b._touchG>.02?.2:1)*(d>2.2?.82:1);
+  if(G.state!=='fight'&&G.state!=='studio'&&G.state!=='menu') k*=.55; V.a+=(k-V.a)*(1-Math.exp(-dt*(k<V.a?13:3.2)));
+  V.p+=dt*M.hz*V.hz*(.80+.20*fresh)*(.9+.1*Math.min(1,b.moving))*6.2832; o.c=0; for(const s of ['L','R']) o[s][0]=o[s][1]=o[s][2]=0; M.f(V.p,o); const a=V.a*V.A, n=V.p*.17;
+  // he sees something coming that is not coming: a tiny flinch
+  if(opp&&opp.fidget&&/feint|dbl|stomp/.test(opp.fidget.type)&&V.seen!==opp.fidget&&d<1.75){ V.seen=opp.fidget; if(Math.random()<.8) V.twv-=2.3*(1.15-(b.def.iq||80)/220); } V.twv+=(-150*V.tw-17*V.twv)*dt; V.tw+=V.twv*dt;
+  const X=(o.x+.10*_nz(n*2.3,1))*a, Y=(o.y+.04*_nz(n*3.1,5))*a+(d<1.25?.05*V.a:0)-.25*V.tw, Z=(o.z+.08*_nz(n*1.9,9))*a+V.tw, q=1-Math.exp(-dt*15); D.gx+=(X-D.gx)*q; D.gy+=(Y-D.gy)*q; D.gz+=(Z-D.gz)*q; V.c+=(o.c*a-V.c)*q;
+  for(const s of ['L','R']) for(let i=0;i<3;i++) V.H[s][i]+=(o[s][i]*a*(b.blocking?.3:1)-V.H[s][i])*q; }
 function lifePose(b, dt, r, opp){
   const L=lifeState(b), t=(L.t=(L.t||0)+dt); if(b.isRef) return;
   const rw=lifeRelaxWant(b); L.relax+=(rw-L.relax)*(1-Math.exp(-dt*(rw<L.relax?7:2.6))); if(L.relax<0.004) L.relax=0; const rx=L.relax, box=1-rx;
@@ -5519,6 +5688,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
   if(hz==='body' && p0.body && !blocked) mult*=0.72;                                          // (body shots land deep now)
   if(hz==='arm' && !blocked){ mult*=p0.body?0.62:0.42; }
   if(hz==='body' && !p0.body) mult*=0.75;                                                     // a head punch that landed on the chest
+  if(hz==='head'&&!blocked&&p0.pw==null) mult*=dgRide(def,p0.gdir);                              // going with the punch takes a good part of it away, running into it adds to it
   if(p0.graze) mult*=0.35;                                                                    // grazed him: it touched, it barely hurt
   // FNC counter timing: catching a man mid-punch is a textbook counter — hardest while he's still loading
   let counter=1, perfectCounter=false;
@@ -5527,6 +5697,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
     counter = ph<0.55 ? 1.75 : 1.3;           // the early window is the money shot
     perfectCounter = ph<0.55;
   }
+  const slipCtr=!blocked&&counter===1&&att._ctW>0&&p.key!=='jab', duckIn=!blocked&&D.up&&def._dg&&def._dg.Y>0.5; if(slipCtr){ counter=1.27; att._ctW=0; } if(duckIn) counter*=1.18; if(p0.ld) counter*=1+p0.ld;
   // FNC momentum: walking INTO the shot eats far more; backing away rides it out
   const toAtt = new THREE.Vector3(att.pos.x-def.pos.x, 0, att.pos.z-def.pos.z);
   if(toAtt.lengthSq()>1e-5) toAtt.normalize();
@@ -5633,7 +5804,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
   }
   // sound + particles + crowd
   { const ai_=G.fighters.indexOf(att), arm=hz==='arm', lg=hz==='guard'&&!blocked; Audio.hit(clamp(dmg/14,0.3,1.4)*(blocked?0.6:1), blocked?'block' : arm||lg?'arm' : p.body?'body':'head', ai_);
-    const w=blocked?'block':shown&&dmg>3?'shown':lg?'guard':arm?'arm':p0.graze?'graze':perfectCounter?'counter':p0.thru?'thru':p.body?(dmg>5.5?(p.key==='lbody'?'liver':'bodyH'):'body'):dmg>7.5?'headH':'head';
+    const w=blocked?'block':shown&&dmg>3?'shown':lg?'guard':arm?'arm':p0.graze?'graze':perfectCounter||slipCtr&&dmg>3?'counter':duckIn&&dmg>4?'ducked':p0.thru?'thru':p.body?(dmg>5.5?(p.key==='lbody'?'liver':'bodyH'):'body'):dmg>7.5?'headH':'head';
     hitFx(gloveWorld,hd,clamp(dmg/11,0.05,1.4),w,ai_,p.key); }
   if(!blocked){ if(dmg>7) mvReact(att,'land',0.8); if(dmg>4.2&&dmg<12&&def.stun<58) mvReact(def,'hit',0.8); }
   if(!blocked && dmg>9) Audio.ooh(clamp((dmg-8)/8,0.4,1));                                  // the arena gasps at a bomb
@@ -5677,7 +5848,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
 /* ---- EVERY BLOW IS FELT WITHOUT A CONTROLLER: sweat bursts off the skin, a short glint where the glove lands, a jolt of the picture
    and of his health bar, a word that says what was hit, a count of the combination, and the phone buzzes ---- */
 const HF={f:[],n:[0,0],t:[-9e9,-9e9],last:null,str:0};
-const HF_W={head:['HIT',''],headH:['CLEAN SHOT','big'],body:['BODY','body'],bodyH:['HEAVY BODY SHOT','big'],liver:['LIVER SHOT','big'],arm:['ON THE ARM','dim'],block:['BLOCKED','dim'],guard:['HALF BLOCKED','half'],graze:['GRAZED','dim'],thru:['THROUGH THE GUARD','big'],counter:['COUNTER','big'],shown:['CAUGHT SHOWING OFF','big']};
+const HF_W={head:['HIT',''],headH:['CLEAN SHOT','big'],body:['BODY','body'],bodyH:['HEAVY BODY SHOT','big'],liver:['LIVER SHOT','big'],arm:['ON THE ARM','dim'],block:['BLOCKED','dim'],guard:['HALF BLOCKED','half'],graze:['GRAZED','dim'],thru:['THROUGH THE GUARD','big'],counter:['COUNTER','big'],shown:['CAUGHT SHOWING OFF','big'],ducked:['CAUGHT DUCKING','big']};
 function hfInit(){
   const c=document.createElement('canvas'); c.width=c.height=96; const q=c.getContext('2d'), g=q.createRadialGradient(48,48,0,48,48,47); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.12,'rgba(255,255,255,.62)'); g.addColorStop(.36,'rgba(255,255,255,.17)'); g.addColorStop(.7,'rgba(255,255,255,.035)'); g.addColorStop(1,'rgba(255,255,255,0)'); q.fillStyle=g; q.fillRect(0,0,96,96);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
@@ -6345,7 +6516,7 @@ function netGuestFrame(dt){
   for(const b of L){ if(!As[o]){ o+=8; continue; } const B=netBones(b), n=As[o+7], A0=same?Ap:As;
     if(b&&B&&B.length===n){ const far=Math.hypot(As[o+1]-A0[o+1],As[o+3]-A0[o+3])>1350, u=far? (a<1?0:1) : a, C=b===me? (mine=NQ.net||(NQ.net=mkCap())) : (b._nc||(b._nc=mkCap())), lp=i=>(A0[o+i]+(As[o+i]-A0[o+i])*u)/3000; C.p.set(lp(1),lp(2),lp(3)); _un(A0,o+4,C.q); _un(As,o+4,_nq[1]); C.q.slerp(_nq[1],u); while(C.b.length<n) C.b.push(new THREE.Quaternion());
       for(let k=0;k<n;k++){ const j=o+8+k*3; _un(A0,j,C.b[k]); _un(As,j,_nq[1]); C.b[k].slerp(_nq[1],u); } const go=o+8+n*3; C.g=As[go]; for(let g=0;g<2;g++){ const q=go+1+g*6; C.gp[g].set((A0[q]+(As[q]-A0[q])*u)/8000,(A0[q+1]+(As[q+1]-A0[q+1])*u)/8000,(A0[q+2]+(As[q+2]-A0[q+2])*u)/8000); _un(A0,q+3,C.gq[g]); _un(As,q+3,_nq[1]); C.gq[g].slerp(_nq[1],u); }
-      if(b!==me) netPose(b,C); }
+      if(b!==me) netPose(b,C,1); }
     o+=8+n*3+13; }
   const sc=[S.f[1],S.f[0]]; G.fighters.forEach((f,i)=>{ const v=sc[i]; if(!f||!v) return; [f.headHP,f.headMax,f.bodyHP,f.bodyMax,f.stamina,f.stun,f.knockdowns]=v; f.down=!!v[7]; f.swelling=v[8]; f.cut=v[9]; f.dmgZone.lEye=v[10]; f.dmgZone.rEye=v[11]; f.dmgZone.nose=v[12]; f.dmgZone.body=v[13]; f.staMax=v[14]??100; f._mvF=v[15]? [v[15],0,0] : null; if(f._dmgImg) f.updateDamageMap(); });
   const g=S.g, was=G.state; G.state=g.st; G.round=g.rd; crowdExcite=g.cx; if(g.cl!=null) G.clinchNet=g.cl;
@@ -6355,7 +6526,8 @@ function netGuestFrame(dt){
   if(g.st==='knockdown'){ if(g.cnt) countDraw(g.cnt); const actor=g.kd===0?G.fighters[1]:g.kd===1?G.fighters[0]:null; if(actor===player()){ $('#getup').classList.add('on'); $('#guFill').style.width=(g.mr*100)+'%'; } } else if(was==='knockdown') $('#getup').classList.remove('on');
   if(g.rw){ G.rwCam=new THREE.Vector3(g.rw[0],g.rw[1],g.rw[2]); G.rwLook=new THREE.Vector3(g.rw[3],g.rw[4],g.rw[5]); G.rwFov=g.rw[6]||40; } if(g.rf){ G.replayFocus={x:g.rf[0],z:g.rf[1]}; G.rpL=G.fighters[g.rf[2]===0?1:0]; if(was!==g.st&&(was==='replay'||g.st==='replay')) tvWipe(); if(was!==g.st&&g.st==='replay'){ G.rpCam=0; _rpS=null; rpTag(); } } POW.gn=g.pw||0; if(was!==g.st&&g.st==='replay'&&POW.kit){ pwClear(); G.fighters.forEach(f=>f._powV=null); pwHud(); }
   if(['fight','knockdown','between'].includes(g.st)) refreshHUD(); }
-function netPose(b,C){ const B=netBones(b); b.root.position.copy(C.p); b.root.quaternion.copy(C.q); for(let k=0;k<B.length;k++) B[k].quaternion.copy(C.b[k]); b.pos.set(C.p.x,0,C.p.z); { const fw=_nv.set(0,0,1).applyQuaternion(b.root.quaternion); if(!b.down) b.facing=Math.atan2(fw.x,fw.z); } b.root.updateMatrixWorld(true);
+function netRig(b){ if(b.realMap) for(const e of b.realMap){ if(e.J===b.root) continue; b._rq(e.b,_nq[0]).multiply(_nq[1].copy(e.O).invert()); b._rq(e.J.parent,_nq[1]); e.J.quaternion.copy(_nq[1].invert().multiply(_nq[0])).normalize(); } }
+function netPose(b,C,rig){ const B=netBones(b); b.root.position.copy(C.p); b.root.quaternion.copy(C.q); for(let k=0;k<B.length;k++) B[k].quaternion.copy(C.b[k]); if(rig&&!b.isRef) netRig(b); b.pos.set(C.p.x,0,C.p.z); { const fw=_nv.set(0,0,1).applyQuaternion(b.root.quaternion); if(!b.down) b.facing=Math.atan2(fw.x,fw.z); } b.root.updateMatrixWorld(true);
   if((C.g??1)&&b.j&&b.j.gL&&b.j.gR) [b.j.gL,b.j.gR].forEach((g,i)=>{ if(!g._h0p){ g._h0p=g.position.clone(); g._h0q=g.quaternion.clone(); } _nm[0].compose(C.gp[i],C.gq[i],_ns.set(1,1,1)).premultiply(b.root.matrixWorld); g.parent.updateWorldMatrix(true,false); _nm[1].copy(g.parent.matrixWorld).invert().multiply(_nm[0]).decompose(g.position,g.quaternion,g.scale); }); }
 // a punch thrown by the guest starts here at once; it is stretched a touch so that it lands when the answer arrives
 function guestPunch(key){ const b=G.fighters[0]; if(!NET.live||!NQ.on||NQ.w<0.3||G.state!=='fight'||!b||b.down||!PUNCHES[key]) return; const n0=b.punch; if(b.startPunch(key)&&b.punch&&b.punch!==n0){ const c=b.punch.dur*PUNCH_ANIM[key].peak, L=Math.min(0.075,(NQ.rtt+NQ.tgt)*0.0006); b.punch.netSlow=c/(c+L); } }
@@ -6375,6 +6547,8 @@ function guestEvent(n,a){
   else if(n==='cut'){ NQ.on=false; NQ.w=0; cutFx(); }
   else if(n==='co'){ if(a[0]==='out') CO.out=true; else coachAct(a[0],a[1],a[2],a[3]); }
   else if(n==='mt') mvTag(a[0],G.fighters[1-a[1]]);
+  else if(n==='sl') slipWord(a[0]);
+  else if(n==='gl') Audio.clap(a[0],a[1]);
   else if(n==='mh') matHit(a[0],a[1],a[2]);   // in step with the pictures, which arrive a little behind
   else if(n==='stats'){ $('#statsPanel').innerHTML=a[0]; $('#statsPanel').classList.add('on'); }
   else if(n==='result'){ const w=map(a[1]), l=w? (w===G.fighters[0]? G.fighters[1] : G.fighters[0]) : G.fighters[1];
@@ -6708,26 +6882,16 @@ function moveHuman(you, opp, inp, dt){
   const R=new THREE.Vector3(d.x,0,d.z);            // D = toward opponent (screen-right)
   const I=new THREE.Vector3(d.z,0,-d.x);           // W = up / into the screen
   let mv=new THREE.Vector3().addScaledVector(R,inp.f).addScaledVector(I,inp.s);
-  // SHIFT + direction = evasion (no stepping while you do it):
-  //   back → lean back (pull)   ·   either side → slip that way   ·   forward / Shift alone → bob & weave under it
-  const dodging=false;
-  if(inp.dodge && !you.blocking){
-    const kBack=inp.f<-0.4, kA=inp.s>0.4, kB=inp.s<-0.4;
-    let type='duck', side=0;
-    if(kBack) type='pull';
-    else if(kA||kB){ type='slip';
-      const o=you.root.worldToLocal(tmp2.copy(you.pos)).x, q=you.root.worldToLocal(tmp2.copy(you.pos).add(I)).x;
-      side=Math.sign(q-o)*(kA?1:-1) || 1; }
-    you.startEvade(type, side);
-    mv.set(0,0,0);
-  }
-  you.lean = inp.f<-0.4? 0.5 : 0;
+  // SHIFT + direction = head movement: it follows at once, and if he keeps holding he creeps that way
+  let dodging=0;
+  if(inp.dodge && !you.blocking){ const o=you.root.worldToLocal(tmp2.copy(you.pos)).x, q=you.root.worldToLocal(tmp2.copy(you.pos).add(I)).x;
+    dodgeHold(you,inp.f,inp.s*(Math.sign(q-o)||1),dt); dodging=1; }
   // WEIGHTY movement: a real boxer carries momentum — you accelerate into a step and can't dart
   // left↔right instantly. Velocity eases toward the desired direction (heavy to start, heavier to reverse).
   const moving = mv.lengthSq()>0;
   // heavy men move deliberately; throwing a punch roots you to the spot
   const maxSp = (you.blocking?0.75 : (you.stamina<20?1.0:1.38)) * (you.punch?0.5:1) * you.rx.foot * (mvFeetOn(you)?0.35:1);
-  const spd = (dodging?1.8:1)*maxSp;
+  const spd = (dodging? dgWalk(you):1)*maxSp;
   let wx=0, wz=0;
   if(moving){ const L=Math.hypot(mv.x,mv.z), a=Math.min(1,L); wx=mv.x/L*spd*a; wz=mv.z/L*spd*a; }   // a half-pushed stick = a half step
   if(!you.moveVel) you.moveVel=new THREE.Vector3();
@@ -6859,7 +7023,7 @@ function updateClinch(dt){
 function breakClinch(){
   const a=player(), b=ai(); G.clinch=null; if(!a||!b) return;
   const d=tmp.copy(b.pos).sub(a.pos).setY(0).normalize();
-  a.kb.addScaledVector(d,-1.15); b.kb.addScaledVector(d,1.15);
+  a.kb.addScaledVector(d,-1.15); b.kb.addScaledVector(d,1.15); mvCue(a,'brk'); mvCue(b,'brk');
   flash('BREAK!', null, 'THE REFEREE SPLITS THEM'); Audio.thud(0.2); Audio.say(['brk','box'],{ref:1,cut:true,gap:.75});
 }
 /* ---- THE MAN BEHIND THE GLOVES --------------------------------------------------------------------------------
@@ -6896,7 +7060,7 @@ function aiGuess(M){ const t=M.lastT<0.75&&M.last? M.seq[M.last] : M.open; if(!t
 function aiWatch(M,me,opp,dt){
   const f=1-Math.exp(-dt*0.45); M.guard+=((opp.blocking?1:0)-M.guard)*f; M.busy+=((opp.punch?1:0)-M.busy)*f; M.lastT+=dt;
   if(opp.punch&&M.seen!==opp.punch){ const k=opp.punch.key, T=M.lastT<0.75&&M.last? (M.seq[M.last]||(M.seq[M.last]={})) : M.open; for(const n in T) T[n]*=0.93; T[k]=(T[k]||0)+1; M.hit=aiGuess(M)[0]===k; M.last=k; M.lastT=0; } M.seen=opp.punch;
-  if(opp.evade&&M.seenEv!==opp.evade){ for(const n in M.ev) M.ev[n]*=0.88; M.ev[opp.evade.type]=(M.ev[opp.evade.type]||0)+0.25; } M.seenEv=opp.evade; }
+  if(opp.evade&&M.seenEv!==opp.evade){ for(const n in M.ev) M.ev[n]*=0.88; M.ev[opp.evade.type]=Math.min(1.3,(M.ev[opp.evade.type]||0)+0.25); } M.seenEv=opp.evade; if(opp.evade&&opp.evade.live&&opp.evade.age>0.4) M.ev[opp.evade.type]=Math.min(1.3,(M.ev[opp.evade.type]||0)+dt*0.30); }
 // can this punch reach from here?
 function aiFits(me,k,dist){ const {jabR,inR}=aiRanges(me); return k==='feint'||k==='jab'||k==='low'||k==='cross' || ((k==='rhook'||k==='rbody'||k==='lbody') && dist<Math.min(jabR-0.02,1.12)) || (k==='lhook' && dist<Math.min(inR+(me.def.plan==='sniper'?0.3:0.22),1.1)) || ((k==='lupper'||k==='rupper') && dist<inR+0.06); }
 // picks the combination that suits the distance, his own style and what this opponent has shown so far
@@ -7002,19 +7166,20 @@ function aiThink(me,opp,dt){
   const push=(last10&&iq>0.78?1.35:1)*(behind&&lastR?1.35:1)*(ahead&&lastR?0.8:1), mom=0.7+clamp(me.momentum/100,0,1)*0.6;
   if(can&&free&&!me.punch&&!me.evade&&dist<jabR+0.12){
     if(opening&&Math.random()<dt*2.6*smart*pace){ go(aiChoose(me,opp,dist,{dc,ctr:true,finish}),true); return; }
-    if(me.aiTimer<=0){ const ch=(0.34+aggr*0.5)*dc.aggr*mom*pace*push*(finish?1+0.5*dc.finish:1)*(hurt&&S.hurt!=='fire'?0.7:1)*PL.rate*(opp.blocking&&smart>0.8&&!finish?0.75:1);
+    if(me.aiTimer<=0){ const ch=(0.34+aggr*0.5)*dc.aggr*mom*pace*push*(finish?1+0.5*dc.finish:1)*(hurt&&S.hurt!=='fire'?0.7:1)*PL.rate*(opp.blocking&&smart>0.8&&!finish?0.75:1)*(1-(0.42-0.16*smart)*(opp._dg?opp._dg.mov||0:0));
       if(Math.random()<ch) go(aiChoose(me,opp,dist,{dc,finish})); else me.aiTimer=rand(0.2,0.6)/(dc.aggr*PL.rate*pace); } }
 }
 // AI ACCURACY: like in the console game the computer connects with roughly a third to a half of its punches —
 // more against a hurt or cornered man, less against one who moves his feet, slips or blocks, and less when it is
 // tired or throwing the same shot again. A miss is aimed beside the head, so it really sails past.
+const D_arm=k=>PUNCHES[k].arm===1? 1 : -1;          // which side the fist comes from (the rig's side)
 function aiAimRoll(me, opp, key){
   if(!me.punch || !opp) return;
   const dc=DIFF[G.difficulty]||DIFF[1], D=PUNCHES[key];
   let acc = key==='jab'? 0.52 : key==='low'? 0.52 : D.body? 0.5 : D.up? 0.36 : 0.42;
   acc *= clamp(0.62+0.38*dc.skill, 0.5, 1.2);
   const mv=opp.moveVel? Math.hypot(opp.moveVel.x,opp.moveVel.z) : 0; acc -= clamp(mv*0.16,0,0.18);   // a moving target
-  if(opp.evade) acc -= 0.25;
+  { const D=opp._dg; if(D) acc-=0.27*clamp((D.spd-0.35)/1.3,0,1); }                                   // a head on the move; one that only leans is easy to find
   acc += clamp((opp.stun-40)/60,0,0.25);                                   // a hurt man can't get out of the way
   if(Math.max(Math.abs(opp.pos.x),Math.abs(opp.pos.z))>G.ringHalf-0.35) acc += 0.08;   // trapped on the ropes
   acc -= clamp((40-me.stamina)/100,0,0.2);                                 // arm-weary
@@ -7023,7 +7188,8 @@ function aiAimRoll(me, opp, key){
   if(me.punch.pw!=null) acc+=0.22;
   if(Math.random() < clamp(acc,0.15,0.9)) return;
   const P=me.punch, v=P.v||(P.v={spd:1,arc:1,body:1,cock:1,elbow:0,aimX:0,aimY:0});
-  v.aimX=(v.aimX||0)+(Math.random()<0.5?-1:1)*rand(0.24,0.34); v.aimY=(v.aimY||0)+rand(-0.04,0.12); v.miss=true;
+  let sd=Math.random()<0.5?-1:1; { const D=opp._dg; if(D&&Math.abs(D.x)+Math.abs(D.vx)*0.2>0.3){ const go=Math.sign(D.vx*0.25+D.x)*(opp.mirror||1), out=D_arm(key)*(me.mirror||1); sd=go*out*Math.cos(opp.facing-me.facing)>0? -1 : 1; } }
+  v.aimX=(v.aimX||0)+sd*rand(0.24,0.34); v.aimY=(v.aimY||0)+rand(-0.04,0.12); v.miss=true;
 }
 
 /* ============================== CAMERAS =================================== */
@@ -7092,11 +7258,11 @@ function updateCamera(dt){
         const fwd=new THREE.Vector3(Math.sin(you.facing),0,Math.cos(you.facing));
         const rg=new THREE.Vector3(fwd.z,0,-fwd.x);
         camPos.copy(you.pos).addScaledVector(fwd,-1.45).addScaledVector(rg,0.45); camPos.y=G.matTop+1.95;
-        look.copy(opp.worldHead(new THREE.Vector3())).addScaledVector(fwd,0.2); break; }
+        dgCalm(opp,look.copy(opp.worldHead(new THREE.Vector3()))).addScaledVector(fwd,0.2); break; }
       case 3: { // first person (player eyes)
         const fwd=new THREE.Vector3(Math.sin(you.facing),0,Math.cos(you.facing));
-        camPos.copy(you.worldHead(new THREE.Vector3())).addScaledVector(fwd,0.08);
-        look.copy(opp.worldHead(new THREE.Vector3()));
+        dgCalm(you,camPos.copy(you.worldHead(new THREE.Vector3()))).addScaledVector(fwd,0.08);
+        dgCalm(opp,look.copy(opp.worldHead(new THREE.Vector3())));
         camPos.add(you.headRecoil.clone().multiplyScalar(0.3));
         break; }
       case 4: { // cinematic / KO low angle / celebration
@@ -7448,6 +7614,7 @@ function beginRound(){
   if(G.round>1) toCorners();
   G.between=false; G.state='fight'; setCam(G.preferredCam); G.postKD=null;
   for(const f of G.fighters){ f.sitting=false; f.groundY=undefined; f.ritual=null; f._ropeDuck=0; f._touchG=0; f.fidget=null; f._mvQ=null; f._fidT=1.5+Math.random()*2; }   // in the ring, walk-in over
+  for(const f of G.fighters) mvCue(f,'bell');
   G.walkin=null;
   showStools(false);
   document.body.classList.remove('cinema');
