@@ -1663,7 +1663,7 @@ const Audio = (()=> {
      fighters. If the file cannot be loaded the browser's own voice reads the same lines. */
   const VTX={ladies:'Ladies and gentlemen!',welcome0:'Welcome to the Community Hall!',welcome1:'Welcome to the Regional Arena!',welcome2:'Welcome to the Grand Arena!',welcome3:'Welcome to the Kingdom Mega Dome!',fightnight:"It's fight night!",red:'Introducing first, fighting out of the red corner!',blue:'And his opponent, fighting out of the blue corner!',winner:'The winner!',by_ko:'By knockout!',by_tko:'By technical knockout!',by_ud:'By unanimous decision!',by_sd:'By split decision!',by_md:'By majority decision!',draw:'This fight is a draw!',andnew:'And the new champion of the world!',rf:'The final round!',box:'Box!',brk:'Break!',stop:"Stop! It's over!",out:"He's out!",time:'Time!',clean:'Protect yourselves at all times. Touch gloves. Good luck.',okay:'Are you okay?',hands:"Hands up! Let's go!",corner:'Neutral corner!',work:"Come on! Let's work!",clean2:'Keep it clean!'};
   let VB=null, VW=null, voG=null, paIn=null, refIn=null, talkG=null; const VQ={pa:[],ref:[]}, VN={pa:null,ref:null};
-  function loadVoices(){ return VW=VW||fetch('voice.bin?v=1').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b=>{ const v=new DataView(b); if(v.getUint32(0,true)!==0x31584f56) throw 0; const n=v.getUint32(4,true); VB={h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),d:new Uint8Array(b,8+n),c:new Map()}; }).catch(()=>{ VB=false; }); }
+  function loadVoices(){ return VW=VW||fetch('voice.bin?v=2').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b=>{ const v=new DataView(b); if(v.getUint32(0,true)!==0x31584f56) throw 0; const n=v.getUint32(4,true); VB={h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),d:new Uint8Array(b,8+n),c:new Map()}; }).catch(()=>{ VB=false; }); }
   const AIX=[-1,-1,-1,-1,2,4,6,8], AST=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
   function voiceBuf(k){ const L=VB&&VB.h.l[k]; if(!L) return null; let b=VB.c.get(k); if(b){ VB.c.delete(k); VB.c.set(k,b); return b; } const [o,n]=L; b=ctx.createBuffer(1,n,VB.h.sr); const y=b.getChannelData(0), u=VB.d; let p=0,ix=0; for(let i=0;i<n;i++){ const c=(i&1)?u[o+(i>>1)]>>4:u[o+(i>>1)]&15, s=AST[ix]; let d=s>>3; if(c&1) d+=s>>2; if(c&2) d+=s>>1; if(c&4) d+=s; p+=c&8?-d:d; p=p>32767?32767:p<-32768?-32768:p; ix+=AIX[c&7]; ix=ix<0?0:ix>88?88:ix; y[i]=p/32768; } VB.c.set(k,b); if(VB.c.size>(LOW?10:26)) VB.c.delete(VB.c.keys().next().value); return b; }
   // his microphone goes through the loudspeakers under the roof: they answer one after the other, later in a bigger hall
@@ -1677,8 +1677,8 @@ const Audio = (()=> {
   // says one line or several after each other; gives back how long that takes. opt: ref = the referee, cut = he drops what he was saying
   function say(ks,o={}){ if(o.ref){ const k=(Array.isArray(ks)?ks:[ks]).find(x=>RG_ON[x]); if(k) refGest(RG_ON[k],o.at||0); }
     if(!ready||G.reelMode||(G.announcer===false&&!o.ref)||VOL.voice<=.01) return 0; if(!Array.isArray(ks)) ks=[ks]; const ch=o.ref?'ref':'pa'; if(o.cut) hush(ch);
-    if(VB===false){ const s=ks.map(k=>VTX[k]||(/^c\d/.test(k)?['one','two','three','four','five','six','seven','eight','nine','ten'][k.slice(1)-1]+'!':/^r\d/.test(k)?'Round '+k.slice(1)+'!':o.nm||'')).filter(Boolean).join(' '); if(s) announce(s,{cut:!!o.cut,rate:o.ref?1.1:.9,pitch:o.ref?.85:.7}); return s.length*.07; }
-    if(!VB){ loadVoices(); return 0; } voiceRig(); let t=0; ks.forEach((k,i)=>{ const L=VB.h.l[k]; if(!L) return; const gap=i===0?(o.at||0):(o.gap??.16); VQ[ch].push({k,gap}); t+=L[1]/VB.h.sr+gap; }); voicePump(ch); return t; }
+    if(VB===false){ const s=ks.map(k=>VTX[k]||(/^c\d/.test(k)?['one','two','three','four','five','six','seven','eight','nine','ten'][k.slice(1)-1]+'!':/^r\d/.test(k)?'Round '+k.slice(1)+'!':o.nm||'')).filter(Boolean).join(' '); if(s) announce(s,{cut:!!o.cut,rate:o.ref?1.38:1.12,pitch:o.ref?.85:.7}); return s.length*.056; }
+    if(!VB){ loadVoices(); return 0; } voiceRig(); let t=0; ks.forEach((k,i)=>{ const L=VB.h.l[k]; if(!L) return; const gap=i===0?(o.at||0):(o.gap??.16)*.8; VQ[ch].push({k,gap}); t+=L[1]/VB.h.sr+gap; }); voicePump(ch); return t; }
   function hush(ch){ for(const c of ch?[ch]:['pa','ref']){ VQ[c].length=0; const s=VN[c]; VN[c]=null; if(s){ try{ const t=ctx.currentTime; s._g.gain.setTargetAtTime(0,t,.03); s.stop(t+.16); }catch(e){} } } if(talkG&&!VN.pa) talkG.gain.setTargetAtTime(1,ctx.currentTime,.3); try{ if(!ch) speechSynthesis.cancel(); }catch(e){} }
   const talking=ch=>!!(VN[ch||'pa']||VQ[ch||'pa'].length);
   // the browser's own voice (only if voice.bin is missing)
@@ -7774,12 +7774,12 @@ function updateWalkin(dt){
       if(okB) blue.faceTarget(red.pos); if(okR) red.faceTarget(blue.pos);
       if(okB && okR && !W.stare){ W.stare=W.pt; showComment('The referee gives his final instructions…'); Audio.say('clean',{ref:1,at:.7}); }
       const st=W.stare!=null? W.pt-W.stare : -1;
-      if(st>=0){ const e=st>3.75? Math.sin(Math.PI*clamp((st-3.75)/0.8,0,1)) : 0;
+      if(st>=0){ const e=st>3.15? Math.sin(Math.PI*clamp((st-3.15)/0.8,0,1)) : 0;
         blue._touchG=e; red._touchG=e;                         // gloves touch
         if(st>1.3&&!W.close){ W.close=1; tvShow('tapeoff'); }
-        if(st>4.9){ blue._touchG=red._touchG=0; next('back'); W.rit=Audio.say(['fightnight',vxRound(1)],{at:.5,gap:.25}); G._rdSaid=W.rit?1:0; crowdExcite=1; Audio.roar(.7); } }
+        if(st>4.3){ blue._touchG=red._touchG=0; next('back'); W.rit=Audio.say(['fightnight',vxRound(1)],{at:.5,gap:.25}); G._rdSaid=W.rit?1:0; crowdExcite=1; Audio.roar(.7); } }
       if(st<1.3){ const k=clamp(W.pt/6,0,1); cam([-lerp(6.0,4.9,k),G.matTop+2.0,1.2-k*1.2],[0,G.matTop+1.12,0],34); }
-      else { const hy=(blue.worldHead(_wh).y+red.worldHead(_wh).y)/2; if(st<3.6) cam([-2.35,hy+0.02,0.10*(st-2)],[0,hy-0.07,0],27); else cam([-2.7,G.matTop+1.30,0.9],[0,G.matTop+1.25,0],33); } break; }
+      else { const hy=(blue.worldHead(_wh).y+red.worldHead(_wh).y)/2; if(st<3.05) cam([-2.35,hy+0.02,0.10*(st-2)],[0,hy-0.07,0],27); else cam([-2.7,G.matTop+1.30,0.9],[0,G.matTop+1.25,0],33); } break; }
     case 'back': { const cb=cornerFor(blue), cr=cornerFor(red);
       const okB=stepToward(blue,cb.x,cb.z,1.3,dt), okR=stepToward(red,cr.x,cr.z,1.3,dt);
       if(!okB) blue.faceTarget(cb); else blue.faceTarget(red.pos); if(!okR) red.faceTarget(cr); else red.faceTarget(blue.pos);
