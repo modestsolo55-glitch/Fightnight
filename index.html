@@ -5034,7 +5034,9 @@ function soFrame(b){ const k=(b.def.heightM||1.8)/1.8; let F=b._so; if(!F){ F=b.
   return F; }
 // his matrices are worked out once per arm pass, not at every question
 let _soNow=0; const soFresh=o=>{ if(o._soM!==_soNow){ o._soM=_soNow; o.root.updateMatrixWorld(true); } };
-const soReady=o=>{ if(!o||!o.root||o.isRef||o.down) return false; if(!o._hull&&o.realMesh&&o.j) bodyHull(o); return !!(o._hull&&o._hull.ok); };
+const soBody=o=>{ if(!o||!o.root||o.isRef) return false; if(!o._hull&&o.realMesh&&o.j) bodyHull(o); return !!(o._hull&&o._hull.ok); }, soReady=o=>!!o&&!o.down&&soBody(o);
+// how far (squared) he is from this place: a man who is falling is where his hips are
+const soFar=(o,p)=>{ if(!o.down) return (o.pos.x-p.x)**2+(o.pos.z-p.z)**2; const e=o.j.hips.matrixWorld.elements; return (e[12]-p.x)**2+(e[14]-p.z)**2; };
 const _soq=new THREE.Vector3(), SO_AT={f:0,a:0,s:1,y:0,t:0};
 // how deep is a ball (world, radius r) in his trunk → depth; n = the way out (world); SO_AT = where on the trunk
 function soTrunk(b,p,r,n){ const H=b._hull, F=b._so; let best=0; if(!H||!H.ok||!F) return 0;
@@ -5111,8 +5113,8 @@ const SO_FF=[[.35,.046],[.65,.042],[.9,.040]];
 function soFore(o,A,P,k,last){ const n=_soV[12], c=_soV[15]; let m=0; for(const [u,r] of SO_FF){ const d=soFoe(o,c.lerpVectors(A.E,A.W,u),r*k,n)-.010; if(d<=0) continue; const z=SO_C.z, s=SO_C.s, p=SO_C.p, t=SO_C.t, q=last?0:soShare(o,P,z,p,s,t); if(q>0) soGive(o,s,p,t,n,d*q); if(q<1){ soPushF(A,u,n,d*(1-q)); soTip(A,k); } m=Math.max(m,d); } return m; }
 // while the fist rides on the spot it struck, his arms make room for the forearm behind it
 function soRoom(o,A,k){ const n=_soV[12], c=_soV[15]; let m=0; for(const [u,r] of SO_FF){ const d=soFoe(o,c.lerpVectors(A.E,A.W,u),r*k,n)-.012; if(d>0&&(SO_C.z==='arm'||SO_C.z==='guard')){ soGive(o,SO_C.s,SO_C.p,SO_C.t,n,d); m=Math.max(m,d); } } return m; }
-function soIdle(o,A,k){ const n=_soV[12]; let m=0; for(let i=0;i<2;i++){ const d=soFoe(o,i?A.G:A.K,(i?SO_RG:SO_RK)*k,n)-SO_SQ; if(d<=0) continue; const q=SO_C.z==='guard'||SO_C.z==='arm'?.5:1; A.W.addScaledVector(n,d*q); A.E.addScaledVector(n,d*q*.3); soTip(A,k); m=Math.max(m,d); }
-  const c=_soV[15], d=soFoe(o,c.lerpVectors(A.E,A.W,.55),.044*k,n)-.010; if(d>0){ soPushF(A,.55,n,d*(SO_C.z==='guard'||SO_C.z==='arm'?.5:1)); soTip(A,k); m=Math.max(m,d); } return m; }
+function soIdle(o,A,k,f){ const n=_soV[12]; let m=0; for(let i=0;i<2;i++){ const d=soFoe(o,i?A.G:A.K,(i?SO_RG:SO_RK)*k,n)-SO_SQ; if(d<=0) continue; const q=!f&&(SO_C.z==='guard'||SO_C.z==='arm')?.5:1; A.W.addScaledVector(n,d*q); A.E.addScaledVector(n,d*q*.3); soTip(A,k); m=Math.max(m,d); }
+  const c=_soV[15], d=soFoe(o,c.lerpVectors(A.E,A.W,.55),.044*k,n)-.010; if(d>0){ soPushF(A,.55,n,d*(!f&&(SO_C.z==='guard'||SO_C.z==='arm')?.5:1)); soTip(A,k); m=Math.max(m,d); } return m; }
 // his arms were pushed: he keeps the push as an offset that fades
 function soTell(o){ const S=o._ikS, Q=S&&S.init&&S.so; for(const B of o._so.P){ if(!B.on) continue; B.on=0; if(!Q) continue; const A=Q[B.s]; if(!A.n) continue; const M=_soM.copy(o.root.matrixWorld).invert(), v=_soV[16], w=_soV[17], k=o._so.k; v.subVectors(B.W,B.W0); w.subVectors(B.E,B.E0); const a=v.length(), e=w.length(); if(a+e<.0008) continue; v.transformDirection(M).multiplyScalar(a); w.transformDirection(M).multiplyScalar(e); A.w.add(v); A.e.add(w); A.yo.add(v); A.ye.add(w); if(A.yo.length()>.24*k) A.yo.setLength(.24*k); if(A.ye.length()>.20*k) A.ye.setLength(.20*k); A.dirty=1; B.W0.copy(B.W); B.E0.copy(B.E); } }
 const _soE=new THREE.Vector3(), _soW=new THREE.Vector3(), _soM=new THREE.Matrix4();
@@ -5122,7 +5124,7 @@ function soDraw(b,s,A){ const S=b._ikS, rt=b.root; soLen(A,.35); rt.worldToLocal
 // the last word on both arms, every picture
 function soArms(b,opp,dt){
   const S=b._ikS, k=(b.def.heightM||1.8)/1.8, P=b.punch, ps=P? gloveBoneOf[P.key].slice(1) : '', Z=S.so||(S.so={L:soNew(),R:soNew()}), rt=b.root, v=_soV[5]; b.j.shL.updateMatrixWorld(true); b.j.shR.updateMatrixWorld(true); soFrame(b); let far=0;
-  const o=opp&&soReady(opp)&&(opp.pos.x-b.pos.x)**2+(opp.pos.z-b.pos.z)**2<4.4? opp : null; if(o){ soFresh(o); soFrame(o); }
+  const dn=!!(opp&&opp.down), o=opp&&(dn?!G.clinch&&soBody(opp):soReady(opp))&&soFar(opp,b.pos)<4.4? opp : null; if(o){ soFresh(o); soFrame(o); }
   for(const s of _HS){ const A=Z[s], S0=_soV[3], T=_soV[4].copy(S.tgt[s]); A.a=b._so[s].a; A.c=b._so[s].c; A.S.copy(b._so[s].S); rt.worldToLocal(S0.copy(A.S));
     { v.subVectors(T,S0); const L=v.length(), wb=A.b=(A.b??0)+((P?1:0)-(A.b??0))*(1-Math.exp(-dt*9)), mn=(.165+.055*wb)*k, mx=A.a+A.c-.004; if(L<mn){ v.multiplyScalar(1/Math.max(L,1e-4)); v.z+=1.7*(1-L/mn); v.normalize(); T.copy(S0).addScaledVector(v,mn); } else if(L>mx) T.copy(S0).addScaledVector(v,mx/L); }
     armElbow(S0,T,S.pole[s],0,A.a,A.c,_soE,_soW); if(!A.n||!S.init){ A.e.copy(_soE); A.w.copy(_soW); A.yo.set(0,0,0); A.ye.set(0,0,0); A.n=1; }
@@ -5132,19 +5134,19 @@ function soArms(b,opp,dt){
     const lim=(from,to,mx)=>{ v.subVectors(to,from); const L=v.length(); if(L>mx) to.copy(from).addScaledVector(v,mx/L); return Math.min(L,mx); }; A.me=(P?21:8.5)*dt+.004; far=Math.max(far,Math.min(A.e.distanceTo(_soE)*1.3,A.me),lim(A.w,_soW,(s===ps?17:P?10:8)*dt+.004));
     rt.localToWorld(A.E.copy(A.e)); rt.localToWorld(A.W.copy(A.w)); rt.localToWorld(A.E1.copy(_soE)); rt.localToWorld(A.W1.copy(_soW)); soTip(A,k); A.dirty=0;
     A.gl=0; if(s===ps&&o&&soGlued(P)){ const q=soRide(A,P,k,_soV[6]); if(q&&q.distanceTo(A.W1)<.40){ A.yo.copy(rt.worldToLocal(v.copy(q))).sub(_soW).add(A.yo); A.W1.copy(q); A.gl=1; far=Math.max(far,q.distanceTo(A.W)); } else P.hold.gl=0; } }
-  const fs=ps||'L', ss=fs==='L'?'R':'L', u=P? P.t/P.dur : 0, live=P&&P.pw==null&&!P.hit&&(P.lastW||0)>(P.def.up?.32:/hook|body/.test(P.key)?.42:.22)&&u<=P.anim.hitU[1];      // it counts from the moment the fist is on its way to him
+  const fs=ps||'L', ss=fs==='L'?'R':'L', u=P? P.t/P.dur : 0, live=P&&!dn&&P.pw==null&&!P.hit&&(P.lastW||0)>(P.def.up?.32:/hook|body/.test(P.key)?.42:.22)&&u<=P.anim.hitU[1];      // it counts from the moment the fist is on its way to him
   if(!G.clinch||o){ const n=Math.max(1,Math.min(12,Math.ceil(far/.028))), h=dt/n, dir=_soV[10];
     for(let i=1;i<=n;i++) for(const s of [fs,ss]){ const A=Z[s], B=Z[s===fs?ss:fs], q=1/(n-i+1), hit=s===ps, go=(from,to)=>{ v.subVectors(to,from); const L=v.length(); if(L>1e-6) from.addScaledVector(v,Math.min(q,.032/L)); }; A.K0.copy(A.K); go(A.W,A.W1); soSwing(A,q,A.me/n,b._so.nk); let sp=0;
       if(hit){ soTip(A,k); dir.subVectors(A.K,A.K0); sp=dir.length()/Math.max(h,1e-5); if(sp>.05) dir.normalize(); else dir.set(0,0,0); const D=P.gd||(P.gd=dir.clone()); D.lerp(dir,.35); }
-      const N=i===n?4:2; for(let it=0;it<N;it++){ const last=i===n&&it===N-1; soLen(A,hit?.3:.5); let m=soOwn(b,A,k); if(s===ss) m=Math.max(m,soPair(A,B,k)); if(o){ if(hit){ soTip(A,k); if(A.gl){ if(i===n) m=Math.max(m,soRoom(o,A,k)); } else m=Math.max(m,soFist(b,o,A,P,k,dir,sp,live,last),soFore(o,A,P,k,last)); } else if(G.clinch) m=Math.max(m,soHug(o,A,k)); else if(i===n){ const x=soIdle(o,A,k); if(x>.002) A.tq=1; m=Math.max(m,x); } } if(m<.0006) break; } } }
+      const N=i===n?4:2; for(let it=0;it<N;it++){ const last=i===n&&it===N-1; soLen(A,hit?.3:.5); let m=soOwn(b,A,k); if(s===ss) m=Math.max(m,soPair(A,B,k)); if(o){ if(hit){ soTip(A,k); if(A.gl){ if(i===n) m=Math.max(m,dn? soFore(o,A,P,k,1) : soRoom(o,A,k)); } else m=Math.max(m,soFist(b,o,A,P,k,dir,sp,live,last||dn),soFore(o,A,P,k,last||dn)); } else if(G.clinch) m=Math.max(m,soHug(o,A,k)); else if(i===n){ const x=soIdle(o,A,k,dn); if(x>.002&&!dn) A.tq=1; m=Math.max(m,x); } } if(m<.0006) break; } } }
   // slipping past his own shoulder or chin a hand never snaps
   // (and lying in each other's arms they move slowly)
   b._clq=G.clinch&&o&&G.clinch.t>.30? Math.min(1,(b._clq||0)+dt*5) : Math.max(0,(b._clq||0)-dt*2.2);
   if(!G.clinch||o) for(const s of _HS){ const A=Z[s]; A.tc=A.tq? Math.min(1,(A.tc||0)+dt*7) : Math.max(0,(A.tc||0)-dt*3.5); A.tq=0; if(s===ps) continue; const cq=Math.max(Math.min(1,b._clq*1.6),A.tc*.75), cs=cq>0? 1-Math.exp(-dt*lerp(70,15,cq)) : 1, cv=(1-.70*cq)*(b.fidget||b.celebrate?1:.72), cap=(X,x0,mx)=>{ rt.worldToLocal(v.copy(X)).sub(x0); const L=v.length()*cs; if(cs<1||L>mx) rt.localToWorld(X.copy(x0).addScaledVector(v,cs*(L>mx?mx/L:1))); }; cap(A.W,A.wp,(7.8*dt+.005)*cv); cap(A.E,A.ep,(7.2*dt+.006)*cv);
     const w=rt.worldToLocal(_soV[24].copy(A.W)), e=rt.worldToLocal(_soV[25].copy(A.E)), g0=_soV[26].subVectors(A.wp,A.ep).setLength(SO_GC*k).add(A.wp), g1=_soV[27].subVectors(w,e).setLength(SO_GC*k).add(w), gd=g0.distanceTo(g1), gm=(8.4*dt+.005)*cv; if(gd>gm){ const q=gm/gd; rt.localToWorld(A.W.copy(A.wp).addScaledVector(w.sub(A.wp),q)); rt.localToWorld(A.E.copy(A.ep).addScaledVector(e.sub(A.ep),q)); } }
   for(const s of _HS) soDraw(b,s,Z[s]);
-  if(o) soTell(o);
-  if(P&&P.pw==null&&!P.hit&&o){ let g=P.got; if(!g&&P.slip&&(u>P.anim.peak+.03)){ g=P.slip; g.graze=!(g.z==='body'&&P.def.up&&g.co*g.v>3.2); } P.got=null; if(g){ P.slip=null; const d=P.gd&&P.gd.lengthSq()>.01? P.gd.clone().normalize() : g.dir; P.gdir=d.lerp(g.dir,.5).normalize(); P.zone=g.z; P.gside=g.s; P.part=g.p; P.graze=!!g.graze; P.sq=clamp((g.co-.25)/.6,0,1); b._lastZone=g.z+(g.graze?'-graze':''); resolveHit(b,o,P,g.at,g.z==='leg'?'body':g.z); } }
+  if(o&&!dn) soTell(o);
+  if(P&&P.pw==null&&!P.hit&&o&&!dn){ let g=P.got; if(!g&&P.slip&&(u>P.anim.peak+.03)){ g=P.slip; g.graze=!(g.z==='body'&&P.def.up&&g.co*g.v>3.2); } P.got=null; if(g){ P.slip=null; const d=P.gd&&P.gd.lengthSq()>.01? P.gd.clone().normalize() : g.dir; P.gdir=d.lerp(g.dir,.5).normalize(); P.zone=g.z; P.gside=g.s; P.part=g.p; P.graze=!!g.graze; P.sq=clamp((g.co-.25)/.6,0,1); b._lastZone=g.z+(g.graze?'-graze':''); resolveHit(b,o,P,g.at,g.z==='leg'?'body':g.z); } }
 }
 // every part of him answers in its own way: a shoulder is knocked back, a forearm is swept aside, the hip gives, a leg buckles
 function partHit(b,p0,hd,imp,sh){ const z=p0.part, S=phState(b); if(!z||z==='head'||z==='neck'||p0.pw!=null) return; const s=p0.gside==='R'?1:-1, d=b.root.worldToLocal(_soV[7].setFromMatrixPosition(b.root.matrixWorld).add(hd)), f=clamp(-d.z,-.3,1), q=clamp(imp*sh/13,.1,1.35), v=S.qv;
@@ -5157,10 +5159,10 @@ function partHit(b,p0,hd,imp,sh){ const z=p0.part, S=phState(b); if(!z||z==='hea
 function soKnock(b,s,d,v){ const K=b._shK||(b._shK={L:{p:new THREE.Vector3(),v:new THREE.Vector3()},R:{p:new THREE.Vector3(),v:new THREE.Vector3()}}), A=K[s]; if(A) A.v.addScaledVector(d,v); }
 function soShoulder(b,s,dt,o){ const A=b._shK&&b._shK[s]; if(!A) return; const n=Math.max(1,Math.ceil(dt/.008)), h=dt/n; for(let i=0;i<n;i++){ A.v.addScaledVector(A.p,-420*h).multiplyScalar(1-Math.min(.9,17*h)); A.p.addScaledVector(A.v,h); } if(A.p.length()>.05) A.p.setLength(.05); o.add(A.p); }
 // both men stand where they will be drawn: the last look.  Whatever still sticks in something is taken out
-function soTouch(a,b){ if(G.clinch||!soReady(a)||!soReady(b)||(a.pos.x-b.pos.x)**2+(a.pos.z-b.pos.z)**2>4.4) return; a.root.updateMatrixWorld(true); b.root.updateMatrixWorld(true); soFrame(a); soFrame(b);
-  for(let j=0;j<2;j++){ const x=j?b:a, y=j?a:b, S=x._ikS; if(!S||!S.init||!S.so||x.sitting||x.celebrate) continue; const k=x._so.k; let redo=0; for(const s of _HS){ const A=S.so[s], B=x._so[s]; if(!A.n) continue; A.S.copy(B.S); A.a=B.a; A.c=B.c; if(A.dirty){ x.root.localToWorld(A.E.copy(A.e)); x.root.localToWorld(A.W.copy(A.w)); } else { A.E.copy(B.E); A.W.copy(B.W); } let ch=A.dirty; A.dirty=0; soTip(A,k);
-      if(x.punch&&s===gloveBoneOf[x.punch.key].slice(1)&&soGlued(x.punch)){ for(let i=0;i<3;i++){ const q=soRide(A,x.punch,k,_soV[6]); if(!q) break; A.W.copy(q); soLen(A,.12); soTip(A,k); } soRoom(y,A,k); soTell(y); soDraw(x,s,A); redo=1; continue; }
-      for(let it=0;it<3;it++){ const m=soIdle(y,A,k); if(m<.004) break; ch=1; soLen(A,.4); soOwn(x,A,k); soTip(A,k); } if(ch){ soDraw(x,s,A); redo=1; } } if(redo){ x.syncReal(); soFrame(x); } } }
+function soTouch(a,b){ if(G.clinch||a.down&&b.down||!soBody(a)||!soBody(b)||(a.down?soFar(a,b.pos):soFar(b,a.pos))>4.4) return; a.root.updateMatrixWorld(true); b.root.updateMatrixWorld(true); soFrame(a); soFrame(b);
+  for(let j=0;j<2;j++){ const x=j?b:a, y=j?a:b, S=x._ikS; if(!S||!S.init||!S.so||x.sitting||x.celebrate||x.down) continue; const k=x._so.k; let redo=0; for(const s of _HS){ const A=S.so[s], B=x._so[s]; if(!A.n) continue; A.S.copy(B.S); A.a=B.a; A.c=B.c; if(A.dirty){ x.root.localToWorld(A.E.copy(A.e)); x.root.localToWorld(A.W.copy(A.w)); } else { A.E.copy(B.E); A.W.copy(B.W); } let ch=A.dirty; A.dirty=0; soTip(A,k);
+      if(x.punch&&s===gloveBoneOf[x.punch.key].slice(1)&&soGlued(x.punch)){ for(let i=0;i<3;i++){ const q=soRide(A,x.punch,k,_soV[6]); if(!q) break; A.W.copy(q); soLen(A,.12); soTip(A,k); } if(!y.down){ soRoom(y,A,k); soTell(y); } soDraw(x,s,A); redo=1; continue; }
+      for(let it=0;it<3;it++){ const m=soIdle(y,A,k,y.down); if(m<.004) break; ch=1; soLen(A,.4); soOwn(x,A,k); soTip(A,k); } if(ch){ soDraw(x,s,A); redo=1; } } if(redo){ x.syncReal(); soFrame(x); } } }
 
 /* ---- THE CLINCH: chest to chest, heads side by side.  Everybody has one arm over the other man's shoulder and one under his arm,
    the gloves lie flat on his back.  Both men are as solid as in the rest of the fight ---- */
@@ -7141,7 +7143,7 @@ function bodyShape(b){ const k=(b.def.heightM||1.8)/1.8, belly=((b.def.body&&b.d
   const fx=Math.sin(b._yaw??b.facing)*0.055*k, fz=Math.cos(b._yaw??b.facing)*0.055*k;
   hip.x+=fx; hip.z+=fz; neck.x+=fx*0.6; neck.z+=fz*0.6;
   return {hip, neck, head, rt:(0.16+belly)*k, rh:0.118*k}; }
-function resolveBodyCollision(a,b){ bodyApart(a,b); if(a&&b&&!a.down&&!b.down) soTouch(a,b); }
+function resolveBodyCollision(a,b){ bodyApart(a,b); if(a&&b) soTouch(a,b); }
 function bodyApart(a,b){
   if(!a||!b||a.down||b.down) return;
   const A=bodyShape(a), B=bodyShape(b), ca=_cv[1], cb=_cv[2];
