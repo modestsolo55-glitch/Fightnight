@@ -3955,13 +3955,14 @@ function ratFill(d){ for(const k of ['pwr','spd','sta','chin','def']) if(!(d[k]>
 function ovr(f){ ratFill(f); const W=[1.35,1.25,1,0.95,1,0.8,1.1,0.95], v=RATS.map(r=>f[r[0]]); let s=0,w=0; v.forEach((x,i)=>{ s+=x*W[i]; w+=W[i]; }); const top=v.slice().sort((a,b)=>b-a).slice(0,4).reduce((a,b)=>a+b,0)/4; return Math.round(clamp(s/w*0.5+top*0.5+((f.iq||80)-90)*0.06,1,99)); }
 const OVR_T=o=>o>=94?'LEGEND':o>=90?'WORLD CLASS':o>=86?'CONTENDER':o>=80?'PROSPECT':'JOURNEYMAN';
 function ratFx(d){ ratFill(d); const lo=d.gen?.45:0, r=(k,m)=>{ const x=(d[k]-m)/12; return x<-1.6? -1.6+(x+1.6)*lo : Math.min(x,1.2); };
-  return { hand:clamp(1-(d.spd-86)*0.0183,0.76,1.26)+(d.gen?Math.max(0,72-d.spd)*.0032:0), foot:1+0.095*r('foot',87), cost:1-0.12*r('sta',87), regen:1+0.20*r('sta',87), loss:1-0.18*r('sta',87),
+  return { hand:clamp(1-(d.spd-86)*0.0183,0.76,1.26)+(d.gen?Math.max(0,72-d.spd)*.0032:0), foot:1+0.095*r('foot',87), cost:1-(d.gen?0.075:0.12)*r('sta',87), regen:1+(d.gen?0.13:0.20)*r('sta',87), loss:1-0.18*r('sta',87),
     head:chinEff(d.chin,88,d.gen), body:chinEff(d.bod,86,d.gen), stun:1-0.13*r('chin',88), guard:clamp(1-0.21*r('def',86),0.7,d.gen?1.55:1.4), heart:1+0.16*r('hrt',88) }; }
 const chinEff=(v,m,g)=>clamp(0.88+(v-m)*0.017,g?0.20:0.35,1.06);                       // how much of a clean shot he shrugs off
 /* ---- THE GAS TANK ---- a round costs: the emptier he was on average, the more of the tank is gone for good. Ten at most, and only
    for a man who spent the whole round at zero. */
 function tankLoss(f){ const e=f._emT>1? clamp(f._em/f._emT,0,1) : 0, x=Math.min(10,10*Math.pow(e,1.4)*(e>0.97?1:f.rx.loss)); f._em=f._emT=0; return x; }
 const TANK_MIN=40;
+const WORK={ai:[1.45,1.22,1.05,.95],me:[.78,.88,1,1]}, workCost=(b,key)=>G.mode!=='cpu'||G.auto? 1 : b===ai()? WORK.ai[G.difficulty??1] : b===player()&&key!=='jab'? WORK.me[G.difficulty??1] : 1;
 const goneF=f=>clamp((35-f.stamina)/35,0,1);                                 // 0 = fine, 1 = completely empty: he cannot ride a punch any more
 /* =============================== BOXER ==================================== */
 /* ============================ MOVES: everything a boxer does when he is not punching ============================
@@ -4568,7 +4569,7 @@ class Boxer{
     if(G.state==='fight'&&!this.evade){ const o=G.fighters[0]===this? G.fighters[1] : G.fighters[0]; if(o&&!o.down){ const x=o.pos.x-this.pos.x, z=o.pos.z-this.pos.z, L=Math.hypot(x,z)||1, k=(this.def.reachL||1)*(this.def.hScale||1), bent=def.up||/hook|body/.test(key), r=(def.up?.80:bent?.87:key==='low'?1.06:1.17)*k+(o._mitt||o._bag?mitReach(o,key):0), st=L>r? Math.min(L-r,.36) : bent? 0 : Math.max(L-r+.05,-.22); if(L-r<.6&&Math.abs(st)>.03){ const g=st*10*(st<0||this===player()||G.mode!=='cpu'? 1 : .5)*(this.stamina<20?0.6:1); this.kb.x+=x/L*g; this.kb.z+=z/L*g; } } }
     this._chain=(this._pT||0)<0.55? (this._chain||0)+1 : 1;                       // no pause between the punches: from the fifth on each one costs more
     this.punch.rq=G.state==='fight'&&G.mode!=='guest'&&!G.drill&&!G.reelMode? rdThrow(this,key) : 0;            // how well the other man knows this one by now, 0…1
-    this.punch.cost=def.stam*this.rx.cost*(1+0.10*clamp(this._chain-4,0,8))*(1+RD.cost*this.punch.rq); this.stamina=clamp(this.stamina-this.punch.cost,0,100);
+    this.punch.cost=def.stam*this.rx.cost*(1+0.10*clamp(this._chain-4,0,8))*(1+RD.cost*this.punch.rq)*workCost(this,key); this.stamina=clamp(this.stamina-this.punch.cost,0,100);
     if(this._pow!=null && G.state==='fight') pwCast(this);
     this.lastPattern[key]=(this.lastPattern[key]||0)+1;
     this.threwZone[def.body?'body':'head']++;          // remember where this fighter attacks (the AI reads it)
@@ -4637,7 +4638,7 @@ class Boxer{
       const aiTire = G.mode==='cpu'&&this===ai()? [0.62,0.80,0.98,1.12][G.difficulty]??0.8 : 1;
       const breath = aiTire - clamp(this.dmgZone.nose*0.18 + this.dmgZone.body*0.14, 0, 0.30);   // #3 broken nose / hurt ribs = harder to recover
       const calm = clamp((this._pT-0.15)/0.55,0,1);                                 // the arms need a moment: right after a punch only half of it comes back
-      const regen = (this.blocking?7.5 : (resting?21 : 14)) * (0.42+0.58*calm) * bodyWorn * breath * this.rx.regen * (1-0.45*dgT(this));                    // a man who keeps ducking and weaving does not get his breath back
+      const regen = (this.blocking?11 : (resting?21 : 14)) * (0.42+0.58*calm) * bodyWorn * breath * this.rx.regen * (1-0.30*dgT(this));                    // a man who keeps ducking and weaving does not get his breath back
       this.stamina=clamp(this.stamina + regen*dt, 0,this.staMax);
       if(G.state==='fight'&&!G.postKD){ this._emT+=dt; this._em+=dt*(1-clamp(this.stamina/Math.max(1,this.staMax),0,1)); }
       if(G.state==='fight') this.sweat=clamp(this.sweat + dt*0.0042*(1 + (100-this.stamina)/80 + (this.punch?1:0)), 0, 1);
@@ -6341,7 +6342,7 @@ function dodgeTick(b,dt,r,opp){ const D=dgState(b), K=dgK(b), E=b.evade, P=b.pun
   for(let i=0;i<n;i++){ if(D.roll) kx=D.x*D.roll<0? .16+.84*clamp((D.y-.22)/.40,0,1) : 1; const bk=on?1:.74;
     _dgAx(D,'x','vx',wx,(D.roll?7.2:8.6)*q*bk*kx,(on?165:78)*q,h); _dgAx(D,'y','vy',wy,(wy>D.y?7.8:4.3)*q,(wy>D.y?155:62)*q,h); _dgAx(D,'z','vz',wz,(on?7.8:5.6)*q,(on?150:66)*q,h); }
   D.act=Math.min(1,Math.abs(D.x)+D.y+Math.abs(D.z)); D.spd=Math.hypot(D.vx*.28,D.vy*.36,D.vz*.28); if(on&&D.act>.3) D.last=0; else D.last+=dt; D.held=on;
-  if(G.state==='fight'&&(b.evade||D.act>.12)&&!G.reelMode){ const way=Math.abs(D.x-x0)+.8*Math.abs(D.y-y0)+.8*Math.abs(D.z-z0); b.stamina=clamp(b.stamina-way*1.0-(on?dt*1.8:0),0,100); }          // moving the head costs legs
+  if(G.state==='fight'&&(b.evade||D.act>.12)&&!G.reelMode){ const way=Math.abs(D.x-x0)+.8*Math.abs(D.y-y0)+.8*Math.abs(D.z-z0); b.stamina=clamp(b.stamina-way*.70-(on?dt*1.0:0),0,100); }          // moving the head costs legs
   D.mov+=(clamp((D.spd-.3)/1.0,0,1)-(D.mov||0))*(1-Math.exp(-dt*2.2)); grooveTick(b,dt,opp,D); if(b._gv) r.chest[1]+=b._gv.c; const M=b._mvD||(b._mvD=[0,0,0]);
   // while he is held out there he is never frozen: he hangs on his legs and breathes
   const li=D.act*(1-Math.min(1,D.spd)), t=lifeState(b).t||0, X=D.x+.034*D.vx+D.gx+M[0]+li*.045*_nz(t*2.3,1.7), Y=Math.max(-.12,D.y+.030*D.vy+D.gy+M[1]+li*(.050*Math.sin(t*7.4)+.030*_nz(t*1.9,4.1))), Z=D.z+.030*D.vz+D.gz+M[2]+li*.04*_nz(t*2.0,2.9);          // (the v terms: the joints are springs and come a moment late)
@@ -6828,7 +6829,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
   if(p.body){
     def.bodyHP=clamp(def.bodyHP-dmg,0,100);
     def.bodyMax=clamp((def.bodyMax??100)-dmg*0.22,25,100);
-    def.stamina=clamp(def.stamina-dmg*0.85,0,100);
+    def.stamina=clamp(def.stamina-dmg*0.70,0,100);
     def.balance-=dmg*0.45;
   } else {
     def.headHP=clamp(def.headHP-dmg,0,100);
@@ -6924,7 +6925,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
     const flashKO = !p.body && perfectCounter && wornDown && dmg>13 && Math.random()<0.3;  // the RARE perfect-counter flash — these stay down
     const flush = !p.body && ((hurtAlready && dmg>7) || flashKO);                          // ordinary worn-down knockdown (man usually beats the count)
     // nothing left in the legs: every clean head shot can put him down, the harder the likelier, however healthy he looks
-    const legs = !p.body && gone>0.05 && dmg>1.8 && def._grace<=0 && !blocked && !p0.graze && Math.random()<Math.pow(gone,1.2)*clamp(0.02+(dmg-1.8)*0.036,0,0.42)/clamp(def.rx.heart*(def.rx.head/0.88),0.7,1.35);
+    const legs = !p.body && gone>0.05 && dmg>1.8 && def._grace<=0 && !blocked && !p0.graze && Math.random()<(G.mode==='cpu'&&def===player()?[.40,.60,1,1.1][G.difficulty??1]:1)*Math.pow(gone,1.2)*clamp(0.02+(dmg-1.8)*0.036,0,0.42)/clamp(def.rx.heart*(def.rx.head/0.88),0.7,1.35);
     const downHead = def.headHP<=0 || def.stun>=100 || flush || legs;
     const downBody = def.bodyHP<=0 || (def._grace<=0 && p.body && dmg>9 && def.bodyHP<18);
     if((downHead||downBody) && !def.down){
@@ -8411,57 +8412,77 @@ function aiRunQueue(me,opp,dist,dt){                                            
   const {jabR}=aiRanges(me); if(me.evade||me.blocking||(me.reaction&&me.reaction.type==='stagger')||dist>jabR+0.28){ M.q=[]; return false; }
   let k=M.q.shift(); if(k==='feint'){ if(!me.punch) me.fidget={type:'feint',t:0,dur:0.24}; M.qT=rand(0.14,0.24); return true; }
   if(!aiFits(me,k,dist)) k=dist<jabR+0.1? 'jab' : null; const rec=me._recent||(me._recent=[]); if(k&&k!=='jab'&&rec.slice(-3).filter(x=>x===k).length>=2) k='jab';
-  if(!k){ M.q=[]; return false; } me.startPunch(k); M.qT=rand(0.02,0.09); return true; }
+  if(!k){ M.q=[]; return false; } me.startPunch(k); M.qT=rand(0.02,0.09)+((G.difficulty??1)<2? (Math.random()<0.25?rand(0.10,0.24):0.03) : 0); return true; }
 
 function updateAI(dt){ if(G.drill) return drillThink(dt); aiThink(ai(),player(),dt); }
+/* ============================ HIS HEAD: the rhythm of a real fight ============================
+   Nobody punches all the time. A boxer looks, measures, goes in, gets out, and in between he watches what the other man does:
+     look    at his own distance: feet, guard, feints, now and then a jab to find the range
+     plan    his attack: he has picked the combination, steps in behind it, throws it, and that was it
+     reset   out again or round the corner with the hands high; the man who works inside stays there and covers up
+     cover   two clean ones or one heavy one stop him like they stop anybody: shell, a step back, then think again
+   How much he throws is a work rate (punches a minute: his style, the round, the level), a bucket that fills with every punch and
+   drains with time. And it waits while the other one is working. */
+const MIND={ ppm:24, lv:[.74,1,1.40,1.80], n:[2,3,4,5], rest:[1.4,1,.70,.48], cc:[3.4,2.4,1.5,1.0], probe:{in:.22,mid:.36,out:.52} };
 function aiThink(me,opp,dt){
   if(!me||me.down||opp.down||G.state!=='fight'||G.paused) return;
-  if(G.clinch){ me.blocking=false; aiMem(me).q=[]; return; }
-  me.blocking=false; if(pwBusy(me)){ aiMem(me).q=[]; return; }
-  me.aiTimer-=dt; if(me._resetT>0) me._resetT-=dt; if(me._ctrT>0) me._ctrT-=dt;
-  const D=me.def, S=soulOf(D), PL=AI_PLANS[D.plan]||AI_PLANS.balanced, M=aiMem(me), dc=DIFF[G.difficulty]||DIFF[1], dist=me.pos.distanceTo(opp.pos), {jabR,inR}=aiRanges(me);
+  const M=aiMem(me); if(G.clinch){ me.blocking=false; M.q=[]; M.plan=null; M.cov=0; me._resetT=Math.max(me._resetT||0,.45); me.aiTimer=Math.max(me.aiTimer,.9); return; }
+  me.blocking=false; if(pwBusy(me)){ M.q=[]; M.plan=null; return; }
+  const lv=G.difficulty??1, dc=DIFF[lv]||DIFF[1], D=me.def, S=soulOf(D), PL=AI_PLANS[D.plan]||AI_PLANS.balanced, dist=me.pos.distanceTo(opp.pos), {jabR,inR}=aiRanges(me), IN=PL.range==='in', OUT=PL.range==='out';
   const aggr=D.agg/100, defen=D.def/100, iq=D.iq/100, smart=clamp(iq*dc.skill,0.3,1.45); aiWatch(M,me,opp,dt);
+  if(M.rd!==G.round){ M.rd=G.round; M.plan=null; M.q=[]; M.wk=0; M.cov=M.gd=0; me.aiTimer=rand(0.9,2.6)*(IN?0.6:1)*MIND.rest[lv]; }                                       // a new round begins with a look at him
+  me.aiTimer-=dt*(opp.punch?0.25:M.lastT<0.8?0.6:1); if(me._resetT>0) me._resetT-=dt; if(me._ctrT>0) me._ctrT-=dt; M.cc=(M.cc||0)-dt; M.gd=(M.gd||0)-dt; M.cov=(M.cov||0)-dt;      // while he works it is not your turn
   const fwd=new THREE.Vector3(Math.sin(me.facing),0,Math.cos(me.facing)), right=new THREE.Vector3(fwd.z,0,-fwd.x), mv=new THREE.Vector3();
   const add=(v,s)=>mv.addScaledVector(v,s), edge=b=>Math.max(Math.abs(b.pos.x),Math.abs(b.pos.z))-(G.ringHalf-0.62);
   // how the fight stands
   const prog=G.rounds>1? (G.round-1)/(G.rounds-1) : 0.5, pace=lerp(S.pace[0],S.pace[1],prog), last10=G.clock<11, lastR=G.round===G.rounds;
   let card=0; for(const s of G.scores||[]) card+=(me===player()?1:-1)*((s.ys||0)-(s.os||0)); const behind=card<0&&prog>0.4, ahead=card>1&&prog>0.6;
   const hurt=me.headHP<30||me.bodyHP<25||me.stun>52, gassed=(me._gas= me.stamina<(me._gas? Math.min(50,me.staMax*0.66) : Math.min(28,me.staMax*0.36))), trouble=(hurt&&me.stun>32)||me.stun>60;
-  const finish=!trouble&&!gassed&&(opp.stun>50||opp.headHP<32||(opp.bodyHP<22)||pwBusy(opp)), holds=me._pow!=null, fears=opp._pow!=null;
+  const shaky=opp.stun>50||pwBusy(opp), finish=!trouble&&!gassed&&(shaky||opp.headHP<32||opp.bodyHP<22), holds=me._pow!=null, fears=opp._pow!=null;
   if(M.circ===undefined) M.circ=Math.random()<0.5?-1:1; if(Math.random()<dt*0.22) M.circ*=-1;
   M.fearT=fears? (M.fearT||0)+dt : 0;
-  let sp=0.8+aggr*0.45, free=true;                                                             // free = he may start an attack
+  // his work rate: what he has thrown fills the bucket, time empties it
+  const rate=MIND.ppm/60*Math.pow(PL.rate,0.8)*(0.74+0.36*aggr)*Math.pow(pace,0.7)*MIND.lv[lv]*(0.85+0.3*clamp(me.momentum/100,0,1))*(last10&&iq>0.78?1.2:1)*(behind&&lastR?1.3:1)*(ahead&&lastR?0.8:1)
+    *(finish?(shaky?1.7:opp._grace>0?1.4:1.2):1)*clamp((me.stamina-22)/38,0.35,1)*(hurt&&S.hurt!=='fire'?0.6:1), cap=MIND.n[lv]+0.4+(PL.rate>1.3?0.8:PL.rate>1.2?0.4:0)+(finish&&shaky?1.2:0);
+  if(me.thrown>(M.thr??me.thrown)) M.wk=(M.wk||0)+me.thrown-M.thr; M.thr=me.thrown; M.wk=Math.max(-0.8,(M.wk||0)-rate*dt);
+  // what he has just taken: after two clean ones or a heavy one he covers up, only the wild ones punch back
+  { const c=(me._cumHead||0)+(me._cumBody||0), d=c-(M.cum??c); M.cum=c; M.took=Math.max(0,(M.took||0)-dt*4.5)+d;
+    if(d>0&&M.took>5.5+4.5*aggr&&!(M.cov>0)&&!holds){ M.took=0; if(Math.random()>(S.hurt==='fire'&&!hurt?0.5:0.18*aggr)){ M.q=[]; M.plan=null; M.cov=rand(0.45,0.95); me._resetT=Math.max(me._resetT||0,M.cov+rand(0.1,0.5)); me.aiTimer=Math.max(me.aiTimer,rand(0.9,1.9)*MIND.rest[lv]); } } }
+  const cover=M.cov>0&&!finish;
+  let sp=0.52+aggr*0.30, free=true;                                                            // free = he may start an attack
 
   // ---- 1. where to go ----
-  const drop=POW.on&&POW.drop; if(drop&&M.dropId!==drop.id){ M.dropId=drop.id; M.go=Math.random()<[0.4,0.7,0.95,1][G.difficulty??1]; M.goT=PW_FALL*[1.05,0.85,0.6,0.35][G.difficulty??1]+rand(0.25,0.9)*dc.react; }      // he sees it fall and has to react, just like you
+  const drop=POW.on&&POW.drop; if(drop&&M.dropId!==drop.id){ M.dropId=drop.id; M.go=Math.random()<[0.4,0.7,0.95,1][lv]; M.goT=PW_FALL*[1.05,0.85,0.6,0.35][lv]+rand(0.25,0.9)*dc.react; }      // he sees it fall and has to react, just like you
   if(drop) M.goT-=dt;
   if(drop&&M.go&&M.goT<=0&&!trouble&&!holds){                                                  // the capsule: he wants it too
-    const to=new THREE.Vector3(drop.x-me.pos.x,0,drop.z-me.pos.z), L=to.length(); if(L>0.05) add(to.multiplyScalar(1/L),1); sp=1.22; free=dist<inR+0.1&&Math.random()<0.3;
+    const to=new THREE.Vector3(drop.x-me.pos.x,0,drop.z-me.pos.z), L=to.length(); if(L>0.05) add(to.multiplyScalar(1/L),1); sp=1.22; M.plan=null; free=dist<inR+0.1&&Math.random()<0.3;
     const side=to.dot(fwd); if(dist<0.95&&side>0.6) add(right,M.circ*0.9); }                    // round the other man, not through him
-  else if(trouble||gassed){                                                                    // in trouble: every man in his own way
-    if(S.rope&&gassed&&!hurt&&prog>0.2&&edge(me)>-0.25){ me._ropeT=(me._ropeT||0)+dt; me.blocking=me._ropeT%1.4<1.1; free=false; if(me._ropeT>2.8||opp.stamina<30){ me._ropeT=0; me.stamina=Math.max(me.stamina,Math.min(42,me.staMax*0.6)); if(dist<jabR) aiThrow(me,['cross','lhook','cross']); } }      // rope-a-dope
+  else if(trouble||gassed){ sp=0.8+aggr*0.45; M.plan=null;                                     // in trouble: every man in his own way
+    if(S.rope&&gassed&&!hurt&&prog>0.2&&edge(me)>-0.25){ me._ropeT=(me._ropeT||0)+dt; me.blocking=me._ropeT%1.4<1.1; free=false; if(me._ropeT>2.8||opp.stamina<30){ me._ropeT=0; if(dist<jabR&&me.stamina>30) aiThrow(me,['cross','lhook','cross']); } }      // rope-a-dope
     else if(hurt&&S.hurt==='clinch'&&mayHold(me)){ if(dist<1.25) add(fwd,1); else { add(fwd,-0.8); add(right,M.circ*0.8); } free=false; if(dist<1.05&&!me.punch&&Math.random()<dt*3.2*smart&&startClinch(me)) return; me.blocking=dist<1.2; }
     else if(hurt&&S.hurt==='fire'&&me.stamina>22){ if(dist>inR+0.1) add(fwd,0.7); add(right,M.circ*0.4); }                                                                // Tyson and Pacquiao punch their way out
     else { if(dist<1.95) add(fwd,-1.2); add(right,M.circ*0.95); free=me.stamina>16&&dist<jabR&&Math.random()<0.25; if((S.hurt==='shell'||S.hurt==='clinch')&&dist<1.2) me.blocking=Math.sin(G.t*2.3+me.side)>-0.4; sp=1.2; } }
   else if(fears&&M.fearT<7&&smart>0.6&&!holds){                                                // he is loaded: stay off the end of it and make him waste it
-    const w=P2_FEAR[opp._pow]??2.05; if(dist<w-0.12) add(fwd,-1); else if(dist>w+0.25) add(fwd,0.6); add(right,M.circ*(P2_FEAR[opp._pow]===1?1:0.8)); sp=1.18; free=dist<jabR&&Math.random()<0.4; }
+    const w=P2_FEAR[opp._pow]??2.05; if(dist<w-0.12) add(fwd,-1); else if(dist>w+0.25) add(fwd,0.6); add(right,M.circ*(P2_FEAR[opp._pow]===1?1:0.8)); sp=1.18; M.plan=null; free=dist<jabR&&Math.random()<0.4; }
+  else if(cover){ if(dist<jabR+0.25&&edge(me)<-0.10) add(fwd,-0.75); add(right,M.circ*0.45); sp=0.85; free=false; }                                                       // hands up, a step back, let it pass
   else if(me._resetT>0){                                                                       // after the combination: out, or round the corner
-    if(PL.range!=='in') add(fwd,-0.85); add(right,M.circ*(0.45+S.angle*0.75)); }
+    if(!IN&&dist<jabR+0.45) add(fwd,-0.85); add(right,M.circ*(0.40+S.angle*0.75)); sp=IN?0.55:0.95; }
+  else if(M.plan){                                                                             // he goes in: behind the first punch, a little off the line
+    M.gT+=dt; add(fwd,1); add(right,M.circ*0.16*(1+S.angle)); sp=0.95+aggr*0.42; if(M.gT>(IN?1.9:1.3)){ M.plan=null; me.aiTimer=rand(0.4,1.2)*MIND.rest[lv]; } }
   else {
-    M.rhT-=dt; if(M.rhT<=0){ M.rh=M.rh?0:1; M.rhT=M.rh? rand(0.5,1.1) : rand(0.6,1.5)*(PL.range==='in'?0.3:PL.range==='out'?1.25:0.9); }                             // the in-and-out rhythm of a man looking for his range
-    let want=PL.range==='in'? inR+0.05 : PL.range==='out'? jabR-0.08 : jabR-0.2; if(!M.rh&&!finish&&!holds) want+=PL.range==='in'?0.10:0.30; if(ahead&&PL.range!=='in') want+=0.12; if(behind||finish) want-=0.10; if(holds) want=P2_WANT[me._pow]??1.12;
-    if(dist>want+0.06) add(fwd,0.9+aggr*0.4+(PL.range==='in'?0.3:0)+(finish?0.4:0)); else if(dist<want-(PL.range==='in'?0.22:0.10)) add(fwd,PL.range==='in'?-0.6:-0.95);
-    const oe=edge(opp), meE=edge(me); let amp=(0.15+PL.circle*0.75)*(0.6+iq*0.4);
-    if((PL.cutoff||finish)&&dist>inR){ const lat=opp.moveVel? opp.moveVel.dot(right) : 0; if(Math.abs(lat)>0.15){ M.circ=Math.sign(lat); amp=Math.max(amp,0.55*smart); } if(oe>0) { add(fwd,0.45); amp*=0.4; } }    // cutting the ring off: step where he is going, not where he is
-    if(meE>-0.12&&(PL.range!=='in'||PL.back)){ const c=me.pos.clone().setY(0).negate().normalize(), side=c.dot(right); M.circ=Math.abs(side)>0.15? Math.sign(side) : M.circ; add(c,0.45); add(right,M.circ*1.1); amp=0; }                                  // never stay on the ropes: out on the open side
-    add(right,M.circ*amp*(0.45+0.55*Math.abs(Math.sin(G.t*0.6+me.side))));
-    if(S.head&&dist>inR+0.12&&dist<1.75&&!me.punch&&!me.evade&&me.stamina>45&&mv.dot(fwd)>0.3&&Math.random()<dt*S.head*0.75*Math.min(1,smart)) me.startEvade(Math.random()<0.55?'slip':'duck');                      // he does not walk in on a straight line
-  }
+    M.rhT-=dt; if(M.rhT<=0){ M.rh=M.rh?0:1; M.rhT=M.rh? rand(0.6,1.3) : rand(0.7,1.7)*(IN?0.6:OUT?1.2:0.9); }                                                               // the in-and-out rhythm of a man looking for his range
+    let want=IN? jabR-0.10 : OUT? jabR+0.12 : jabR+0.03; if(!M.rh&&!finish&&!holds) want+=IN?0.12:0.20; if(ahead&&!IN) want+=0.12; if(behind||finish) want-=0.12; if(holds) want=P2_WANT[me._pow]??1.12;
+    if(dist>want+0.08){ add(fwd,clamp((dist-want)*2.4,0.35,1)); if(dist>want+0.6||holds) sp=0.8+aggr*0.45; } else if(dist<want-(IN?0.34:OUT?0.12:0.20)) add(fwd,IN?-0.25:OUT?-0.9:-0.6);                 // nobody runs away from a man who only walks towards him
+    const oe=edge(opp), meE=edge(me); let amp=(0.10+PL.circle*0.62)*(0.6+iq*0.4);
+    if((PL.cutoff||finish)&&dist>inR){ const lat=opp.moveVel? opp.moveVel.dot(right) : 0; if(Math.abs(lat)>0.15){ M.circ=Math.sign(lat); amp=Math.max(amp,0.55*smart); sp=Math.max(sp,0.85); } if(oe>0) { add(fwd,0.35); amp*=0.4; } }    // cutting the ring off: step where he is going, not where he is
+    if(meE>-0.12&&(!IN||PL.back)){ const c=me.pos.clone().setY(0).negate().normalize(), side=c.dot(right); M.circ=Math.abs(side)>0.15? Math.sign(side) : M.circ; add(c,0.45); add(right,M.circ*1.1); amp=0; sp=Math.max(sp,0.95); }                                  // never stay on the ropes: out on the open side
+    add(right,M.circ*amp*(0.35+0.65*Math.abs(Math.sin(G.t*0.6+me.side)))); }
+  if(S.head&&(M.plan||IN)&&!cover&&dist>inR+0.12&&dist<1.75&&!me.punch&&!me.evade&&me.stamina>45&&mv.dot(fwd)>0.3&&Math.random()<dt*S.head*(M.plan?1.5:0.6)*Math.min(1,smart)) me.startEvade(Math.random()<0.55?'slip':'duck');                      // he does not walk in on a straight line
   if(P2.com.length&&aiSky(me,M,{dc,right},dt,add)) sp=1.35;
-  aiQuick(me,opp,M,{dist,fwd,right,PL,dc,free,trouble,gassed,edge,jabR},dt);
-  // ---- 2. the feet (heavy men need longer to get going) ----
+  aiQuick(me,opp,M,{dist,fwd,right,PL,dc,free:free&&!!M.plan,trouble,gassed,edge,jabR},dt);
+  // ---- 2. the feet (heavy men need longer to get going; a small wish is a small step) ----
   if(me._qs) qsMove(me,dt); else {
-  sp*=(me.punch?0.35:1)*me.rx.foot*(me.fidget&&me.fidget.show?(mvFeetOn(me)?0.12:0.45):1); if(!me.moveVel) me.moveVel=new THREE.Vector3(); const wantV=mv.lengthSq()>1e-6? mv.normalize().multiplyScalar(sp) : mv.set(0,0,0), acc=5.2*Math.sqrt(85/(D.weightKg||85));
+  sp*=(me.punch?0.35:1)*me.rx.foot*(me.fidget&&me.fidget.show?(mvFeetOn(me)?0.12:0.45):1); if(!me.moveVel) me.moveVel=new THREE.Vector3(); const wl=mv.length(), wantV=wl>1e-3? mv.multiplyScalar(sp*Math.min(1,wl)/wl) : mv.set(0,0,0), acc=5.2*Math.sqrt(85/(D.weightKg||85));
   me.moveVel.lerp(wantV,clamp((wantV.lengthSq()>0?acc:acc*2.2)*dt,0,1)); const LF=me._life, pulse=LF? 1+(clamp(LF.pulse/Math.max(0.5,LF.avg),0.45,1.6)-1)*0.22 : 1; me.pos.addScaledVector(me.moveVel,dt*pulse); me.moving=clamp(me.moveVel.length()/Math.max(sp,0.5),0,1); }
   clampToRing(me); maintainSeparation(me,opp); me.faceTarget(opp.pos);
 
@@ -8476,28 +8497,33 @@ function aiThink(me,opp,dt){
       me._defChoice=ch; me._defDelay=rand(0.05,0.14)*dc.react*(M.hit?0.6:1)*(1-.8*rq); }
     if(me._defChoice){ me._defDelay-=dt; if(me._defDelay<=0){ const c=me._defChoice; if(c==='block') me.blocking=true; else if(c==='pull'&&opp.punch.key!=='jab'&&Math.random()<.5*clamp((D.foot-60)/36,0,1)&&qsLegs(me)>=1&&qsGo(me,-fwd.x+right.x*M.circ*.35,-fwd.z+right.z*M.circ*.35)){ M.q=[]; me._defChoice=null; } else { if(me.startEvade(c==='roll'?'duck':c)) M.q=[]; me._defChoice=null; } } }
   } else { me._seenPunch=null; me._defChoice=null; }
+  // the hands stay up: under fire, on the way out, and when a busy man stands in front of him
+  if(!me.punch&&!me.evade&&!M.q.length&&!holds){ if(M.gd<=0&&!M.plan&&!finish&&dist<1.5&&M.lastT<1.1&&Math.random()<dt*0.7*defen) M.gd=rand(0.35,0.8); if(cover||(M.gd>0&&dist<1.7)) me.blocking=true; }
 
   // ---- 4. his own work ----
-  const can=!gassed&&me.stamina>18&&!me.blocking;
+  const can=!gassed&&me.stamina>18&&!cover;
   if(aiRunQueue(me,opp,dist,dt)) return;
-  if(!me.punch&&M.q.length===0&&M._ran){ M._ran=false; me._resetT=rand(0.2,0.75)*(1.25-aggr*0.5)*(finish?0.3:1); if(Math.random()<S.angle*0.7) M.circ=Math.random()<0.5?-1:1; }
-  const go=(c,ctr)=>{ aiThrow(me,c); M._ran=true; if(ctr) me._ctrT=0.7; me.aiTimer=rand(0.45,1.35)*(1.35-aggr*0.6)/(dc.aggr*PL.rate*pace)*(finish?0.55:1); aiRunQueue(me,opp,dist,0); };
+  if(!me.punch&&M.q.length===0&&M._ran){ M._ran=false; me._resetT=rand(0.5,1.1)*(1.2-aggr*0.35)*(finish?0.45:1)*Math.sqrt(MIND.rest[lv]); if(Math.random()<S.angle*0.7) M.circ=Math.random()<0.5?-1:1;       // done: out of there, and then a look at what it did
+    me.aiTimer=me._resetT*0.6+rand(0.7,1.8)*MIND.rest[lv]*(shaky?0.4:finish?0.75:1)*(1.15-aggr*0.3)+Math.max(0,M.wk-1.2)/rate*rand(0.45,0.80); if(dist<1.45&&Math.random()<0.30+0.5*defen) M.gd=rand(0.3,0.7); }
+  const go=(c,ctr)=>{ me.blocking=false; M.gd=0; M.plan=null; aiThrow(me,c); M._ran=true; if(ctr){ me._ctrT=0.7; M.cc=MIND.cc[lv]*rand(0.7,1.4)/(0.55+PL.counter); } aiRunQueue(me,opp,dist,0); }, few=(c,n)=>{ const f=c[0]==='feint'?1:0; if(c.length>n+f) c.length=n+f; return c; };
   // a loaded glove is thrown when it can land, not at once
   if(holds&&!me.punch&&!me.evade&&me.stamina>8){ const k=me._pow, op=(opp.punch&&opp.punch.t/opp.punch.dur>0.5)||(opp.evade&&opp.evade.t/opp.evade.dur>0.65)||opp.stun>45||pwBusy(opp); M.hold=(M.hold||0)+dt;
-    const near=dist<(P2_RANGE[k]??1.55)&&(k!==0&&k!==10||dist>0.7); if(near&&!opp.evade&&Math.random()<dt*(op?6:0.5+M.hold*0.35)*Math.min(1.3,dc.skill)){ M.hold=0; const c=opp.blocking&&dist<1.15? 'rbody' : k===0||k===10&&dist>1.3? 'cross' : dist<inR&&Math.random()<0.5? 'rupper' : Math.random()<0.5?'rhook':'cross'; me._ctrT=0.8; me.startPunch(c); me._resetT=0.6; } return; }
-  // make him pay: he missed, or we just made him miss
-  if(!me.punch&&!(me.fidget&&me.fidget.show)&&!me.evade&&!M.q.length&&!opp.punch&&!trouble&&!gassed&&!holds&&!fears&&!drop&&opp.stun<45&&me.stun<20&&dist>jabR+0.22){ me._shT=(me._shT??rand(2,6))-dt; if(me._shT<=0){ const P=mvOf(me); me._shT=rand(6,12)/(0.45+P.c); mvShow(me,Math.random()<0.6?P.sig:P.tn[Math.random()*P.tn.length|0],false); if(me.fidget&&me.fidget.show) me.aiTimer=Math.max(me.aiTimer,me.fidget.dur*0.8); } }       // enough room: now he shows off
+    const near=dist<(P2_RANGE[k]??1.55)&&(k!==0&&k!==10||dist>0.7); if(near&&!opp.evade&&Math.random()<dt*(op?6:0.5+M.hold*0.35)*Math.min(1.3,dc.skill)){ M.hold=0; me.blocking=false; const c=opp.blocking&&dist<1.15? 'rbody' : k===0||k===10&&dist>1.3? 'cross' : dist<inR&&Math.random()<0.5? 'rupper' : Math.random()<0.5?'rhook':'cross'; me._ctrT=0.8; me.startPunch(c); me._resetT=0.6; } return; }
+  if(!me.punch&&!(me.fidget&&me.fidget.show)&&!me.evade&&!M.plan&&!me.blocking&&!opp.punch&&!trouble&&!gassed&&!holds&&!fears&&!drop&&opp.stun<45&&me.stun<20&&dist>jabR+0.22){ me._shT=(me._shT??rand(2,6))-dt; if(me._shT<=0){ const P=mvOf(me); me._shT=rand(6,12)/(0.45+P.c); mvShow(me,Math.random()<0.6?P.sig:P.tn[Math.random()*P.tn.length|0],false); if(me.fidget&&me.fidget.show) me.aiTimer=Math.max(me.aiTimer,me.fidget.dur*0.8); } }       // enough room: now he shows off
+  // make him pay: he missed, or we just made him miss (once, not every time)
   const missed=me._oppP&&!opp.punch&&!me._oppP.hit, slipped=me._evPrev&&!me.evade; me._oppP=opp.punch; me._evPrev=!!me.evade;
-  if((missed||slipped)&&can&&!me.punch&&!me.evade&&dist<jabR+0.08&&Math.random()<PL.counter*(missed?dc.skill:Math.min(1.1,0.55+0.45*dc.skill))+.35*(M.rq||0)*Math.min(1,smart)){ go(aiChoose(me,opp,dist,{dc,ctr:true,finish}),true); return; }
+  if((missed||slipped)&&can&&!me.punch&&!me.evade&&dist<jabR+0.08&&M.cc<=0&&Math.random()<PL.counter*(missed?dc.skill:Math.min(1.1,0.55+0.45*dc.skill))+.35*(M.rq||0)*Math.min(1,smart)){ go(few(aiChoose(me,opp,dist,{dc,ctr:true,finish}),lv<2?2:3),true); return; }
   if(!me.punch&&dist<0.96&&!holds&&Math.random()<dt*PL.clinch*1.4*(ahead?1.6:1)&&startClinch(me)) return;                                  // Fury ties you up whenever you get inside
-  if(!me.punch&&!me.fidget&&!me.evade&&dist<jabR+0.3&&Math.random()<dt*0.7*S.feint*(0.5+iq)) me.fidget={type:'feint',t:0,dur:0.24};
-  // an opening: he is still bringing his hand back, or coming up out of a duck, or his hands have dropped
-  const opening=!opp.blocking&&((opp.punch&&opp.punch.t/opp.punch.dur>0.62)||(opp.evade&&opp.evade.t/opp.evade.dur>0.75)||opp.stamina<18);
-  const push=(last10&&iq>0.78?1.35:1)*(behind&&lastR?1.35:1)*(ahead&&lastR?0.8:1), mom=0.7+clamp(me.momentum/100,0,1)*0.6;
-  if(can&&free&&!me.punch&&!me.evade&&dist<jabR+0.12){
-    if(opening&&Math.random()<dt*2.6*smart*pace){ go(aiChoose(me,opp,dist,{dc,ctr:true,finish}),true); return; }
-    if(me.aiTimer<=0){ const ch=(0.34+aggr*0.5)*dc.aggr*mom*pace*push*(finish?1+0.5*dc.finish:1)*(hurt&&S.hurt!=='fire'?0.7:1)*PL.rate*(opp.blocking&&smart>0.8&&!finish?0.75:1)*(1-(0.42-0.16*smart)*(opp._dg?opp._dg.mov||0:0));
-      if(Math.random()<ch) go(aiChoose(me,opp,dist,{dc,finish})); else me.aiTimer=rand(0.2,0.6)/(dc.aggr*PL.rate*pace); } }
+  if(!me.punch&&!me.fidget&&!me.evade&&!me.blocking&&dist<jabR+0.35&&Math.random()<dt*0.85*S.feint*(0.5+iq)) me.fidget={type:'feint',t:0,dur:0.24};
+  if(!can||!free||me.punch||me.evade) return;
+  // an opening: he is still bringing his hand back, or coming up out of a duck
+  const opening=!opp.blocking&&((opp.punch&&opp.punch.t/opp.punch.dur>0.62)||(opp.evade&&opp.evade.t/opp.evade.dur>0.75)), comes=opp.moveVel? -opp.moveVel.dot(fwd) : 0;
+  if(M.cc<=0&&M.wk<cap-0.9&&dist<jabR+0.06){ if(opening&&Math.random()<dt*2.0*smart*pace){ go(few(aiChoose(me,opp,dist,{dc,ctr:true,finish}),lv<2?2:3),true); return; }
+    if(!IN&&comes>0.5&&dist>inR&&!opp.blocking&&!opp.punch&&M.wk<1.3&&Math.random()<dt*(OUT?1.6:0.9)*smart){ go(['jab'],true); return; } }                                      // whoever just walks in runs into the jab
+  // his own attack: picked first, then he goes and gets it
+  if(!M.plan&&me.aiTimer<=0&&!(me._resetT>0)&&(!opp.punch||finish)){ const z=Math.random(), room=Math.round(cap-M.wk), dz=IN? (z<0.55?inR:z<0.88?jabR-0.12:jabR) : OUT? (z<0.70?jabR:jabR-0.12) : (z<0.25?jabR:z<0.84?jabR-0.12:inR);
+    if(room<1) me.aiTimer=rand(0.3,0.7); else { M.plan=room<2||(!finish&&Math.random()<MIND.probe[PL.range])? (room>1&&Math.random()<0.3?['jab','jab']:Math.random()<0.85?['jab']:['low']) : few(aiChoose(me,opp,dz,{dc,finish}),room); M.gT=0; } }
+  if(M.plan){ const k=M.plan.find(x=>x!=='feint'); if(dist<jabR+0.05&&aiFits(me,k,dist)){ const c=M.plan; if(opp.blocking&&c.length>1&&smart>0.6&&!c.some(x=>/body|upper/.test(x))&&Math.random()<0.5*smart) c[c.length-1]=Math.random()<0.5?'lbody':'rbody'; go(c); } }       // the guard is up: then the last one goes downstairs
 }
 // AI ACCURACY: like in the console game the computer connects with roughly a third to a half of its punches —
 // more against a hurt or cornered man, less against one who moves his feet, slips or blocks, and less when it is
