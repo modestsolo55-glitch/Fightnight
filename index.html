@@ -1871,7 +1871,7 @@ let SLIP_SIGN=1;                                   // which way the body shifts 
 const gloveBoneOf = {jab:'gL', lhook:'gL', lupper:'gL', lbody:'gL', low:'gL', cross:'gR', rhook:'gR', rupper:'gR', rbody:'gR'};
 
 /* difficulty — scales AI skill/aggression/reaction/combos + the damage the player takes vs deals */
-const SET_DEF={diff:1,walk:1,replay:1,words:1,hud:1,vib:1,touch:'auto',gfx:'auto',dist:1,shake:2,film:1,fps:0,vm:10,vc:7,vf:7,vv:7,ann:1,story:1};
+const SET_DEF={diff:1,walk:1,replay:1,words:1,hud:1,vib:1,touch:'auto',gfx:'auto',dist:1,shake:2,film:1,fps:0,vm:10,vc:7,vf:7,vv:7,ann:1,tvc:1,cor:1,story:1};
 const SET=(()=>{ let o={}; try{ o=JSON.parse(localStorage.getItem('fn_set')||'{}')||{}; }catch(e){} const r=Object.assign({},SET_DEF); for(const k in SET_DEF) if(typeof o[k]===typeof SET_DEF[k]) r[k]=o[k]; return r; })();
 function saveSet(){ try{ localStorage.setItem('fn_set',JSON.stringify(SET)); }catch(e){} }
 const DIFF=[
@@ -2036,30 +2036,44 @@ const Audio = (()=> {
   function whoosh(power=0.6){ if(!ready||G.reelMode) return; if(BUF.air) play('air',.10+.34*Math.min(1.2,power)*power,.84+.30*Math.min(1,power)+R()*.12); }
   function swing(who,power=.5){ if(!ready||G.reelMode||!BUF.air) return; const near=hfMine(who&1)?1:.7; play('air',(.016+.075*Math.min(1.1,power))*near,(power>.75?.86:1.08)+R()*.12); }
   function ooh(amt=1){ if(!ready||G.reelMode||!BUF.ooh||(G.arena&&G.arena.set&&!G.arena.crowd)) return; const s=ctx.createBufferSource(), g=ctx.createGain(); s.buffer=BUF.ooh[0]; s.playbackRate.value=.94+R()*.12; g.gain.value=.66*amt*VOL.crowd; s.connect(g); g.connect(duck); s.start(ctx.currentTime+.09); }
-  /* ---- THE VOICES (voice.bin) ---- two men of our own: the ring announcer over the loudspeakers of the hall and the referee between the
-     fighters. If the file cannot be loaded the browser's own voice reads the same lines. */
-  const VTX={ladies:'Ladies and gentlemen!',welcome0:'Welcome to the Community Hall!',welcome1:'Welcome to the Regional Arena!',welcome2:'Welcome to the Grand Arena!',welcome3:'Welcome to the Kingdom Mega Dome!',fightnight:"It's fight night!",red:'Introducing first, fighting out of the red corner!',blue:'And his opponent, fighting out of the blue corner!',winner:'The winner!',by_ko:'By knockout!',by_tko:'By technical knockout!',by_ud:'By unanimous decision!',by_sd:'By split decision!',by_md:'By majority decision!',draw:'This fight is a draw!',andnew:'And the new champion of the world!',rf:'The final round!',box:'Box!',brk:'Break!',stop:"Stop! It's over!",out:"He's out!",time:'Time!',clean:'Protect yourselves at all times. Touch gloves. Good luck.',okay:'Are you okay?',hands:"Hands up! Let's go!",corner:'Neutral corner!',work:"Come on! Let's work!",clean2:'Keep it clean!'};
-  let VB=null, VW=null, voG=null, paIn=null, refIn=null, talkG=null; const VQ={pa:[],ref:[]}, VN={pa:null,ref:null};
-  function loadVoices(){ return VW=VW||fetch('voice.bin?v=3').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b=>{ const v=new DataView(b); if(v.getUint32(0,true)!==0x32584f56) throw 0; const n=v.getUint32(4,true); VB={h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),d:new Uint8Array(b,8+n),c:new Map()}; }).catch(()=>{ VB=false; }); }
+  /* ---- THE VOICES ---- four men of our own. voice.bin: the ring announcer over the loudspeakers of the hall and the referee between the fighters.
+     voice2.bin comes a little later and nothing waits for it: all the names, the judges' numbers, the man in your corner and the commentator of the
+     television. Without the first file the browser's own voice reads the lines of the first two; the other two keep quiet. */
+  const VTX={ladies:'Ladies and gentlemen!',evening:'Good evening, everybody!',fans:'Boxing fans around the world!',welcome0:'Welcome to the Community Hall!',welcome1:'Welcome to the Regional Arena!',welcome2:'Welcome to the Grand Arena!',welcome3:'Welcome to the Kingdom Mega Dome!',fightnight:"It's fight night!",ready:'Are you ready?',tonight:'This is the main event of the evening!',fortitle:'For the championship of the world!',red:'Introducing first, fighting out of the red corner!',blue:'And his opponent, fighting out of the blue corner!',winner:'The winner!',by_ko:'By knockout!',by_tko:'By technical knockout!',by_ud:'By unanimous decision!',by_sd:'By split decision!',by_md:'By majority decision!',draw:'This fight is a draw!',andnew:'And the new champion of the world!',andstill:'And still champion of the world!',newchamp:'Your new champion!',cupwin:'The winner, and your champion!',ceremony:'Ladies and gentlemen, your champion!',cards:'We go to the scorecards!',st16:'This is the round of sixteen!',st8:'This is the quarter final!',st4:'This is the semi final!',st2:'This is the final!',cu_gloves:'Of the Golden Gloves Open!',cu_city:'Of the City Cup!',cu_cont:'Of the Continental Cup!',cu_world:'Of the World Grand Prix!',cu_legend:'Of the Legends Cup!',cu_power:'Of the Superpower Cup!',rf:'The final round!',box:'Box!',brk:'Break!',stop:"Stop! It's over!",out:"He's out!",time:'Time!',clean:'Protect yourselves at all times. Touch gloves. Good luck.',okay:'Are you okay?',hands:"Hands up! Let's go!",corner:'Neutral corner!',work:"Come on! Let's work!",show:'Show me something!',clean2:'Keep it clean!',heads:'Watch your heads!',hold:'Stop holding!',step:'Step back!',fighton:'Fight on!'};
+  let VB=null, VW=null, V2=0, NX=null, NA={}, NF={}, voG=null, paIn=null, refIn=null, coIn=null, tvIn=null, talkG=null; const VCH=['pa','ref','co','tv'], VQ={pa:[],ref:[],co:[],tv:[]}, VN={pa:null,ref:null,co:null,tv:null};
+  const vPack=u=>fetch(u).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b=>{ const v=new DataView(b); if(v.getUint32(0,true)!==0x32584f56) throw 0; const n=v.getUint32(4,true), h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))), d=new Uint8Array(b,8+n); if(!VB) VB={h:{sr:h.sr,l:{}},c:new Map()}; for(const k in h.l) VB.h.l[k]=[h.l[k][0],h.l[k][1],d]; if(h.x){ NX=h.x; NA=h.a||{}; } });
+  function loadVoices(){ return VW=VW||vPack('voice.bin?v=4').then(()=>setTimeout(moreVoices,2500)).catch(()=>{ VB=false; }); }
+  function moreVoices(){ const n=navigator.connection; if(V2||!VB||n&&n.saveData) return; V2=1; vPack('voice2.bin?v=1').then(()=>{ V2=2; vxLoad(); }).catch(()=>{ V2=-1; }); }
+  // names.bin is a book of eight hundred names for your own boxer. Nobody loads the whole book: only the bytes of the names that are in the ring
+  const vKey=k=>NA[k]||k, vKnow=k=>!!(VB&&VB.h.l[vKey(k)]||NX&&NX[vKey(k)]);
+  function vNames(ks){ return Promise.all(ks.map(vKey).filter((k,i,A)=>VB&&NX&&NX[k]&&!VB.h.l[k]&&A.indexOf(k)===i).map(k=>NF[k]=NF[k]||fetch('names.bin?v=1',{headers:{Range:`bytes=${NX[k][0]}-${NX[k][0]+NX[k][2]-1}`}}).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer().then(b=>{ const w=r.status!==206&&b.byteLength>NX[k][2]; VB.h.l[k]=[w?NX[k][0]:0,NX[k][1],new Uint8Array(b)]; }); }).catch(()=>{ delete NF[k]; }))); }
   // every 20 ms the shape of the sound (14 numbers), every 5 ms its size, 3 bits per sample for the rest
-  function voiceBuf(k){ const L=VB&&VB.h.l[k]; if(!L) return null; let b=VB.c.get(k); if(b){ VB.c.delete(k); VB.c.set(k,b); return b; } const [o,n]=L, u=VB.d, R=14; b=ctx.createBuffer(1,n,VB.h.sr); const y=b.getChannelData(0), M=Math.ceil(n/320)*320, h=new Float64Array(M+R); let p=o, a=new Float64Array(R), z=new Float64Array(R);
+  function voiceBuf(k){ const L=VB&&VB.h.l[k]; if(!L) return null; let b=VB.c.get(k); if(b){ VB.c.delete(k); VB.c.set(k,b); return b; } const [o,n,u]=L, R=14; b=ctx.createBuffer(1,n,VB.h.sr); const y=b.getChannelData(0), M=Math.ceil(n/320)*320, h=new Float64Array(M+R); let p=o, a=new Float64Array(R), z=new Float64Array(R);
     for(let f=0;f<M;f+=320){ for(let i=0;i<R;i++){ const q=u[p++], r=Math.sin((q>127?q-256:q)/127*Math.PI/2); z.set(a); a[i]=r; for(let j=0;j<i;j++) a[j]=z[j]-r*z[i-1-j]; } for(let s=f;s<f+320;s+=80){ const st=Math.pow(2,u[p++]/4); for(let i=0;i<80;i++){ const g=p+(i>>3)*3, c=((u[g]|u[g+1]<<8|u[g+2]<<16)>>((i&7)*3))&7; let v=(c-3.5)*st; for(let q=0;q<R;q++) v+=a[q]*h[s+i+R-1-q]; h[s+i+R]=v; } p+=30; } }
-    for(let i=0;i<n;i++) y[i]=h[i+R]/32768; VB.c.set(k,b); if(VB.c.size>(LOW?10:26)) VB.c.delete(VB.c.keys().next().value); return b; }
+    for(let i=0;i<n;i++) y[i]=h[i+R]/32768; VB.c.set(k,b); if(VB.c.size>(LOW?14:40)) VB.c.delete(VB.c.keys().next().value); return b; }
   // his microphone goes through the loudspeakers under the roof: they answer one after the other, later in a bigger hall
-  function voiceRig(){ if(voG) return; voG=ctx.createGain(); voG.gain.value=VOL.voice; voG.connect(master); const F=(t,f,Q,g)=>{ const n=ctx.createBiquadFilter(); n.type=t; n.frequency.value=f; n.Q.value=Q; if(g) n.gain.value=g; return n; };
-    paIn=ctx.createGain(); paIn.gain.value=.56; const a=F('highpass',120,.7), b=F('peaking',1900,.8,2.5); paIn.connect(a); a.connect(b); const dry=ctx.createGain(); dry.gain.value=.60; b.connect(dry); dry.connect(voG); const send=ctx.createGain(); send.gain.value=.36; b.connect(send); send.connect(conv);
-    paIn._e=[[.075,3000,.20],[.17,2100,.12],[.31,1500,.06]].map(([t,f,g])=>{ const d=ctx.createDelay(1), l=F('lowpass',f,.5), q=ctx.createGain(); d.delayTime.value=t; q.gain.value=g; b.connect(d); d.connect(l); l.connect(q); q.connect(voG); return [d,t,q,g]; });
-    refIn=ctx.createGain(); refIn.gain.value=.80; const c=F('highshelf',3800,.7,-2.5); refIn.connect(c); refIn._p=ctx.createStereoPanner?ctx.createStereoPanner():null; if(refIn._p){ c.connect(refIn._p); refIn._p.connect(voG); } else c.connect(voG); const s2=ctx.createGain(); s2.gain.value=.15; c.connect(s2); s2.connect(conv); }
-  function voicePump(ch){ if(VN[ch]||!VQ[ch].length) return; const q=VQ[ch].shift(), b=voiceBuf(q.k); if(!b){ voicePump(ch); return; } const s=ctx.createBufferSource(), g=ctx.createGain(), t=ctx.currentTime+q.gap; s.buffer=b; s.playbackRate.value=ch==='ref'?.985+R()*.03:1; g.gain.value=1; s.connect(g); g.connect(ch==='pa'?paIn:refIn); s._g=g; VN[ch]=s;
-    if(ch==='pa'){ const k=[.22,.5,1,1.55][room]||1; for(const [d,t0,w,g0] of paIn._e){ d.delayTime.value=Math.min(.95,t0*k); w.gain.value=g0*(room===0?.4:1); } } else if(refIn._p){ let p=0; try{ const r=G.referee&&(G.referee.boxer?G.referee.boxer.pos:G.referee._p); if(r&&camera) p=Math.max(-.5,Math.min(.5,new THREE.Vector3().copy(r).setY(1.7).project(camera).x*.6)); }catch(e){} refIn._p.pan.value=isFinite(p)?p:0; }
-    s.onended=()=>{ if(VN[ch]===s){ VN[ch]=null; voicePump(ch); if(!VN.pa&&!VQ.pa.length) talkG.gain.setTargetAtTime(1,ctx.currentTime,.35); } }; s.start(t); if(ch==='pa') talkG.gain.setTargetAtTime(.58,t,.12); }
-  // says one line or several after each other; gives back how long that takes. opt: ref = the referee, cut = he drops what he was saying
-  function say(ks,o={}){ if(o.ref){ const k=(Array.isArray(ks)?ks:[ks]).find(x=>RG_ON[x]); if(k) refGest(RG_ON[k],o.at||0); }
-    if(!ready||G.reelMode||(G.announcer===false&&!o.ref)||VOL.voice<=.01) return 0; if(!Array.isArray(ks)) ks=[ks]; const ch=o.ref?'ref':'pa'; if(o.cut) hush(ch);
-    if(VB===false){ const s=ks.map(k=>VTX[k]||(/^c\d/.test(k)?['one','two','three','four','five','six','seven','eight','nine','ten'][k.slice(1)-1]+'!':/^r\d/.test(k)?'Round '+k.slice(1)+'!':o.nm||'')).filter(Boolean).join(' '); if(s) announce(s,{cut:!!o.cut,rate:o.ref?1.38:1.12,pitch:o.ref?.85:.7}); return s.length*.056; }
-    if(!VB){ loadVoices(); return 0; } voiceRig(); let t=0; ks.forEach((k,i)=>{ const L=VB.h.l[k]; if(!L) return; const gap=i===0?(o.at||0):(o.gap??.16)*.8; VQ[ch].push({k,gap}); t+=L[1]/VB.h.sr+gap; }); voicePump(ch); return t; }
-  function hush(ch){ for(const c of ch?[ch]:['pa','ref']){ VQ[c].length=0; const s=VN[c]; VN[c]=null; if(s){ try{ const t=ctx.currentTime; s._g.gain.setTargetAtTime(0,t,.03); s.stop(t+.16); }catch(e){} } } if(talkG&&!VN.pa) talkG.gain.setTargetAtTime(1,ctx.currentTime,.3); try{ if(!ch) speechSynthesis.cancel(); }catch(e){} }
-  const talking=ch=>!!(VN[ch||'pa']||VQ[ch||'pa'].length);
+  function voiceRig(){ if(voG) return; voG=ctx.createGain(); voG.gain.value=VOL.voice; voG.connect(master); const F=(t,f,Q,g)=>{ const n=ctx.createBiquadFilter(); n.type=t; n.frequency.value=f; n.Q.value=Q; if(g) n.gain.value=g; return n; }, G0=(v,to)=>{ const g=ctx.createGain(); g.gain.value=v; if(to) g.connect(to); return g; }, pan=()=>ctx.createStereoPanner?ctx.createStereoPanner():null;
+    paIn=G0(.64); const a=F('highpass',120,.7), b=F('peaking',1900,.8,2.5); paIn.connect(a); a.connect(b); b.connect(G0(.60,voG)); b.connect(G0(.36,conv));
+    paIn._e=[[.075,3000,.20],[.17,2100,.12],[.31,1500,.06]].map(([t,f,g])=>{ const d=ctx.createDelay(1), l=F('lowpass',f,.5), q=G0(g,voG); d.delayTime.value=t; b.connect(d); d.connect(l); l.connect(q); return [d,t,q,g]; });
+    refIn=G0(.80); const c=F('highshelf',3800,.7,-2.5); refIn.connect(c); refIn._p=pan(); if(refIn._p){ c.connect(refIn._p); refIn._p.connect(voG); } else c.connect(voG); c.connect(G0(.15,conv));
+    // the corner: a man who shouts from below the ropes, three steps away. The television: close to the microphone, no hall in it at all
+    coIn=G0(.74); const e=F('highpass',170,.7), h=F('peaking',1500,.8,2), l=F('lowpass',5200,.6); coIn.connect(e); e.connect(h); h.connect(l); coIn._p=pan(); if(coIn._p){ l.connect(coIn._p); coIn._p.connect(voG); } else l.connect(voG); l.connect(G0(.20,conv));
+    tvIn=G0(.70); const i=F('highpass',95,.7), j=F('peaking',2700,.8,2.5); tvIn.connect(i); i.connect(j); j.connect(voG); }
+  // where a man stands in the picture is where he is heard; the crowd and the men who matter less step back while somebody talks
+  const vPan=(w,k,m)=>{ let p=0; try{ if(w&&camera) p=Math.max(-m,Math.min(m,new THREE.Vector3(w.x,1.7,w.z).project(camera).x*k)); }catch(e){} return isFinite(p)?p:0; };
+  function vDuck(t){ t=t||ctx.currentTime; const pa=VN.pa||VQ.pa.length, tv=VN.tv||VQ.tv.length, co=VN.co, up=pa||tv; talkG.gain.setTargetAtTime(pa?.48:tv?.66:VN.ref?.72:co?.76:1,t,up||VN.ref?.09:.35); if(tvIn) tvIn.gain.setTargetAtTime(VN.ref?.40:.70,t,.05); if(coIn) coIn.gain.setTargetAtTime(VN.ref?.40:.74,t,.05); }
+  function voicePump(ch){ if(VN[ch]||!VQ[ch].length) return; const q=VQ[ch].shift(), b=voiceBuf(q.k); if(!b){ voicePump(ch); return; } const s=ctx.createBufferSource(), g=ctx.createGain(), t=ctx.currentTime+q.gap; s.buffer=b; s.playbackRate.value=q.r||(ch==='pa'?1:.985+R()*.03); g.gain.value=1; s.connect(g); g.connect(ch==='pa'?paIn:ch==='ref'?refIn:ch==='co'?coIn:tvIn); s._g=g; VN[ch]=s;
+    if(ch==='pa'){ const k=[.22,.5,1,1.55][room]||1; for(const [d,t0,w,g0] of paIn._e){ d.delayTime.value=Math.min(.95,t0*k); w.gain.value=g0*(room===0?.4:1); } } else if(ch==='ref'){ if(refIn._p) refIn._p.pan.value=vPan(G.referee&&(G.referee.boxer?G.referee.boxer.pos:G.referee._p),.6,.5); } else if(ch==='co'&&coIn._p){ const f=player(); coIn._p.pan.value=vPan(f&&cornerFor(f),.7,.75); }
+    s.onended=()=>{ if(VN[ch]===s){ VN[ch]=null; voicePump(ch); vDuck(); } }; s.start(t); vDuck(t); }
+  // says one line or several after each other; gives back how long that takes. opt: ref = the referee, tv = the commentator, co = the corner of man 0 or 1 as the host counts them, cut = he drops
+  // what he was saying, mute = only the gesture, rs = a speed for every line.  The announcer silences the television and the corner
+  const vMay=(ch,o)=>ch==='pa'? G.announcer!==false : ch==='tv'? G.tvTalk!==false : ch==='co'? G.coTalk!==false&&o.co===(G.mode==='guest'?1:0) : true;
+  function say(ks,o={}){ if(o.ref){ const k=(Array.isArray(ks)?ks:[ks]).find(x=>RG_ON[x]); if(k) refGest(RG_ON[k],o.at||0); if(o.mute) return 0; }
+    const ch=o.ref?'ref':o.tv?'tv':o.co!=null?'co':'pa'; if(!ready||G.reelMode||!vMay(ch,o)||VOL.voice<=.01) return 0; ks=(Array.isArray(ks)?ks:[ks]).map(vKey); if(o.cut) hush(ch);
+    if(VB===false){ if(ch==='tv'||ch==='co') return 0; const s=ks.map(k=>VTX[k]||(/^c\d/.test(k)?['one','two','three','four','five','six','seven','eight','nine','ten'][k.slice(1)-1]+'!':/^r\d/.test(k)?'Round '+k.slice(1)+'!':'')).concat(o.nm||'').filter(Boolean).join(' '); if(s) announce(s,{cut:!!o.cut,rate:o.ref?1.38:1.12,pitch:o.ref?.85:.7}); return s.length*.056; }
+    if(!VB){ loadVoices(); return 0; } voiceRig(); if(ch==='pa'){ hush('tv'); hush('co'); } let t=0, n=0; ks.forEach((k,i)=>{ const L=VB.h.l[k]; if(!L) return; const r=o.rs&&o.rs[i]||0, gap=n++===0?(o.at||0):o.gaps&&o.gaps[i]!=null? o.gaps[i] : (o.gap??.16)*.8; VQ[ch].push({k,gap,r}); t+=L[1]/VB.h.sr/(r||1)+gap; }); voicePump(ch); return t; }
+  function hush(ch){ for(const c of ch?[ch]:VCH){ VQ[c].length=0; const s=VN[c]; VN[c]=null; if(s){ try{ const t=ctx.currentTime; s._g.gain.setTargetAtTime(0,t,.03); s.stop(t+.16); }catch(e){} } } if(talkG&&voG) vDuck(); try{ if(!ch) speechSynthesis.cancel(); }catch(e){} }
+  const talking=ch=>!!(VN[ch||'pa']||VQ[ch||'pa'].length), vHas=k=>!!(VB&&VB.h.l[vKey(k)]);
   // the browser's own voice (only if voice.bin is missing)
   let voice=null;
   function pickVoice(){ if(!('speechSynthesis' in window)) return null; const vs=speechSynthesis.getVoices();
@@ -2110,7 +2124,7 @@ const Audio = (()=> {
     const N=ambN={g:ctx.createGain(),s:[]}; N.g.gain.value=0; N.g.gain.setTargetAtTime(1,t,.5); N.g.connect(fx); for(const [b,v] of A.l){ const g=ctx.createGain(); g.gain.value=v; g.connect(N.g); N.s.push(loop(ambBuf(b),g)); }
     const far=(b,f,v)=>{ if(!b) return; const g=ctx.createGain(), q=ctx.createBiquadFilter(); q.type='lowpass'; q.frequency.value=f; g.gain.value=v; g.connect(q); q.connect(N.g); N.s.push(loop(b,g)); }; if(A.m){ far(LOOPS.mu,300,A.m*1.6); far(LOOPS.ex,240,A.m); } if(A.t) far(LOOPS.mu,2600,A.t);
     for(const [a,b,f] of A.e){ const go=()=>{ if(ambN!==N) return; if(!document.hidden&&!G.paused&&!G.reelMode) try{ AE[f](); }catch(e){} setTimeout(go,(a+R()*(b-a))*1000); }; setTimeout(go,(a+R()*(b-a))*600); } }
-  return {pyro,init,resume,amb,AE,crowd,swell,slam,clap,sniff,breath,swing,rope,get last(){return lastN;},thud,bell,grunt,roar,hit,slowHit,step,scuff,daze,whoosh,ooh,announce,say,hush,len:k=>VB&&VB.h&&VB.h.l[k]? VB.h.l[k][1]/VB.h.sr : 0,talking,loadVoices,heart,vol,VOL,BUF,LOOPS,setRoom,KIND,punchBuf, get ready(){return ready;}, get ctx(){return ctx;}, get out(){return fx;}, get tap(){return ear;}};
+  return {pyro,init,resume,amb,AE,crowd,swell,slam,clap,sniff,breath,swing,rope,get last(){return lastN;},thud,bell,grunt,roar,hit,slowHit,step,scuff,daze,whoosh,ooh,announce,say,hush,len:k=>vHas(k)? VB.h.l[vKey(k)][1]/VB.h.sr : 0,has:vHas,knows:vKnow,names:vNames,talking,loadVoices,moreVoices,heart,vol,VOL,BUF,LOOPS,setRoom,KIND,punchBuf, get ready(){return ready;}, get ctx(){return ctx;}, get out(){return fx;}, get tap(){return ear;}};
 })();
 
 /* =============================== SCENE ==================================== */
@@ -4101,7 +4115,7 @@ function mvPick(b,opp){ const sc=mvScene(b), T=MV_SC[sc], P=mvOf(b), L=[]; let t
   for(const k in T) put(k,T[k]*(P.x[k]!=null&&k!==P.sig? P.x[k] : 1)); if(sc==='fight'||sc==='pre') for(const k in P.x) if(T[k]==null) put(k,P.x[k]*(tired>0.6?0.3:1));
   let r=Math.random()*tot; for(const q of L){ r-=q[1]; if(r<=0) return q[0]; } return null; }
 // showing off on purpose: a man who does it in front of a fist gets caught (own = the player pressed the button)
-function mvShow(b,type,own){ if(!b||mvBusy(b)||(b.fidget&&b.fidget.show)||!MV[type]) return false; const f=mvStart(b,type,{show:1,own:own?1:0}); b._mvQ=null; f.cr=(MV[type].cr||0.25)*(b._mvT!=null&&G.t-b._mvT<11? 0.4 : 1); b._mvT=G.t; return true; }
+function mvShow(b,type,own){ if(!b||mvBusy(b)||(b.fidget&&b.fidget.show)||!MV[type]) return false; const f=mvStart(b,type,{show:1,own:own?1:0}); b._mvQ=null; f.cr=(MV[type].cr||0.25)*(b._mvT!=null&&G.t-b._mvT<11? 0.4 : 1); b._mvT=G.t; vcShow(b,type); return true; }
 function mvReact(b,kind,p=1){ if(!b||b.isRef||b.down||G.mode==='guest') return; const P=mvOf(b), L=MV_RE[kind]; if(Math.random()>p*(kind==='down'?0.95:0.24+P.c*0.56)) return; let k=L[Math.random()*L.length|0];
   if(kind!=='down'){ if(kind==='miss'&&P.sig==='brush'&&Math.random()<0.35) k='brush'; if(MV[k].open&&mvHuman(b)) k=Math.random()<0.5?'nod':'no'; } b._mvQ={k,t:kind==='down'?0.45:rand(0.16,0.40),x:1.5}; }
 function humanMove(slot,w){ if(G.mode==='guest'){ netSend({t:'v',k:w}); return; } const b=G.fighters[slot]; if(!b||G.paused||!(G.state==='fight'||G.state==='knockdown')) return; const P=mvOf(b); let k=P.sig; if(w!=='sig'){ const L=P.tn.filter(x=>x!==b._mvTn); k=b._mvTn=L[Math.random()*L.length|0]; }
@@ -4152,7 +4166,7 @@ const RG={
   box:{d:1.0,p(r,e,t){ const q=_ss(.26,.42,t); r.spine[0]+=(.02+.10*q)*e; _rmx(r.shL,[-1.0-.15*q,.46*q,-.72*(1-q)],e); _rmx(r.elL,[-.30-.25*q,0,0],e); _rmx(r.shR,[-1.0-.15*q,-.46*q,.72*(1-q)],e); _rmx(r.elR,[-.30-.25*q,0,0],e); }},
   hands:{d:2.2,p(r,e,t){ const w=.06*Math.sin(t*9); r.spine[0]+=.10*e; _rmx(r.shL,[-.98,.12,-.12+w],e); _rmx(r.elL,[-.62,0,0],e); _rmx(r.shR,[-.98,-.12,.12-w],e); _rmx(r.elR,[-.62,0,0],e); }},
 };
-const RG_ON={work:'clap',clean2:'warn',clean:'warn',box:'box',hands:'hands',stop:'box'};
+const RG_ON={work:'clap',show:'clap',clean2:'warn',clean:'warn',heads:'warn',hold:'warn',box:'box',fighton:'box',hands:'hands',stop:'box'};
 function refGest(k,at=0){ const R=G.referee&&G.referee.boxer; if(R&&RG[k]) R._rgQ={k,t:at}; }
 function refMove(b,r,dt,sp){ const big=b._chop!==undefined||b._raise||b._wave, Q=b._rgQ; if(Q&&(Q.t-=dt)<=0){ b._rgQ=null; b._rg={k:Q.k,t:0,sd:1,e:0}; }
   let g=b._rg; if(!g){ if(big||sp>0.35) return; if((b._rgT=(b._rgT??3)-dt)>0) return; b._rgT=rand(1.6,5); const [p,q]=G.fighters, near=p&&q&&p.pos.distanceTo(q.pos)<1.15; const L=G.state==='fight'&&near? ['peer','peer','knees','front'] : ['front','front','peer','tie']; g=b._rg={k:L[Math.random()*L.length|0],t:0,sd:Math.random()<.5?-1:1,e:0}; }
@@ -6368,7 +6382,7 @@ const _hvv=new THREE.Vector3(), dgVel=b=>{ const D=b._dg; if(!D) return _hvv.set
 const dgRide=(b,dir)=>{ if(!dir||!b._dg||b._dg.spd<.35) return 1; const q=dgVel(b).dot(dir); return q>0? 1-.42*clamp(q/1.5,0,1) : 1+.14*clamp(-q/1.6,0,1); };
 // a fist went past him because he moved: he has a moment now
 function dodgeWon(b,att,P){ const D=b._dg; if(!D||G.drill||b.down||G.state!=='fight'||G.reelMode||(D.last>.22&&!b.evade)||D.act<.22&&D.last>.12) return; if(b.pos.distanceTo(att.pos)>1.50||P.pw!=null) return; const wh=b.worldHead(new THREE.Vector3()); if(P.def.body? D.z>-.45 : !P.tgtW||wh.distanceTo(P.tgtW)<(P.v&&P.v.miss?.19:.15)) return;          // his head was the target, and it was gone
-  b._ctW=.95; Audio.whoosh(.75); if(P.def.power>.8){ crowdExcite=clamp(crowdExcite+.10,0,1); Audio.ooh(.45); } const i=G.fighters.indexOf(b); netEmit('sl',[i]); slipWord(i); if(G.chf&&b===player()) chCount('slip'); }
+  b._ctW=.95; Audio.whoosh(.75); if(P.def.power>.8){ crowdExcite=clamp(crowdExcite+.10,0,1); Audio.ooh(.45); } const i=G.fighters.indexOf(b); netEmit('sl',[i]); slipWord(i); vcSlip(b,att,P); if(G.chf&&b===player()) chCount('slip'); }
 let _slT=0; function slipWord(i){ if(!hfMine(i)||!HF.f.length) return; const t=performance.now(); if(t-_slT<900) return; _slT=t; const L=G.mode==='local2p'? i===0 : true, el=$('#hf'+(L?'L':'R')), f=G.fighters[G.mode==='guest'?0:i]; if(!el||!f) return;
   el.className='hitfeed slip'; el.innerHTML='<span>SLIPPED</span>'; HF.last={el,f,at:f.worldHead(new THREE.Vector3()),s:L?-1:1,end:t+800}; el.getAnimations().forEach(a=>a.cancel()); el.animate([{opacity:0,scale:1.12},{opacity:1,scale:1,offset:.12},{opacity:1,scale:1,offset:.62},{opacity:0,scale:1}],{duration:760,easing:'ease-out'}); }
 // 0…1: how much he is dodging right now (his joints follow the head more closely then)
@@ -6906,7 +6920,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
   // sound + particles + crowd
   { const ai_=G.fighters.indexOf(att), arm=hz==='arm', lg=hz==='guard'&&!blocked; Audio.hit(clamp(dmg/14,0.3,1.4)*(blocked?0.6:1), blocked?'block' : arm||lg?'arm' : p.body?'body':'head', ai_);
     const w=blocked?'block':shown&&dmg>3?'shown':lg?'guard':arm?'arm':p0.graze?'graze':p0.rq>.42&&p0.pw==null?'read':perfectCounter||slipCtr&&dmg>3?'counter':duckIn&&dmg>4?'ducked':p0.thru?'thru':p.body?(dmg>5.5?(p.key==='lbody'?'liver':'bodyH'):'body'):dmg>7.5?'headH':'head';
-    hitFx(gloveWorld,hd,clamp(dmg/11,0.05,1.4),w,ai_,p.key); }
+    hitFx(gloveWorld,hd,clamp(dmg/11,0.05,1.4),w,ai_,p.key); vcHit(att,def,p0,w,dmg,blocked); }
   if(!blocked){ if(dmg>7) mvReact(att,'land',0.8); if(dmg>4.2&&dmg<12&&def.stun<58) mvReact(def,'hit',0.8); }
   if(!blocked && dmg>9) Audio.ooh(clamp((dmg-8)/8,0.4,1));                                  // the arena gasps at a bomb
   if(!blocked && dmg>4 && Audio.ready) Audio.grunt(clamp(dmg/14,0.35,1), p.body, G.fighters.indexOf(def));   // defender vocalises the shot (body = 'oof')
@@ -7065,7 +7079,7 @@ function triggerKnockdown(att, def, fdir, p, body, flush, flashKO){
   { const sd=G.fighters.indexOf(def); if(sd>=0) rumble(sd,1,1,650); }
   if(flashKO) G.koSlowmo=1.2;                    // signature flash-KO slow-motion moment
   G.state='knockdown'; G.knockdownActor=def; G.knockdownAtt=att;
-  G.countN = 1; G.countT = -1.3; G.countShown=0; Audio.say('corner',{ref:1,cut:true,at:.1});
+  G.countN = 1; G.countT = -1.3; G.countShown=0; Audio.say('corner',{ref:1,cut:true,at:.1,mute:vcSide()?1:0}); vcDown(att,def);
   log(body?`${short(def)} goes down from a liver shot!`: flashKO?`${short(def)} never saw it coming. Flash knockout!`:`${short(def)} is down!`);
   flash(flashKO?'FLASH KO!':body?'BODY SHOT!':'DOWN!', null, threeKD?'THIRD KNOCKDOWN': body?'TO THE BODY':'KNOCKDOWN');
   Audio.roar(1); Audio.thud(1.4); Audio.grunt(1, true); shake(flashKO?1.0:0.7); crowdExcite=1; att.fidget=null; mvReact(att,'down');   // crowd erupts + a heavy 'oof'
@@ -7134,6 +7148,7 @@ addEventListener('keydown',e=>{
   if(k==='e' && G.state==='fight' && !keys[k]) humanClinch(0);                     // tie him up
   if(k==='r' && G.state==='fight' && !keys[k] && !G.paused) humanPunch(0,'cross');   // the straight right
   if((k==='q'||k==='t') && !keys[k] && !G.paused) humanMove(0,k==='q'?'sig':'tn');    // show off
+  if(G.state==='result' && !keys[k] && k!=='escape') vdSkip();                                                          // …and the scorecards
   if(G.state==='replay' && !keys[k]){ if(k==='c') nextReplayCam(); else skipReplay(); }                               // any key skips the KO replay
   if(G.state==='ringwalk' && G.walkin && !keys[k] && k!=='escape') skipWalkin();    // …and the walk-in
   if(keys[k]){ if(isArrow||['w','a','s','d',' '].includes(k)) e.preventDefault(); return; }
@@ -7345,6 +7360,7 @@ function pollPads(dt){
       if(G.state==='knockdown'){ if(hit(0)||hit(1)||hit(2)||hit(3)) humanMash(slot); }
       else if(G.state==='replay'){ if(hit(12)||hit(3)) nextReplayCam(); else if(hit(0)) skipReplay(); }
       else if(G.state==='ringwalk'){ if(hit(0)||hit(9)) skipWalkin(); }
+      else if(G.state==='result'){ if(hit(0)||hit(9)) vdSkip(); }
       else if(G.state==='between') brkPad(slot,!!now[0],dt);
       else if(G.state==='fight' && !G.paused){
         const body=!!now[4];                                           // L1 held = to the body
@@ -7380,7 +7396,7 @@ const NET={peer:null, conn:null, mq:null, mqs:[], via:null, role:null, paired:fa
 // TWO WAYS TO CONNECT: first a DIRECT link between the two devices (WebRTC — fastest). Many routers, school/company
 // networks and phone networks block that, so after a few seconds the game falls back to a RELAY: both devices talk
 // through a free public message server (MQTT over a secure websocket). A little more delay, but it gets through.
-const NET_V=19;                                   // bump whenever the online protocol changes
+const NET_V=20;                                   // bump whenever the online protocol changes
 const MQ_URLS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
 function netOpen(){ return NET.via==='p2p'? !!(NET.conn && NET.conn.open) : NET.via==='mq'? !!(NET.mq && NET.mq.connected && NET.paired) : false; }
 function mqTopic(side){ return 'fnlegacy/v1/'+NET.code+'/'+side; }
@@ -7541,7 +7557,7 @@ async function guestStart(m){
   G.you=me; G.opp=host; G.arena=ARENAS.find(a=>a.id===m.ar)||G.arena; G.rounds=m.rounds||3; G.roundLen=m.rl||G.roundLen;
   buildArena(G.arena); clearFighters();
   const hb=new Boxer(host,-1), mb=new Boxer(me,1); hb.attachReal(); mb.attachReal();
-  G.fighters=[mb,hb]; G.referee=buildReferee(); coachReady(); G.round=1; G.scores=[]; G.log=[]; G.state='ringwalk';
+  G.fighters=[mb,hb]; vxLoad(); G.referee=buildReferee(); coachReady(); G.round=1; G.scores=[]; G.log=[]; G.state='ringwalk';
   buildHUDNames(); $('#rdTot').textContent=G.rounds; $('#statsPanel').classList.remove('on');
   $('#hud').classList.add('on'); touchVis(true); document.body.classList.add('cinema');
   pwBegin(false); POW.guest=!!m.pw; if(m.pw) pwKit(); pwHud();
@@ -7655,7 +7671,6 @@ function guestEvent(n,a){
   else if(n==='menu'){ NET.live=false; guestWait(); }
 }
 // host side: mirror every caption, sound and screen-shake to the guest
-const vxName=f=>'n_'+(f.def.id||'');
 const vxRound=n=>n>=G.rounds&&G.rounds>1?'rf':'r'+n;
 function wireNetMirror(){
   const _fl=flash; flash=(t,w,sub='')=>{ _fl(t,w,sub); netEmit('fl',[t,sub]); };
@@ -8331,10 +8346,10 @@ function startClinch(init){
   if(a.pos.distanceTo(b.pos)>0.92 || !mayHold(init)) return false;
   const dur=rand(1.3,2.3), hum=init===a||G.mode==='host'||G.mode==='local2p'; G.clinch={t:0, dur, init}; init._holdT=(G.t||0)+dur+(hum? 6 : rand(8,12));
   for(const f of [a,b]){ f.punch=null; f.nextPunch=null; f.evade=null; f.blocking=false; f.fidget=null; }
-  flash('CLINCH', null, short(init).toUpperCase()+' HOLDS ON'); Audio.crowd(0.35); if(Math.random()<.3) Audio.say('clean2',{ref:1,at:.3});
+  flash('CLINCH', null, short(init).toUpperCase()+' HOLDS ON'); Audio.crowd(0.35); vcHold(init); if(Math.random()<.4) Audio.say(rfPick(['clean2','hold','heads']),{ref:1,at:.35});
   return true;
 }
-function updateIdle(dt){ if(G.state!=='fight'||G.postKD||G.clinch||G.mode==='guest') return; G._idle=(G._idle||0)+dt; for(const f of G.fighters) if(f.punch) G._idle=0; if(G._idle>8){ G._idle=-6; Audio.say('work',{ref:1}); } }
+function updateIdle(dt){ if(G.state!=='fight'||G.postKD||G.clinch||G.mode==='guest') return; G._idle=(G._idle||0)+dt; for(const f of G.fighters) if(f.punch) G._idle=0; if(G._idle>8){ G._idle=-6; Audio.say(rfPick(['work','show']),{ref:1}); } }
 function updateClinch(dt){
   updateIdle(dt);
   const c=G.clinch; if(!c) return; c.t+=dt;
@@ -8352,7 +8367,7 @@ function breakClinch(){
   const a=player(), b=ai(); G.clinch=null; if(!a||!b) return;
   const d=tmp.copy(b.pos).sub(a.pos).setY(0).normalize();
   a.kb.addScaledVector(d,-1.15); b.kb.addScaledVector(d,1.15); mvCue(a,'brk'); mvCue(b,'brk');
-  flash('BREAK!', null, 'THE REFEREE SPLITS THEM'); Audio.thud(0.2); Audio.say(['brk','box'],{ref:1,cut:true,gap:.75});
+  flash('BREAK!', null, 'THE REFEREE SPLITS THEM'); Audio.thud(0.2); { const k=rfPick(['brk','brk2','step']); Audio.say(k==='step'?['step','box']:['brk',k==='brk'?'box':'fighton'],{ref:1,cut:true,gap:k==='step'?.35:.75}); }
 }
 /* ---- THE MAN BEHIND THE GLOVES --------------------------------------------------------------------------------
    Every boxer thinks for himself: how he paces a fight, how he closes the distance, what he does when he is hurt, what
@@ -8820,7 +8835,7 @@ function finishRise(def){
   log(`${short(def)} gets up again. What a heart!`);
   G.state='fight'; setCam(G.preferredCam); G.countShown=0;
   // real boxing: after beating the count, the fighter goes to his corner (ref wipes the gloves) before the action resumes
-  Audio.say(['okay','hands'],{ref:1,cut:true,at:.25,gap:.3}); G.postKD={ who:def, other:(def===player()?ai():player()), t:3.7 };   // ref check + opponent returns from neutral corner
+  vcUp(def); if(vcSide()) Audio.say('okay',{ref:1,cut:true,at:2.05}); else Audio.say(['okay','hands'],{ref:1,cut:true,at:.25,gap:.3}); G.postKD={ who:def, other:(def===player()?ai():player()), t:3.7 };   // ref check + opponent returns from neutral corner
   showComment(`<b>${short(def)}</b> beats the count. The referee checks him, then the fight goes on.`);
 }
 // post-knockdown: the risen fighter walks to his corner then back to centre; the opponent waits in a neutral corner
@@ -8846,7 +8861,7 @@ function updatePostKD(dt){
   who.moving=0; who.faceTarget(G.referee&&G.referee.boxer? G.referee.boxer.pos : other.pos);   // the ref's standing count / check
   const n=[[1.8,-1.8],[-1.8,1.8]].reduce((a,b)=>(Math.hypot(other.pos.x-a[0],other.pos.z-a[1])<Math.hypot(other.pos.x-b[0],other.pos.z-b[1])?a:b));
   { const far=Math.hypot(other.pos.x-n[0],other.pos.z-n[1])>0.35; stepToward(other, n[0], n[1], 1.35, dt); other.faceTarget(far? {x:n[0],z:n[1]} : who.pos); }    // he waits in the NEUTRAL corner until 'Box!'
-  if(p.t<=0){ G.postKD=null; Audio.say('box',{ref:1,cut:true}); flash('BOX!', null, 'THE FIGHT GOES ON'); Audio.bell(1); }
+  if(p.t<=0){ G.postKD=null; Audio.say('box',{ref:1,cut:true}); flash('BOX!', null, 'THE FIGHT GOES ON'); Audio.bell(1); vcGoOn(who,other); }
 }
 function countOut(def){
   Audio.say('out',{ref:1});
@@ -8882,7 +8897,7 @@ function updateCount(dt){
 function startMatch(){
   // build fighters
   const gone=[...G.fighters]; for(const f of gone){ scene.remove(f.root); }
-  G.fighters=[ new Boxer(slWear('you'),-1), new Boxer(slWear('opp'),+1) ]; G.postKD=null; G.clinch=null; G.walkin=null; stClear(); pyClear();
+  G.fighters=[ new Boxer(slWear('you'),-1), new Boxer(slWear('opp'),+1) ]; vxLoad(); G.postKD=null; G.clinch=null; G.walkin=null; stClear(); pyClear();
   replayBuf.length=0; FXL.length=0; G.replay=null; $('#replayTag').classList.remove('on'); $('#statsPanel').classList.remove('on');
   // ONE mode: everyone wears the real model (falls back to procedural only if the file can't load)
   { const attach=()=>{ for(const f of G.fighters) f.attachReal();
@@ -8933,7 +8948,7 @@ function skipWalkin(){
 let tvShow=(k,d,ms)=>tv(k,d,ms);                                             // the online host mirrors these to his guest
 const _wh=new THREE.Vector3();
 function updateWalkin(dt){
-  const W=G.walkin; if(!W) return; W.t+=dt; W.pt=(W.pt||0)+dt; if(!W.v0){ W.v0=1; if(W.lt) W.lt(); cue('open'); Audio.say(['ladies',ARENAS.includes(G.arena)?'welcome'+ARENAS.indexOf(G.arena):'fightnight'],{cut:true,at:.5}); }
+  const W=G.walkin; if(!W) return; W.t+=dt; W.pt=(W.pt||0)+dt; if(!W.v0){ W.v0=1; if(W.lt) W.lt(); cue('open'); Audio.say(vxOpen(),{cut:true,at:.5,gap:.2}); }
   const blue=player(), red=ai(); if(!blue||!red) return;
   const next=ph=>{ W.phase=ph; W.pt=0; W.wp=1; };
   const cam=(p,l,fov)=>{ G.rwCam=new THREE.Vector3(p[0],p[1],p[2]); G.rwLook=new THREE.Vector3(l[0],l[1],l[2]); G.rwFov=fov; };
@@ -8963,9 +8978,9 @@ function updateWalkin(dt){
     case 'open': { const k=clamp(W.pt/3.6,0,1), e=k*k*(3-2*k), R=Math.min(12.5,G.arena.rad*0.7+G.arena.tiers*STEP_W-1.6), a=2.35+0.55*e, r=lerp(R,Math.min(R,7.6),e);      // the crane flies in over the crowd
       cam([Math.sin(a)*-r,lerp(6.3,4.7,e),-Math.cos(a)*r],[0,lerp(3.3,1.9,e),0],lerp(62,50,e));
       if(W.pt>3.6){ next('red'); cue('walk',1); Audio.say('red',{at:.3}); } break; }
-    case 'red':  if(walk(red,1)){ next('redRit'); cue('name',1); W.rit=Math.max(3.4,Audio.say(vxName(red),{at:.1,nm:plain(red)+'!'})+.25); tvCornerShow(red,'red'); } shotWalk(red,1); break;
+    case 'red':  if(walk(red,1)){ next('redRit'); cue('name',1); W.rit=Math.max(3.4,Audio.say(vxCall(red,1),{at:.1,gap:.12,nm:plain(red)+'!'})+.25); tvCornerShow(red,'red'); } shotWalk(red,1); break;
     case 'redRit': shotRit(red,1); if(ritual(red,1)){ red.ritual=null; next('blue'); cue('walk',-1); tvShow('off'); Audio.say('blue',{at:.4}); } break;
-    case 'blue': if(walk(blue,-1)){ next('blueRit'); cue('name',-1); W.rit=Math.max(3.4,Audio.say(vxName(blue),{at:.1,nm:plain(blue)+'!'})+.25); tvCornerShow(blue,'blue'); } shotWalk(blue,-1); break;
+    case 'blue': if(walk(blue,-1)){ next('blueRit'); cue('name',-1); W.rit=Math.max(3.4,Audio.say(vxCall(blue,1),{at:.1,gap:.12,nm:plain(blue)+'!'})+.25); tvCornerShow(blue,'blue'); } shotWalk(blue,-1); break;
     case 'blueRit': shotRit(blue,-1); if(ritual(blue,-1)){ blue.ritual=null; next('center'); cue('center'); tvTapeShow(blue,red); } break;
     case 'center': {                                          // the ref calls them in: stare-down, instructions, touch gloves
       const okB=stepToward(blue,0,-0.5,1.1,dt), okR=stepToward(red,0,0.5,1.1,dt);
@@ -8976,7 +8991,7 @@ function updateWalkin(dt){
       if(st>=0){ const e=st>3.15? Math.sin(Math.PI*clamp((st-3.15)/0.8,0,1)) : 0;
         blue._touchG=e; red._touchG=e;                         // gloves touch
         if(st>1.3&&!W.close){ W.close=1; tvShow('tapeoff'); }
-        if(st>4.3){ blue._touchG=red._touchG=0; next('back'); W.rit=Audio.say(['fightnight',vxRound(1)],{at:.5,gap:.25}); G._rdSaid=W.rit?1:0; crowdExcite=1; Audio.roar(.7); } }
+        if(st>4.3){ blue._touchG=red._touchG=0; next('back'); W.rit=Audio.say(vxBell(),{at:.5,gap:.25}); G._rdSaid=W.rit?1:0; crowdExcite=1; Audio.roar(.7); } }
       if(st<1.3){ const k=clamp(W.pt/6,0,1); cam([-lerp(6.0,4.9,k),G.matTop+2.0,1.2-k*1.2],[0,G.matTop+1.12,0],34); }
       else { const hy=(blue.worldHead(_wh).y+red.worldHead(_wh).y)/2; if(st<3.05) cam([-2.35,hy+0.02,0.10*(st-2)],[0,hy-0.07,0],27); else cam([-2.7,G.matTop+1.30,0.9],[0,G.matTop+1.25,0],33); } break; }
     case 'back': { const cb=cornerFor(blue), cr=cornerFor(red);
@@ -9013,7 +9028,7 @@ function ringwalkShort(){
   Audio.crowd(0.5); crowdExcite=0.7;
   flash(G.arena.name.toUpperCase(),null,G.arena.cap);
   showComment(`Welcome to <b>FIGHT NIGHT: LEGACY</b>, live from the ${G.arena.name}!`);
-  Audio.say(['ladies','fightnight'],{cut:true}); G._rdSaid=0;
+  Audio.say(vxOpen(1),{cut:true}); G._rdSaid=0;
   setTimeout(()=>{
     flash('TALE OF THE TAPE',null,`${short(player())} vs ${short(ai())}`);
     // slowly orbit
@@ -9038,8 +9053,7 @@ function beginRound(){
   Audio.bell(1); crowdExcite=0.8;
   { const cb=$('#ctlBar'); if(G.round===1){ cb.classList.add('on'); clearTimeout(G._ctlT); G._ctlT=setTimeout(()=>cb.classList.remove('on'),12000); } else cb.classList.remove('on'); }
   flash('ROUND '+G.round, null, 'BOX!');
-  if(G._rdSaid!==G.round) Audio.say(vxRound(G.round),{cut:true,at:.15}); G._rdSaid=G.round; G._idle=0;
-  Audio.say('box',{ref:1,cut:true,at:.55});
+  { const n=G._rdSaid!==G.round; if(n) Audio.say(vxRound(G.round),{cut:true,at:.15}); G._rdSaid=G.round; G._idle=0; Audio.say('box',{ref:1,cut:true,at:n?1.15:.5}); vcBell(1); }
   showComment(`Round ${G.round}. <b>Here we go!</b>`); if(G.chf&&G.round===1) chListOn(8.5);
   // reset per-round counters, partial recovery between rounds
   $('#statsPanel').classList.remove('on');
@@ -9082,22 +9096,25 @@ function breakCam(dt,camPos,look){
   camPos.set(f.pos.x+ux*r-uz*sd*0.85,G.matTop+1.28,f.pos.z+uz*r+ux*sd*0.85); look.set(f.pos.x,h.y-0.47,f.pos.z); if(camLerp._snap) camera.fov=36; G._brF=36; return true; }
 const _brH=new THREE.Vector3();
 // the corner man reads the round and gives ONE clear instruction — like the trainer between rounds in the console game
-function cornerAdvice(y,o){
+function cornerAdvice(y,o){ const cd=(G.scores||[]).reduce((t,s)=>t+(y===player()?1:-1)*(s.ys-s.os),0), lf=G.rounds-G.round, vm=VC.m[G.fighters.indexOf(y)];
   const tk=y.tkRound||{jab:0,hook:0,up:0,body:0}, acc=y.thrownByRound? y.cleanByRound/y.thrownByRound : 0;
   const tips=[];
-  if(y.kdThisRound) tips.push([10,'You were down. Get your guard up first (Block), and if he hurts you, <b>clinch</b> (E / R2) and catch your breath.']);
-  if(o.stun>45 || o.headHP<35) tips.push([9,'He\'s hurt! Go after him: <b>combinations to the head</b>, and finish with the uppercut.']);
-  if(y.stamina<42) tips.push([8,'You\'re spent. Fewer wild punches, <b>more jabs</b>. Your stamina comes back if you don\'t burn it all.']);
-  if(tk.hook>=3) tips.push([7,'His <b>hooks</b> are getting through. Duck under them (Shift / L2) and <b>counter with the uppercut</b>.']);
-  if(tk.up>=2) tips.push([7,'He catches you with uppercuts when you lean forward. Stay upright and <b>lean back</b> (Shift + A).']);
-  if(tk.jab>=5) tips.push([6,'You\'re eating too many jabs. <b>Slip to the side</b> (Shift + W/S), then throw the right hook over his jab.']);
-  if(tk.body>=4) tips.push([6,'He\'s working your body. Elbows in, and <b>keep the block low</b> when he ducks.']);
-  if((o.bodyHP??100)<60) tips.push([6,'His body is going soft. <b>Stay on the liver</b> (L1 + hook / ← ↓). The knockdown will come from there.']);
-  if(y.thrownByRound>6 && acc<0.3) tips.push([5,'Too many misses. <b>Get closer</b> before you punch, and work behind the jab.']);
-  if(y.thrownByRound<8) tips.push([4,'You\'re too passive, and the judges see nothing. <b>Throw more</b>, at least the jab.']);
-  if(/^(high|peekaboo|tight|crossarm)$/.test(o.def.guardStyle)) tips.push([3,'He\'s covering up high. <b>Go to the body first</b>, then the guard opens for the head.']);
-  tips.push([1,'Good round. <b>Stick to your plan</b>: jab, move, don\'t stand still.']);
-  tips.sort((a,b)=>b[0]-a[0]); return tips[0][1];
+  if(y.kdThisRound) tips.push([10,'You were down. Get your guard up first (Block), and if he hurts you, <b>clinch</b> (E / R2) and catch your breath.','cb_kd']);
+  if(o.stun>45 || o.headHP<35) tips.push([9,'He\'s hurt! Go after him: <b>combinations to the head</b>, and finish with the uppercut.','co_go1']);
+  if(y.stamina<42) tips.push([8,'You\'re spent. Fewer wild punches, <b>more jabs</b>. Your stamina comes back if you don\'t burn it all.','cb_legs']);
+  if(tk.hook>=3) tips.push([7,'His <b>hooks</b> are getting through. Duck under them (Shift / L2) and <b>counter with the uppercut</b>.','cb_hook']);
+  if(tk.up>=2) tips.push([7,'He catches you with uppercuts when you lean forward. Stay upright and <b>lean back</b> (Shift + A).','cb_up']);
+  if(tk.jab>=5) tips.push([6,'You\'re eating too many jabs. <b>Slip to the side</b> (Shift + W/S), then throw the right hook over his jab.','cb_jab']);
+  if(tk.body>=4) tips.push([6,'He\'s working your body. Elbows in, and <b>keep the block low</b> when he ducks.','cb_body']);
+  if((o.bodyHP??100)<60) tips.push([6,'His body is going soft. <b>Stay on the liver</b> (L1 + hook / ← ↓). The knockdown will come from there.','cb_liver']);
+  if(y.thrownByRound>6 && acc<0.3) tips.push([5,'Too many misses. <b>Get closer</b> before you punch, and work behind the jab.','cb_miss']);
+  if(y.thrownByRound<8) tips.push([4,'You\'re too passive, and the judges see nothing. <b>Throw more</b>, at least the jab.','cb_pass']);
+  if(/^(high|peekaboo|tight|crossarm)$/.test(o.def.guardStyle)) tips.push([3,'He\'s covering up high. <b>Go to the body first</b>, then the guard opens for the head.','cb_guard']);
+  tips.push([1,'Good round. <b>Stick to your plan</b>: jab, move, don\'t stand still.','cb_good']);
+  if(vm&&vm.rn>=5) tips.push([7.5,'He knows what is coming. <b>Never the same punch three times in a row</b>: change between head and body.','cb_read']);
+  if(lf===1&&G.rounds>2&&cd<=-4) tips.push([8.5,'You are far behind on the cards. In the last round only <b>a knockout</b> helps.','cb_ko']);
+  if(lf===1&&G.rounds>2&&cd>=4) tips.push([6.5,'You are ahead. <b>Be smart</b>: jab, move, and hold him when he gets close.','cb_lead']);
+  tips.sort((a,b)=>b[0]-a[0]); VC.adv=tips[0][2]; return tips[0][1];
 }
 function endRound(){
   if(G.spar){ sparEnd(); return; }
@@ -9123,7 +9140,7 @@ function endRound(){
   const ys=cards.reduce((t,c)=>t+c[0],0), os=cards.reduce((t,c)=>t+c[1],0);
   G.scores.push({r:G.round, ys, os, cards, yl:you.cleanByRound, ol:opp.cleanByRound});
   showCards(cards); chRoundEnd();
-  Audio.bell(1); crowdExcite=0.5; Audio.say('time',{ref:1,cut:true,at:.12});
+  Audio.bell(1); crowdExcite=0.5; Audio.say('time',{ref:1,cut:true,at:.12}); vcBell(0);
   if(G.round>=G.rounds){ setTimeout(()=>decision(),2600); return; }
   setCam(G.preferredCam);
   G.breakT=30; brkNew(); if(ST.rt) stCorner();                // real corners get a minute; here it is 30 seconds, or until everybody has pressed CONTINUE
@@ -9141,7 +9158,7 @@ function brkPad(slot,down,dt){ if(!down){ BRK.free[slot]=1; if(BRK.hold[slot]){ 
 const brkDev=()=>{ const p=Math.max(-1,...PAD.slots.map(i=>i==null?-1:(PAD.seen||{})[i]??-1)); return p>0&&p>(G._kbT||0)? 'pad' : G.controlScheme==='touch'? 'touch' : 'kb'; };      // what he plays with
 function brkDraw(){ const e=$('#spSkip'), b=$('#spGo'); if(!e||!b) return; const o=ai(), nm=o&&o.def?lastName(o.def):'Your opponent', w=!brkNet()?'':BRK.me? (BRK.he?'':`Waiting for ${nm}`) : BRK.he?`${nm} is ready`:'', h=`<i>Next round in ${BRK.s}</i>${w?`<small>${w}</small>`:''}`; if(e._h!==h){ e._h=h; e.innerHTML=h; }
   const d=brkDev(), k=BRK.me||d==='touch'?'':d==='pad'?'Hold ✕':'Enter', t=`<i style="transform:scaleX(${Math.max(...BRK.hold).toFixed(2)})"></i><strong>${BRK.me?'Ready':'Continue'}</strong>${k?`<kbd>${k}</kbd>`:''}`; if(b._t!==t){ b._t=t; b.innerHTML=t; } b.classList.toggle('ok',!!BRK.me); }
-function wireBreak(){ const p=$('#statsPanel'); p.addEventListener('mousedown',e=>e.preventDefault());                    // the button never takes the keyboard: Space stays the guard
+function wireBreak(){ addEventListener('pointerdown',()=>{ if(G.state==='result') vdSkip(); }); const p=$('#statsPanel'); p.addEventListener('mousedown',e=>e.preventDefault());                    // the button never takes the keyboard: Space stays the guard
   p.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#spGo')) brkGo(); }); }
 function updateBreak(dt){
   if(G.state!=='between' || G.breakT<=0) return;
@@ -9267,14 +9284,14 @@ function skipReplay(){ if(G.mode==='guest') return; if(G.state==='replay' && G.r
 function startReplay(pending){
   { const te=replayBuf[replayBuf.length-1].t, t=Math.max(replayBuf[0].t,te-3.9); G.replay={ i:0, t, t0:t, pending }; G.rpCam=0; _rpS=null; rpTag(); G.rpL=pending.loser||null; if(POW.kit){ pwClear(); G.fighters.forEach(f=>{ if(f) f._powV=null; }); pwHud(); } }
   G.replayFocus = pending.loser? pending.loser.pos.clone() : new THREE.Vector3();
-  G.state='replay'; spyClear(); $('#replayTag').classList.add('on'); tvWipe(); Audio.whoosh&&Audio.whoosh(0.9); Audio.crowd(0.5);
+  G.state='replay'; spyClear(); $('#replayTag').classList.add('on'); tvWipe(); Audio.whoosh&&Audio.whoosh(0.9); Audio.crowd(0.5); vcOver(pending);
 }
 function endReplay(){ $('#replayTag').classList.remove('on'); tvWipe(); const p=G.replay.pending; G.replay=null; finishEndFight(p); }
 function endFight(method, winner, loser, sc){
   if(G.reelMode) return; if(G.spar){ sparEnd(1); return; }
   showCount(false); $('#statsPanel').classList.remove('on');
   if((method==='KO'||method==='TKO') && SET.replay && replayBuf.length>50){ startReplay({method,winner,loser,sc}); return; }  // FNC moment first
-  finishEndFight({method,winner,loser,sc});
+  finishEndFight({method,winner,loser,sc,live:method==='KO'});
 }
 function finishEndFight(p){
   if(G.mode==='cpu' && !G.chf && p.winner && p.winner===player()) awardCoins(100+((p.method==='KO'||p.method==='TKO')?50:0), (p.method==='KO'||p.method==='TKO')? 'win by knockout' : 'win');
@@ -9285,9 +9302,10 @@ function finishEndFight(p){
   if(!card) celebrateWin(p.winner); if(G._hr) camLerp._snap=true;
   setCam(4);
   { const how={KO:'by_ko', TKO:'by_tko', DECISION: (p.sc&&p.sc.kind==='Split decision')?'by_sd' : (p.sc&&p.sc.kind==='Majority decision')?'by_md':'by_ud'}[p.method]||'';
-    Audio.hush('pa'); const T=p.winner? Audio.say([how,(G.chf? G.chf.F.belt&&!G.chf.F.def : ARENAS.indexOf(G.arena)===3)&&p.winner===player()?'andnew':'winner',vxName(p.winner)],{at:p.method==='DECISION'?.6:1.3,gap:p.method==='DECISION'?.5:.35,nm:plain(p.winner)+'!'}) : Audio.say('draw',{at:.9}); if(card){ const n=p.winner? Audio.len(vxName(p.winner)) : Audio.len('draw')*.5; G._hr.at=clamp(T>0? (n>0?T-n:T*.72) : 2.6,1.6,6.5); end=(G._hr.at+(p.winner?3.7:3.0))*1000; } }
+    Audio.hush('pa'); const V=vxVerdict(p,how), T=V.T; if(p.live&&T&&vcSide()){ const k=vcPick(VC.use,['tv_ko','tv_ko2','tv_ko3'],0); VC.use[k]=G.t; Audio.say(k,{tv:1,at:.12}); } vcWon(p,(T||2.6)+.35);
+    if(card){ G._hr.at=clamp(T>0? (V.n>0?T-V.n:T*.72) : 2.6,1.6,24); end=(G._hr.at+(p.winner?3.7:3.0))*1000; if(VC.vd) showComment('Press any key or tap to hear the winner'); } }
   if(p.winner){ const w=p.winner, lt=()=>tvShow('lt',{c:w===player()?'blue':'red',a:'THE WINNER',b:plain(w).toUpperCase(),s:[resHow(p.method,p.sc),p.method==='DECISION'?'':`Round ${G.round}`,p.method==='DECISION'?'':mmss(G.roundLen-G.clock)].filter(Boolean).join('<u></u>')},9000); if(card) G._hr.show=lt; else lt(); }
-  setTimeout(()=>{ if(G.state==='result'&&G.fighters[0]&&G.fighters[1]) showResult(p.method, p.winner, p.loser, p.sc); }, end);
+  G._rsF=()=>{ if(G.state==='result'&&G.fighters[0]&&G.fighters[1]) showResult(p.method, p.winner, p.loser, p.sc); }; clearTimeout(G._rsT); G._rsT=setTimeout(G._rsF, end);
 }
 
 /* ================================ RESULT UI =============================== */
@@ -9399,7 +9417,7 @@ function animate(){
     bxFrameAll(gdt); if(G.drill) drillFrame(gdt); if(G.chf) chDodge();
     updateRopes(gdt);
     updateCount(dt);
-    updateFightTimer(dt);
+    updateFightTimer(dt); vcTick(dt);
     if(G.mode==='host') netHostTick(dt);
     updateParticles(gdt);
     updateCrowd(dt);
@@ -10284,12 +10302,12 @@ const CH_TAT=[['None',null],['Left arm',{sleeves:'L'}],['Right arm',{sleeves:'R'
 function chLook(m){ const F=CH_FACE[m.face]||CH_FACE[0], s=Object.assign({},F.m.s); for(const k in m.s) s[k]=clamp((s[k]||0)+m.s[k],-1.6,1.6); const b=F.m.brows.slice(); if(m.brow) { b[0]*=[1,.7,1.35][m.brow]; } const hc=CH_HAIRC[m.hc]||CH_HAIRC[1];
   return {hair:m.hair,hc,skin:CH_SKIN[m.skin],beard:m.beard,bcol:m.hc>6?null:hc,brows:b,brc:m.hc>8?null:hc,grey:F.m.grey||0,eye:(CH_EYE[m.eye]||CH_EYE[1])[1],s}; }
 function chBase(m){ const P=CH_PLAN[m.style]||CH_PLAN.boxer, h=m.heightM, col=(i,d)=>CH_COL[i]||d, tr=col(m.trunk,'#c4161c'), last=chClean(m.last)||'Nobody', first=chClean(m.first), B=CH_BUILD[m.build]||CH_BUILD[0];
-  return {name:(first+' '+last).trim(),short:last,nick:chNick(m.nk),nk:m.nk,land:m.land,style:P.n,init:((first[0]||'')+last[0]).toUpperCase(),c1:'#2b3038',c2:'#0b0d12',trunk:tr,skin:CH_SKIN[m.skin],hair:m.hair,hairCol:CH_HAIRC[m.hc],beard:m.beard==='none'?0:1,
+  return {name:(first+' '+last).trim(),fn:first,ln:last,short:last,nick:chNick(m.nk),nk:m.nk,land:m.land,style:P.n,init:((first[0]||'')+last[0]).toUpperCase(),c1:'#2b3038',c2:'#0b0d12',trunk:tr,skin:CH_SKIN[m.skin],hair:m.hair,hairCol:CH_HAIRC[m.hc],beard:m.beard==='none'?0:1,
     weightKg:m.weightKg,heightM:h,hScale:+(h/1.8).toFixed(3),build:+clamp(1+(chFrame(h,m.weightKg,m.build).t-1)*1.6,.86,1.24).toFixed(2),reachL:+clamp(.97+(h-1.75)*.22,.9,1.06).toFixed(3),stance:m.stance,kit:{trim:col(m.trim,'#f1f3f7'),shoe:col(m.shoe,'#101014'),sock:m.sock<0?null:col(m.sock,'#f1f3f7'),v:m.kv||1,acc:col(m.trim,'#f1f3f7')},
     gloveCol:m.glove>=0?col(m.glove):undefined,punchStyle:Object.assign({},P.ps),plan:P.plan,guardStyle:m.guard,handSpd:1,bounceMul:P.b,weaveMul:P.w,body:Object.assign({},B.b),frame:chFrame(h,m.weightKg,m.build),mug:chLook(m),tats:(CH_TAT[m.tat]||CH_TAT[0])[1]||undefined,gen:1}; }
 function chMv(sig,sd){ const all=['comeon','beckon','nod','talk','ear','louder','no2','proll','crack','gloves']; const r=chRnd(sd||7), tn=[]; while(tn.length<4){ const k=all[r()*all.length|0]; if(MV[k]&&!tn.includes(k)) tn.push(k); } return {n:((CH_SIG.find(x=>x[0]===sig)||[0,'Your move'])[1]).toUpperCase(),sig,c:.35+.4*r(),tn,x:{paw:1.2,toes:1.4},bell:['gloves','toes'],ap:['nod','loose','toes'].filter(k=>MV[k])}; }
 // the boxer of this career, with his ratings, his form for the next fight and the gear he wears
-function chDef(c=G.champ,o={}){ const m=c.me, d=chBase(m), f=o.raw?{}:(c.form||{}); d.id='me'+(c.rev||1); d.me=1; for(const k of CH_ST) d[k]=clamp(Math.round((c.st[k]||50)+(f[k]||0)),1,99);
+function chDef(c=G.champ,o={}){ const m=c.me, d=chBase(m), f=o.raw?{}:(c.form||{}); d.id='me'+(c.rev||1); d.me=1; d.unb=(c.w||0)>4&&!c.l; for(const k of CH_ST) d[k]=clamp(Math.round((c.st[k]||50)+(f[k]||0)),1,99);
   d.reach=Math.round(clamp(70+(m.heightM-1.75)*90,40,99)); d.iq=Math.round(clamp(55+(c.tot||0)/260,55,97)); d.agg=70; d.scars=clamp((c.l+c.w)*.012,0,.35); d.mv=chMv(m.sig,c.seed); d.rit=[m.cheer,m.sig,'raise2'].filter((k,i,a)=>a.indexOf(k)===i); return o.bare? d : applyGear(d); }
 const chDirty=c=>{ const old='me'+c.rev; c.rev=(c.rev||1)+1; setTimeout(()=>{ try{ bxRelease({id:old}); }catch(e){} for(const k in _mug0) if(k.startsWith(old+'|')) delete _mug0[k]; for(const k in _portraits) if(k===old) delete _portraits[k]; },400); };
 
@@ -10458,7 +10476,7 @@ const MK={tab:'id',m:null,back:null,go:null,yaw:0,n:0,z:0,help:'',edit:false,D:1
 const MK_TABS=[['id','Identity'],['body','Body'],['face','Face'],['hair','Hair'],['style','Style'],['gear','Gear']];
 const _mkc=(L,f)=>L.map((x,i)=>[i,f?f(x):x[0]]), _mkSl=(k,n,a,b,o={})=>({t:'sl',k:'s.'+k,n,lo:-10,hi:10,st:1,mul:.12,a,b,...o});
 const MK_ROWS={
-  id:()=>[{t:'tx',k:'first',n:'First name',ph:'First name'},{t:'tx',k:'last',n:'Last name',ph:'Last name',h:'The announcer cannot read your name out loud. He calls you by your ring name.'},
+  id:()=>[{t:'tx',k:'first',n:'First name',ph:'First name',h:()=>vxHint(MK.m)},{t:'tx',k:'last',n:'Last name',ph:'Last name',h:()=>vxHint(MK.m)},
     {t:'cy',k:'nk',n:'Ring name',L:CH_NICK.map(x=>[x[0],x[1]]),h:'What the announcer shouts when you walk in.'},{t:'cy',k:'land',n:'From',L:CH_LAND.map(x=>[x[0],x[1]])},
     ...(MK.edit?[]:[{t:'cy',k:'@diff',n:'Difficulty',L:DIFF.map(d=>[d.id,_cap(d.label)]),h:'How sharp the men you meet are. You can change it later in the settings.'}])],
   body:()=>[{t:'sl',k:'heightM',n:'Height',lo:1.60,hi:2.03,st:.01,f:v=>v.toFixed(2)+' m',h:'Tall men reach further. Short men get inside.'},{t:'sl',k:'weightKg',n:'Weight',lo:52,hi:120,st:1,f:v=>v+' kg',h:()=>'You box at '+_cap(weightClass({weightKg:MK.m.weightKg}))+'. Your opponents weigh about the same.'},
@@ -10477,7 +10495,7 @@ const MK_ROWS={
 const mkRow=k=>MK_ROWS[MK.tab]().find(r=>r.k===k), mkGet=k=>k==='@diff'? MK.D : k.startsWith('s.')? Math.round((MK.m.s[k.slice(2)]||0)/.12) : MK.m[k];
 function mkPut(k,v,quiet){ if(k==='@diff') MK.D=v; else if(k.startsWith('s.')) MK.m.s[k.slice(2)]=+(v*.12).toFixed(2); else MK.m[k]=v;
   if(k==='heightM'||k==='weightKg'){ const h=MK.m.heightM, lo=Math.ceil(17.8*h*h), hi=Math.floor(35.5*h*h); MK.m.weightKg=clamp(MK.m.weightKg,Math.max(52,lo),Math.min(120,hi)); }
-  if(k==='face') MK.m.s={}; if(k==='style'&&!MK.edit) MK.m.guard=CH_PLAN[v].g; if(!quiet) mkDraw(); if(!/^(first|last|nk|land|@diff)$/.test(k)) mkLater(k==='sig'||k==='cheer'?v:null); }
+  if(!quiet&&(k==='nk'||k==='land')) vxTry(k,MK.m); if(k==='face') MK.m.s={}; if(k==='style'&&!MK.edit) MK.m.guard=CH_PLAN[v].g; if(!quiet) mkDraw(); if(!/^(first|last|nk|land|@diff)$/.test(k)) mkLater(k==='sig'||k==='cheer'?v:null); }
 function mkStep(k,d){ const r=mkRow(k); if(!r||r.t==='tx') return; const v=mkGet(k); if(r.t==='sl') mkPut(k,+clamp(v+d*r.st,r.lo,r.hi).toFixed(2)); else { const i=r.L.findIndex(x=>x[0]===v); mkPut(k,r.L[(i+d+r.L.length)%r.L.length][0]); } }
 const mkEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function mkVal(r){ const v=mkGet(r.k); if(r.t==='tx') return `<input class="mk-in" data-k="${r.k}" maxlength="14" autocomplete="off" spellcheck="false" placeholder="${r.ph}" aria-label="${r.n}" value="${mkEsc(v)}">`;
@@ -10511,7 +10529,8 @@ function wireMake(){ const S=$('#scrMake'), rows=$('#mkRows');
   $('#mkTabs').addEventListener('click',e=>{ const t=e.target.closest('.tab'); if(t) mkTab(t.dataset.k,true); });
   rows.addEventListener('click',e=>{ const r=e.target.closest('.mkr'); if(!r) return; const k=r.dataset.k, R=mkRow(k); mkHelp(k); if(R.t==='tx') return; const u=e.target.closest('u'), sw=e.target.closest('i[data-v]'); if(sw) mkPut(k,isNaN(+sw.dataset.v)?sw.dataset.v:+sw.dataset.v); else if(u) mkStep(k,+u.dataset.d); else if(R.t==='cy') mkStep(k,1); });
   rows.addEventListener('focusin',e=>{ const r=e.target.closest('.mkr'); if(r) mkHelp(r.dataset.k); }); rows.addEventListener('pointerover',e=>{ const r=e.target.closest('.mkr'); if(r&&!document.body.classList.contains('keynav')) mkHelp(r.dataset.k); });
-  rows.addEventListener('input',e=>{ const i=e.target; if(!i.classList.contains('mk-in')) return; MK.m[i.dataset.k]=i.value.replace(/[^\p{L}\p{N} .'\-]/gu,'').slice(0,14); mkDraw(); });
+  rows.addEventListener('input',e=>{ const i=e.target; if(!i.classList.contains('mk-in')) return; MK.m[i.dataset.k]=i.value.replace(/[^\p{L}\p{N} .'\-]/gu,'').slice(0,14); MK.help=i.dataset.k; mkDraw(); });
+  rows.addEventListener('change',e=>{ if(e.target.classList.contains('mk-in')) vxTry('name',MK.m); });
   rows.addEventListener('keydown',e=>{ const i=e.target; if(!i.classList.contains('mk-in')) return; const up=e.key==='ArrowUp', dn=e.key==='ArrowDown'||e.key==='Enter'; if(!up&&!dn) return; e.preventDefault(); const L=[...S.querySelectorAll('.tab.on,.mk-in,.mkr[tabindex],.btn')], q=L[L.indexOf(i)+(up?-1:1)]; if(q) q.focus(); });
   let sl=null; const mv=e=>{ const q=sl.e.getBoundingClientRect(), R=sl.r, v=clamp((e.clientX-q.left)/q.width,0,1)*(R.hi-R.lo)+R.lo, w=+(Math.round(v/R.st)*R.st).toFixed(2); if(w!==mkGet(R.k)) mkPut(R.k,w); sl.e=rows.querySelector(`.mkr[data-k="${R.k}"] .mksl`); };
   rows.addEventListener('pointerdown',e=>{ const q=e.target.closest('.mksl'); if(!q) return; const r=q.closest('.mkr'); sl={e:q,r:mkRow(r.dataset.k)}; r.focus({preventScroll:true}); mv(e); e.preventDefault(); }); addEventListener('pointermove',e=>{ if(sl) mv(e); }); addEventListener('pointerup',()=>{ sl=null; MK.hold=0; });
@@ -11753,8 +11772,105 @@ function cpArms(b,dt){ const q=b._cup, S=b._ikS||(b._ikS={v:Array.from({length:1
   for(const sd of ['L','R']){ const s=(sd==='R'?1:-1)*l, r=sd==='L'?-1:1, T=_cpV[10].copy(g0).addScaledVector(e,s*lerp(h[0]*.80+.035,bs[0]+.072,u)); T.y=hy-lerp(.015,.080,u); T.addScaledVector(_cpV[11].set(Math.sin(y),0,Math.cos(y)),lerp(-.075,-.005,u)); b.root.worldToLocal(T); const P=_cpV[11].set(r*lerp(.75,.70,u),lerp(-.65,-.15,u),lerp(-.35,.45,u)); b.solveArm(sd,T,P); const jv=b._jv; if(jv) for(const n of ['sh'+sd,'el'+sd]) if(jv[n]) jv[n][0]=jv[n][1]=jv[n][2]=0; const g=b.j['g'+sd]; g.rotation.set(lerp(-.25,.06,u),0,r*lerp(.10,0,u)); } }
 // his body with it: first he looks at it, then he looks at it from below
 function cpPose(b,r,dt){ const q=b._cup, u=q.k, t=stage?stage.t:0; r.head[0]+=lerp(.30+.04*Math.sin(t*1.3),-.34,u); r.neck[0]+=lerp(.10,-.10,u); r.chest[0]+=lerp(.05,-.10,u); r.spine[0]+=lerp(.03,-.05,u); r.head[1]+=u*.10*Math.sin(t*.7); }
-function cpCrownCam(S,P,L,dt,wide){ const b=S.me, T=G.matTop, t=S.t, u=_ss(1.95,3.0,t), H=(b.def.heightM||1.8)/1.8; if(t>2.12&&!S.boom){ S.boom=1; $('#cpW').classList.add('cp-on'); crowdExcite=1; Audio.roar&&Audio.roar(1.25); showCue('win',0); } if(t>1.6&&!S.pre){ S.pre=1; Audio.whoosh&&Audio.whoosh(.5); } const y=.16*Math.sin(Math.max(0,t-2.6)*.42); b.faceTarget({x:b.pos.x+Math.sin(y),z:b.pos.z+Math.cos(y)}); crowdExcite=Math.max(crowdExcite,t>2.1?.72:.3);
+function cpCrownCam(S,P,L,dt,wide){ if(S.t>.2&&!S.called){ S.called=1; const N=vxCall(S.me); Audio.say(['ceremony','cu_'+G.champ.cup.id,...N],{gaps:[0,.35,.3,.1,.1,.1],nm:plain(S.me)+'!',cut:true}); } const b=S.me, T=G.matTop, t=S.t, u=_ss(1.95,3.0,t), H=(b.def.heightM||1.8)/1.8; if(t>2.12&&!S.boom){ S.boom=1; $('#cpW').classList.add('cp-on'); crowdExcite=1; Audio.roar&&Audio.roar(1.25); showCue('win',0); } if(t>1.6&&!S.pre){ S.pre=1; Audio.whoosh&&Audio.whoosh(.5); } const y=.16*Math.sin(Math.max(0,t-2.6)*.42); b.faceTarget({x:b.pos.x+Math.sin(y),z:b.pos.z+Math.cos(y)}); crowdExcite=Math.max(crowdExcite,t>2.1?.72:.3);
   S.fov=lerp(36,wide?36:44,u); const a=lerp(wide?.34-.10*t:.12-.05*t,.16*Math.sin((t-2)*.22),u), R=lerp((wide?1.55:1.95)-.10*Math.min(t,2),3.72,u), pic=2*3.72*Math.tan(S.fov*.008727), up=(b._cup.y+b._cup.h.h-T)+.10-pic*(wide?.5:.36); P.set(b.pos.x+Math.sin(a)*R,T+lerp(1.22,.95,u)*H,Math.min(2.76,b.pos.z+Math.cos(a)*R)); L.set(b.pos.x,T+lerp(1.24*H,up,u),b.pos.z); stageCam(P,L,S.t<.1?60:u>.01&&u<1?5:2.6,dt); }
+/* ============================== WHO SAYS WHAT, AND WHEN ==============================
+   The commentator of the television sees the whole fight, the man in your corner sees only you. Both wait until nobody else talks, both know
+   what they said last, and what is old news is not said any more. It is decided where the fight is decided (offline or at the host); the guest
+   of an online fight hears the same commentator, and his own corner. ---- */
+const VC={q:null,l8:[],end:-9,ce:-9,use:{},m:[],fill:9,tr:[],adv:'cb_good',vd:null,hd:0,hc:0}, TV_GAP=[0,6.5,3.4,0], CO_GAP=[0,13,7,2.2];
+const vcMan=u=>({n:0,t:-9,sum:0,cbo:0,jab:0,jt:-9,rd:0,rt:-9,rn:0,blk:0,bt:-9,slip:0,st:-9,hurt:0,cut:0,rope:0,rc:0,tired:0,tc:0,still:0,bo:0,qs:0,qt:-9,qon:0,thr:0,lnd:0,wt:0,q:null,end:-9,use:u||{}});
+const vcOn=()=>G.mode!=='guest'&&!G.reelMode&&!G.drill&&!!G.fighters[0]&&!!G.fighters[1]&&VC.m.length>0, vcTv=()=>!G.spar&&(G.tvTalk!==false||G.mode==='host');
+const vcAlone=()=>!!((G.chf&&!G.chf.F.cup||G.spar)&&G.champ&&G.champ.flags&&G.champ.flags.alone), vcCo=i=>G.mode==='host'||(G.mode==='cpu'&&i===0&&G.coTalk!==false&&!vcAlone());
+const vcSide=()=>vcTv()&&Audio.has('tv_go');                                                       // is there somebody at the television microphone at all?
+function vcNew(){ const u=VC.m.map(m=>m.use); VC.m=[vcMan(u[0]),vcMan(u[1])]; Object.assign(VC,{q:null,l8:[],end:-9,ce:-9,fill:10,tr:[],vd:null,c10:0,hd:0}); }
+// the line of a list that was not heard for the longest time; nothing if all of them are still in the ear
+function vcPick(U,L,cool){ const T=G.t; let b=null, bt=1e9; for(const k of L){ const u=U[k]??-1e4; if(T-u<cool||!Audio.has(k)) continue; const v=u+Math.random()*25; if(v<bt){ bt=v; b=k; } } return b; }
+// pr 3: has to be said now, 2: a good moment, 1: nice to have.  ttl: how long it stays news.  at: not before
+function tvSay(L,pr,ttl=.9,at=0){ if(!vcOn()||!vcTv()) return false; const q=VC.q, T=G.t; if(q&&q.pr>pr&&T<=q.end) return false; const k=vcPick(VC.use,L,pr>2?14:pr>1?40:80); if(!k) return false; VC.q={k,pr,at:T+at,end:T+at+ttl}; return true; }
+function coSay(i,L,pr,ttl=.9,at=0){ if(!vcOn()||!vcCo(i)) return false; const m=VC.m[i], q=m.q, T=G.t; if(q&&q.pr>pr&&T<=q.end) return false; const k=vcPick(m.use,L,pr>2?15:pr>1?30:70); if(!k) return false; m.q={k,pr,at:T+at,end:T+at+ttl}; return true; }
+function vcTick(dt){ if(!vcOn()) return; const T=G.t, pa=Audio.talking('pa'), rf=Audio.talking('ref'), F=G.fighters;
+  if(VC.l8.length&&T>=VC.l8[0].at){ const x=VC.l8.shift(); tvSay(x.L,x.pr,x.ttl); }
+  { const q=VC.q; if(q&&T>=q.at){ if(T>q.end) VC.q=null; else if(!pa&&(q.pr>2||!rf&&T>=VC.ce+.2&&T-VC.end>=TV_GAP[q.pr])){ VC.q=null; VC.use[q.k]=T; if(T<VC.ce) Audio.hush('co'); Audio.say(q.k,{tv:1,cut:T<VC.end}); VC.end=T+Audio.len(q.k); VC.fill=rand(9,14); } } }
+  VC.m.forEach((m,i)=>{ const c=m.q; if(!c||T<c.at) return; if(T>c.end){ m.q=null; return; } if(pa||T<VC.end+.2||rf&&c.pr<3||T-m.end<CO_GAP[c.pr]) return; m.q=null; m.use[c.k]=T; Audio.say(c.k,{co:i}); m.end=T+Audio.len(c.k); VC.ce=Math.max(VC.ce,m.end); });
+  if(G.state!=='fight'||G.postKD||G.paused) return; const D=F[0].pos.distanceTo(F[1].pos), ed=f=>Math.max(Math.abs(f.pos.x),Math.abs(f.pos.z));
+  for(let i=0;i<2;i++){ const f=F[i], o=F[1-i], m=VC.m[i], e=ed(f); if(m.hurt&&f.stun<26) m.hurt=0;
+    m.rope=e>2.10&&D<1.35&&!G.clinch&&ed(o)<e-.2? m.rope+dt : Math.max(0,m.rope-dt*2); if(m.rope>1.1&&T>m.rc){ m.rc=T+15; m.rope=0; tvSay(['tv_ropes'],1,1.4); if(!coSay(i,['co_ro1','co_ro2'],2,1.4,.1)) coSay(1-i,['co_in1'],1,1.4); }
+    m.tired=f.stamina<13? m.tired+dt : Math.max(0,m.tired-dt*.6); if(m.tired>1&&T>m.tc){ m.tc=T+24; coSay(i,['co_br1','co_br2'],2,1.6); tvSay(['tv_tired'],1,1.6,.3); }
+    m.still=f.punch||G.clinch||D>2.4? 0 : m.still+dt; if(m.still>6.2&&f.stamina>36){ m.still=-5; coSay(i,['co_th1','co_th2'],1,1.5); }
+    if(f._qs&&!m.qon){ m.qon=1; m.qs=T-m.qt<7? m.qs+1 : 1; m.qt=T; if(m.qs>=3){ m.qs=0; tvSay(['tv_feet'],1,1.4,.2); } } else if(!f._qs) m.qon=0;
+    if((m.wt+=dt)>7){ const a=(f.thrown||0)-m.thr, b=(f.landed||0)-m.lnd; m.wt=0; m.thr=f.thrown||0; m.lnd=f.landed||0; if(a>=6&&b/a<.2) coSay(i,['co_mi1'],1,1.5); } }
+  // heads that keep knocking together, the last ten seconds, and a word when it has been quiet for a while
+  VC.hd=D<.62&&!G.clinch&&!F[0].punch&&!F[1].punch? VC.hd+dt : Math.max(0,VC.hd-dt); if(VC.hd>1.5&&T>VC.hc&&!rf&&!pa){ VC.hc=T+50; VC.hd=0; Audio.say('heads',{ref:1}); }
+  if(G.clock<10.3&&G.roundLen>30&&VC.c10!==G.round){ VC.c10=G.round; VC.m.forEach((m,i)=>coSay(i,['co_tn1'],3,1.8,.35)); }
+  if(T>VC.end&&(VC.fill-=dt)<=0){ VC.fill=rand(8,12); tvSay(vcFill(),1,2); } }
+// what a man says who has to talk: only things that are true at this moment
+function vcFill(){ const [a,b]=G.fighters, L=[], S=G.scores||[], d=S.reduce((t,s)=>t+s.ys-s.os,0), el=Math.max(6,G.roundLen-G.clock), n=(a.thrownByRound||0)+(b.thrownByRound||0), h=VC.m.some(m=>m.hurt), left=G.rounds-G.round, ag=(a.aggrByRound||0)-(b.aggrByRound||0);
+  if(h) return ['tv_smell','tv_trouble']; if(crowdExcite>.62) L.push('tv_crowd'); if(n/el>1.05&&el>18) L.push('tv_pace'); if(S.length&&Math.abs(d)<=1) L.push('tv_close'); if(S.length>1&&Math.abs(d)>=6) L.push('tv_away'); if(S.length&&left<1&&Math.abs(d)>=5) L.push('tv_need');
+  if(el>20&&Math.abs(ag)>10) L.push('tv_press'); if(el>25&&Math.min(a.dmgByRound||0,b.dmgByRound||0)>45) L.push('tv_war'); return L; }
+// a punch has landed (or the gloves were in the way). w: what the picture says about it
+function vcHit(att,def,p0,w,dmg,bl){ if(!vcOn()) return; const T=G.t, a=G.fighters.indexOf(att), d=1-a; if(a<0) return; const A=VC.m[a], D=VC.m[d], K=p0.key, body=/body|low/.test(K), rt=(p0.def.arm===1)!==(att.mirror===1);
+  if(p0.rq>.42&&p0.pw==null){ A.rn++; A.rd=T-A.rt<4.5? A.rd+1 : 1; A.rt=T; if(A.rd>=3&&coSay(a,['co_mix1','co_mix2','co_mix3'],3,1.4)) A.rd=-3; }
+  if(bl){ D.blk=T-D.bt<3? D.blk+1 : 1; D.bt=T; if(D.blk>=4){ D.blk=0; tvSay(['tv_block'],1,.9,.15); coSay(a,['co_bl1'],1,1.3,.3); } return; } D.blk=0;
+  A.n=T-A.t<1.1? A.n+1 : 1; if(A.n===1){ A.sum=0; A.cbo=0; } A.sum+=dmg; const both=T-D.t<1.5; A.t=T; if(p0.pw!=null){ VC.pt=T; tvSay(['tv_power','tv_power2'],3,1.7,.35); return; }
+  if(/^(graze|arm|guard|read)$/.test(w)||def.down) return;
+  if(def.stun>=58&&!D.hurt){ D.hurt=1; tvSay(['tv_hurt','tv_legs','tv_trouble'],3,1.1,.12); coSay(a,['co_go1','co_go2'],3,2.6,.5); coSay(d,['co_hu1','co_hu2'],3,2.6,.5); return; }
+  if(def.cut>.42&&!D.cut){ D.cut=1; tvSay(['tv_blood'],2,4,.5); }
+  if(both){ VC.tr=VC.tr.filter(t=>T-t<7); VC.tr.push(T); if(VC.tr.length>=6&&tvSay(['tv_trade','tv_war'],2,1,.2)) VC.tr.length=0; }
+  if(body&&(def.bodyHP??100)<58&&!A.bo){ A.bo=1; coSay(a,['co_bo1'],1,2.4,.4); }
+  if(w==='counter'&&dmg>4){ tvSay(['tv_cnt','tv_cnt2'],2,.9,.1); coSay(a,['co_ct1'],2,2.4,.3); return; } if(w==='shown'){ tvSay(['tv_cnt2'],2,.9,.1); return; }
+  if(!A.cbo&&(A.n>=4||A.n===3&&A.sum>14)){ A.cbo=1; tvSay(['tv_combo','tv_combo2'],2,1,.45); coSay(a,['co_ni1','co_ni2'],1,2.3,.6); return; }
+  if(dmg>7.2||w==='liver'||w==='bodyH'){ tvSay(/upper/.test(K)? ['tv_upp','tv_upp2'] : body? (K==='lbody'&&!rt? ['tv_liver','tv_body2'] : ['tv_body2','tv_body']) : /hook/.test(K)? (rt? ['tv_rhook','tv_rhook2','tv_left3'] : ['tv_left','tv_left2','tv_left3']) : K==='jab'? ['tv_jab'] : rt? ['tv_right','tv_right2','tv_right3'] : ['tv_lhand','tv_lhand2','tv_right3'],2,.8,.08); if(Math.random()<.35) coSay(a,['co_ni1','co_ni2'],1,2.2,.8); return; }
+  if(K==='jab'&&dmg>1.6){ A.jab=T-A.jt<8? A.jab+1 : 1; A.jt=T; tvSay(A.jab>2?['tv_jab2','tv_jab']:['tv_jab'],1,.7,.06); } else if(body&&dmg>3.4) tvSay(['tv_body'],1,.8,.08); }
+function vcSlip(b,att,P){ if(!vcOn()) return; const i=G.fighters.indexOf(b), m=VC.m[i], T=G.t; if(!m) return; m.slip=T-m.st<6? m.slip+1 : 1; m.st=T; if(m.slip>=2){ m.slip=0; tvSay(['tv_slip'],1,1,.1); coSay(i,['co_sl1'],1,1.6,.25); } else if(P.def.power>.8) tvSay(['tv_miss'],1,.8,.1); }
+function vcHold(f){ if((f.stun>30||f.headHP<40)&&G.state==='fight') tvSay(['tv_hold'],2,1.6,.3); }
+function vcShow(b,k){ if(G.state!=='fight'||!vcOn()||!G.fighters.includes(b)) return; const s=k==='shuffle'||k==='bolo'; tvSay(k==='shuffle'?['tv_shuffle']:k==='bolo'?['tv_bolo']:['tv_taunt'],s?2:1,1.3,.35); }
+// down, up again, and on it goes
+function vcDown(att,def){ if(!vcOn()) return; const d=G.fighters.indexOf(def); VC.kp=G.t-(VC.pt??-9)<.3; for(const m of VC.m){ m.q=null; m.hurt=0; m.kt=G.t; } VC.l8.length=0; VC.q=null; tvSay(def.knockdowns>1?['tv_down3','tv_down2']:['tv_down','tv_down2'],3,1.2,.04); coSay(d,['co_dn1','co_dn2'],3,2.4,2.0); }
+function vcUp(def){ if(!vcOn()) return; VC.q=null; VC.m.forEach(m=>m.q=null); tvSay(def.knockdowns>1?['tv_up','tv_heart']:['tv_up'],3,1.2,.08); }
+function vcGoOn(who,oth){ if(!vcOn()) return; const F=G.fighters; coSay(F.indexOf(oth),['co_kd1'],3,2.2,.95); coSay(F.indexOf(who),['co_hu2','co_hu1'],3,2.2,.95); }
+// the bell. on = a round begins
+function vcBell(on){ if(on&&G.round===1&&G.mode!=='guest') vcNew(); if(!vcOn()) return; const F=G.fighters, T=G.t, S=G.scores||[], last=G.round>=G.rounds; VC.q=null; VC.l8.length=0;
+  if(on){ VC.fill=rand(9,13); VC.tr.length=0; VC.m.forEach((m,i)=>Object.assign(m,{q:null,n:0,hurt:0,still:-3,bo:0,rn:0,rope:0,tired:0,wt:0,thr:F[i].thrown||0,lnd:F[i].landed||0}));
+    if(last&&G.rounds>1){ VC.m.forEach((m,i)=>coSay(i,['co_lr1'],3,2.2,2.3)); VC.l8.push({at:T+5.2,L:['tv_last'],pr:2,ttl:4}); } else VC.l8.push({at:T+2.1,L:[G.round===1?'tv_go':'tv_go2'],pr:G.round===1?3:2,ttl:1.5}); return; }
+  const d=S.reduce((t,s)=>t+s.ys-s.os,0), hit=Math.min(F[0].dmgByRound||0,F[1].dmgByRound||0), sum=(F[0].dmgByRound||0)+(F[1].dmgByRound||0), sav=VC.m.some(m=>m.hurt||T-(m.kt??-99)<14)||F.some(f=>f.stun>50);
+  const L=last? ['tv_judges'] : sav? ['tv_bell'] : hit>38||sum>125? ['tv_round'] : S.length>1&&Math.abs(d)>=6? ['tv_away'] : S.length>1&&Math.abs(d)<=1? ['tv_close'] : []; if(L.length) VC.l8.push({at:T+1.0,L,pr:3,ttl:1.6});
+  if(!last) VC.m.forEach((m,i)=>{ m.q=null; if(!vcCo(i)) return; cornerAdvice(F[i],F[1-i]); if(!coSay(i,[VC.adv],3,4,L.length?2.7:1.7)) coSay(i,['cb_good'],3,4,2.7); }); }
+// the knockout once more in slow motion: now he has the time to say what it was
+function vcOver(p){ if(!vcOn()) return; const T=G.t, l=p.loser, w=p.winner, k=l&&l.koState, K=k&&k.key||'', at=p.method==='TKO'?2.3:.75; VC.q=null; VC.m.forEach(m=>m.q=null); VC.l8=[{at:T+at,L:p.method==='TKO'?['tv_tko']:['tv_ko','tv_ko2','tv_ko3'],pr:3,ttl:3}];
+  if(p.method==='KO') VC.l8.push({at:T+5.0,L:VC.kp? ['tv_power2','tv_power'] : k&&k.body? ['tv_body2','tv_liver'] : /upper/.test(K)? ['tv_upp2','tv_right3'] : /hook/.test(K)? ['tv_left3','tv_right3'] : ['tv_right3'],pr:3,ttl:3});
+  VC.l8.push({at:T+8.6,L:[vcWhy(p)],pr:3,ttl:3}); }
+// what was special about this evening
+function vcWhy(p){ const w=p.winner, l=p.loser, F=G.chf&&G.chf.F, me=w===player(), K=vxKind(); if(!w) return 'tv_close'; const d=ovr(l.def)-ovr(w.def), ko=p.method!=='DECISION', el=G.roundLen-G.clock;
+  const L=[d>=6&&'tv_upset', ko&&G.round===1&&el<70&&'tv_early', (w.knockdowns>0)&&'tv_back', K==='t'&&F&&(me===!F.def?'tv_newch':'tv_keeps'), K==='f'&&me&&'tv_cup', (w.knockdowns>0||l.knockdowns>2)&&'tv_heart', 'tv_win'].filter(Boolean); return L.find(k=>G.t-(VC.use[k]??-1e4)>60)||L[L.length-1]; }
+function vcWon(p,at){ if(!vcOn()) return; VC.q=null; VC.l8=[{at:G.t+at,L:[vcWhy(p)],pr:3,ttl:2.5}]; }
+
+/* ---- WHAT THE RING ANNOUNCER CALLS A MAN ---- the greats have a recording of their own. Everybody else is put together out of his country, his
+   ring name, his first and his last name; what he cannot pronounce he leaves out, and the ring name comes last instead ---- */
+const vxSlug=s=>String(s||'').replace(/ı/g,'i').replace(/đ/gi,'d').replace(/ł/gi,'l').replace(/ø/gi,'o').replace(/ß/g,'ss').normalize('NFKD').replace(/[^\x00-\x7f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+function vxCall(f,full){ const d=f&&(f.def||f); if(!d) return []; const id='n_'+(d.id||''), has=k=>Audio.has(k); if(has(id)) return [id]; const A='f_'+vxSlug(d.fn), B='l_'+vxSlug(d.ln), N='k_'+d.nk, L=[]; if(full&&has('o_'+d.land)) L.push('o_'+d.land); if(full&&d.unb&&has('unbeaten')) L.push('unbeaten');
+  if(has(B)){ if(full&&has(N)) L.push(N); if(has(A)) L.push(A); L.push(B); } else { if(has(A)) L.push(A); if(has(N)) L.push(N); } return L; }
+const vxKeys=(a,b)=>['f_'+vxSlug(a),'l_'+vxSlug(b)], vxLoad=()=>{ try{ Audio.names(G.fighters.filter(f=>f&&f.def&&f.def.ln).flatMap(f=>vxKeys(f.def.fn,f.def.ln))); }catch(e){} };
+const vxLen=(L,g=.1)=>L.reduce((t,k,i)=>t+Audio.len(k)+(i?g:0),0), vxNum=v=>v<20||v>=100&&v<101? ['u'+v] : v>100? ['u100','u'+(v-100)] : v%10? ['u'+(v-v%10),'u'+v%10] : ['u'+v];
+// what kind of evening it is: 't' a title, 'f' the last fight of a cup, 'c' a cup, '' any other
+const vxKind=()=>{ const F=G.chf&&G.chf.F; return !F? (ARENAS.indexOf(G.arena)===3&&!G.spar?'t':'') : F.cup? (F.last?'f':'c') : F.belt?'t' : ''; }, vxWorld=()=>{ const F=G.chf&&G.chf.F; return !F||/world|undisputed/i.test(F.belt||''); };
+function vxOpen(short){ const F=G.chf&&G.chf.F, K=vxKind(), i=ARENAS.indexOf(G.arena), hi=vcPick(VC.use,['ladies','evening','fans'],0)||'ladies'; VC.use[hi]=G.t; if(K==='f'||K==='c'){ const n=2<<Math.max(0,['Final','Semi final','Quarter final','Round of sixteen'].indexOf(F.rn)); return [short?'':'ladies','st'+n,'cu_'+F.cup].filter(Boolean); }
+  if(K==='t') return short? [vxWorld()?'fortitle':'tonight'] : ['ladies','tonight',vxWorld()?'fortitle':'welcome'+i]; return short? [hi,'fightnight'] : [hi,i>=0?'welcome'+i:'fightnight']; }
+const vxBell=()=>[...(/[tf]/.test(vxKind())?['ready']:[]),'fightnight',vxRound(1)];
+/* the last word. With a belt, in a final and when the judges do not agree he reads the cards first. Gives back the whole length, and how much of it is the name ---- */
+function vxVerdict(p,how){ const w=p.winner, dec=p.method==='DECISION', F=G.chf&&G.chf.F, K=vxKind(), nm=w?plain(w)+'!':''; VC.vd=null; if(!w) return {T:Audio.say(['cards','draw'],{at:.7,gap:.7}),n:Audio.len('draw')*.5};
+  const me=w===player(), N=vxCall(w), wk=K==='t'? (F? ((F.def?me:!me)? (vxWorld()?'andstill':'winner') : vxWorld()?'andnew':'newchamp') : me||G.mode!=='cpu'?'andnew':'winner') : K==='f'? (me?'cupwin':'winner') : 'winner', cu=K==='f'&&me?['cu_'+F.cup]:[];
+  const tot=dec&&p.sc&&p.sc.tot, read=tot&&(/[tf]/.test(K)||how==='by_sd'||how==='by_md')&&Audio.has('u10'), ks=[], gaps=[], rs=[], add=(k,g,r)=>{ gaps[ks.length]=g; rs[ks.length]=r||0; ks.push(k); }, at=dec?.5:p.live&&vcSide()?2.2:1.2;
+  if(read){ add('cards',at); const T=tot.map(t=>me?t:[t[1],t[0]]).map(t=>t.map(Math.round)), same=T.every(t=>t[0]===T[0][0]&&t[1]===T[0][1]), say=t=>{ vxNum(t[0]).forEach((k,i)=>add(k,i?.0:.14,1.06)); vxNum(t[1]).forEach((k,i)=>add(k,i?.0:.10,1.0)); }; if(same){ add('allcards',.35); say(T[0]); } else T.forEach((t,i)=>{ add('judge'+(i+1),.34); say(t); }); }
+  add(how,read?.5:at); add(wk,.34); cu.forEach(k=>add(k,.12)); N.forEach((k,i)=>add(k,i?.10:.30)); const n=vxLen(N), T=Audio.say(ks,{at,gaps,rs,nm}); if(read) VC.vd={ks:[how,wk,...cu,...N],n,nm}; return {T,n}; }
+// nobody has to listen to all the cards: any key, and he comes to the name
+function vdSkip(){ const H=G._hr, V=VC.vd; if(G.state!=='result'||G.mode==='guest'||!V||!H||H.said||H.t<.7||H.at-H.t<5.6) return false; VC.vd=null; Audio.hush('pa'); const T=Audio.say(V.ks,{at:.12,gap:.35,nm:V.nm}); H.at=H.t+Math.max(1.2,T-V.n); clearTimeout(G._rsT); G._rsT=setTimeout(G._rsF,(H.at-H.t+3.7)*1000); if(VC.l8.length) VC.l8[0].at=G.t+T+.35; return true; }
+// the referee does not say the same thing twice in a row either
+const rfPick=L=>{ const T=G.t, k=L.reduce((b,x)=>(VC.use['R'+x]??-1e4)+Math.random()*9<(VC.use['R'+b]??-1e4)?x:b,L[Math.random()*L.length|0]); VC.use['R'+k]=T; return k; };
+// the workshop: he tries the name out loud as soon as you have chosen it
+function vxTry(k,m){ if(!Audio.ready) return; const L=k==='nk'? ['k_'+m.nk] : k==='land'? ['o_'+m.land] : vxKeys(chClean(m.first),chClean(m.last)), n=VC.tn=(VC.tn||0)+1; clearTimeout(VC.tm); VC.tm=setTimeout(()=>Audio.names(L).then(()=>{ if(n===VC.tn) Audio.say(L.filter(x=>Audio.has(x)),{cut:true,gap:.1}); }),k==='nk'||k==='land'?260:60); }
+const vxHint=m=>{ const a=chClean(m.first), b=chClean(m.last), A=a&&Audio.knows('f_'+vxSlug(a)), B=b&&Audio.knows('l_'+vxSlug(b)), r=`“${chNick(m.nk)}”`; return !Audio.has('u10')? 'The announcer knows hundreds of names. If yours is not one of them he uses your ring name.' : B? `The announcer calls you ${r}, ${A?a+' ':''}${b}.` : A? `The announcer knows ${a}, but not your last name. He calls you ${a}, ${r}.` : `The announcer does not know this name. He calls you ${r}.`; };
+
 const _sc={p:new THREE.Vector3(), l:new THREE.Vector3(), init:false};
 function stageBoxer(def, side){ const b=new Boxer(def, side); b.attachReal(); return b; }
 function stopStage(){
@@ -11883,15 +11999,17 @@ const SET_ROWS={
     ['fps','Frame rate','Shows the pictures per second in the corner.',_oo]],
   aud:[
     ['vm','Master volume','Everything together.','vol'],['vc','Crowd','The hall: murmur, chants and the roar when somebody goes down.','vol'],
-    ['vf','Punches and ring','Gloves, steps, breathing, ropes and the bell.','vol'],['vv','Voices','The ring announcer and the referee.','vol'],
+    ['vf','Punches and ring','Gloves, steps, breathing, ropes and the bell.','vol'],['vv','Voices','The ring announcer, the referee, the commentator and your corner.','vol'],
     ['ann','Ring announcer','Names, rounds and the verdict. The referee keeps talking either way.',_oo],
+    ['tvc','Commentator','A man at the television microphone who tells what is happening.',_oo],
+    ['cor','Corner','Your trainer shouts from the corner while you fight, and talks to you between the rounds.',_oo],
     ['story','Story voices','Champion Mode reads its lines aloud if your browser has a good English voice.',_oo]] };
 const setDef=k=>{ for(const p in SET_ROWS){ const r=SET_ROWS[p].find(x=>x[0]===k); if(r) return r; } };
 const setList=k=>{ const o=setDef(k)[3]; return typeof o==='function'? o() : o; };
 const setGet=k=> k==='rounds'? roundsPref() : k==='cam'? G.preferredCam : k==='full'? (document.fullscreenElement||document.webkitFullscreenElement? 1 : 0) : k==='diff'? G.difficulty : SET[k];
 const _vf=v=>Math.pow(v/7,1.35);
 const SET_FX={
-  diff:v=>{ G.difficulty=v; }, dist:v=>{ G.camDist=v; }, shake:v=>{ G.shakeK=[0,.42,1][v]; }, ann:v=>{ G.announcer=!!v; if(!v) Audio.hush('pa'); },
+  diff:v=>{ G.difficulty=v; }, dist:v=>{ G.camDist=v; }, shake:v=>{ G.shakeK=[0,.42,1][v]; }, ann:v=>{ G.announcer=!!v; if(!v) Audio.hush('pa'); }, tvc:v=>{ G.tvTalk=!!v; if(!v) Audio.hush('tv'); }, cor:v=>{ G.coTalk=!!v; if(!v) Audio.hush('co'); },
   words:v=>document.body.classList.toggle('nowords',!v), hud:v=>document.body.classList.toggle('nohud',!v), film:()=>applyFilm(), fps:()=>fpsShow(),
   touch:v=>setScheme(v==='auto'? (MOBILE?'touch':'keyboard') : v),
   gfx:v=>{ if(G.gfxPref===v) return; if(G.fighters[0]&&/^(fight|knockdown|between|ringwalk|replay)$/.test(G.state)&&!G.reelMode){ G._gfxWait=1; return; } G._gfxWait=0; setGfx(v); },
@@ -11903,7 +12021,7 @@ function setPut(k,v){ if(k==='rounds'){ G.roundsPref=v; try{ localStorage.setIte
   else if(k==='full'){ const d=document, e=d.documentElement; try{ const p=v? (e.requestFullscreen||e.webkitRequestFullscreen).call(e) : (d.exitFullscreen||d.webkitExitFullscreen).call(d); p&&p.catch&&p.catch(()=>{}); }catch(x){} setTimeout(()=>setDraw('full'),350); }
   else { SET[k]=v; saveSet(); SET_FX[k]&&SET_FX[k](v); }
   setDraw(k); setSample(k); }
-let _smT=0; function setSample(k){ if(!/^v[mcfv]$/.test(k)) return; Audio.init(); Audio.resume(); clearTimeout(_smT); _smT=setTimeout(()=>{ if(k==='vc') Audio.ooh(.9); else if(k==='vv'){ if(!Audio.say('box',{ref:1,cut:true})) Audio.bell&&Audio.bell(1); } else if(k==='vf') Audio.thud(1.1); else { Audio.bell(1); Audio.ooh(.5); } },140); }
+let _smT=0; function setSample(k){ if(!/^v[mcfv]$/.test(k)&&!(/^(tvc|cor)$/.test(k)&&SET[k])) return; Audio.init(); Audio.resume(); clearTimeout(_smT); _smT=setTimeout(()=>{ if(k==='tvc') Audio.say('tv_right2',{tv:1,cut:true}); else if(k==='cor') Audio.say('co_mix1',{co:G.mode==='guest'?1:0,cut:true}); else if(k==='vc') Audio.ooh(.9); else if(k==='vv'){ if(!Audio.say('box',{ref:1,cut:true})) Audio.bell&&Audio.bell(1); } else if(k==='vf') Audio.thud(1.1); else { Audio.bell(1); Audio.ooh(.5); } },140); }
 function setStep(k,d,wrap){ const o=setList(k); if(o==='vol'){ const v=clamp(SET[k]+d,0,10); if(v!==SET[k]) setPut(k,v); return; } const i=o.findIndex(x=>x[0]===setGet(k)); setPut(k,o[(i+d+o.length)%o.length][0]); }
 function setVal(k){ const o=setList(k), v=setGet(k); if(o==='vol') return Array.from({length:10},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')+`<b>${v*10}</b>`; const i=o.findIndex(x=>x[0]===v); return `<u></u><b>${i<0?'–':o[i][1]}</b><u class="r"></u><s>${o.length>2? o.map((_,q)=>`<i class="${q===i?'on':''}"></i>`).join('') : ''}</s>`; }
 function setDraw(k){ const e=document.querySelector(`.or[data-k="${k}"] em`); if(e) e.innerHTML=setVal(k); }
@@ -11982,7 +12100,7 @@ function boot(){
       if(document.hidden && G.state==='fight' && !G.paused){ G.paused=true; showComment('<b>PAUSED</b> because the window is in the background'); }
     });
     // small debug handle (also handy for tinkering)
-    window.__FN={ CUPS, CP, CPT, cpNew, cpMan, cpAt, cpFoe, cpF, cpAfter, cpRest, cpBout, cpEven, cpOpen, openCup, cpDraw, cpShow, cpTrophy, cpStage, cpCrown, cpFight, cpReveal, cpDo, cpPick, cpStep, cpTab, cpShoot, cpHard, cpCast, cpFill, cpNext, cpBack, chFix, faceCss, RD, rdThrow, rdTip, P2, P2_RANGE, p2Reset, ropeOrder, ROPE_F, HKS, hkPick, huBegin, finishEndFight, PO_KNEE, PO_BACK, poLow, MBL, mbTick, postTick, get posts(){return ringPosts;}, ST, stAdd, stDrop, PY, showCue, cue, pyClear, PIXS, LENS, lensTick, hallLook, get FXg(){return FX;}, SL, LB, KITS, kitsOf, GLV, BTS, fitDef, fitStep, fitWear, slStep, slNext, slBack, slReady, slFight, slDef, slMan, lbMan, lbRead, lbSend, lbRecv, openLobby, openSelect, starsOf, QS, qsGo, qsLegs, qsMove, CF, ROAD, HB, HB_TR, CH_GOAL, chStep, chOpp, chF, chGo, chOpen, chLeave, chFight, chSpar, sparEnd, chResult, chMove, chBook, chCount, chSeq, chMul, chRanks, rkMan, rkOvr, chRounds, chMine, chQuit, openHub, hbDraw, hbTab, hbDo, hbGoTrain, hbBuy, hbPractice, hbAuto, hbDone, chScout, chKnown, chTier, chAfterScene, chListOn, chBanner, veil, warmAll, SCENES, CH_BOSS, chBoss, scProp, playScene, scStop, scSkip, scNext, scPick, scHit, scAdvance, scKey, get SC(){return SC;}, SC_CAST, scDef, actBuild, actDo, actGo, AC_P, AC_G, startDrill, drillStop, CH_COMBO, BAG, DR_KEY, SETS, placeSet, FX, MK, openMake, mkTab, mkPut, mkStep, mkRandom, chNew, chDef, chGen, chBase, chXP, chBuy, chCost, chLevel, chSave, chLoad, ratFx, ovr, CH_LAND, CH_NICK, CH_FACE, CH_BUILD, CH_PLAN, show, get stage(){return stage;}, renderFace, FACE_SHEET, faceCss, rosPick, rosSide, RS, putFighter, rosPad2, cycleFighter, LEGENDS, GUARD, ROSTER, PERSONA, AI_SOUL, AI_PLANS, DG_K, GRV, frameMap, FRAME, renderPortrait, mugOf, FACES, furGeo, lockGeo, MUG, HAIRCUT, BEARD, setScheme, BRK, brkGo, brkCan, brkDraw, tankLoss, soSkin, clRig, clSide, soFrame, soTrunk, soHead, soCap, soSeg, soPair, soFoe, soTouch, soReady, SO_UA, SO_FA, SO_AT, SO_C, humanPunch, hostOnline, joinOnline, netClosed, NET, NQ, netAuth, netPack, get camLerp(){return camLerp;},  hurtHim, hurtTick, toCorners,  Fall, MATG, matHit, matTick, bodyHull, hullPen, hullFrame, _hd, camKick, get G(){return G;}, get grade(){return gradePass;}, ropes:updateRopes, spray:updateParticles, player, ai, PUNCHES, PUNCH_ANIM, REST, samplePunch, FIGHTERS, ARENAS, buildArena, resolveHit, setCam, Boxer, updateAI, aiThink, aiMem, AI_SOUL, POW, PW, pwDrop, pwShow, pwHit, pwCast, powEv, updatePower, updatePowerFx, buildReferee, updateReferee, celebrateWin, buildBelt, endFight, get renderer(){return renderer;}, get scene(){return scene;}, get camera(){return camera;}, get composer(){return composer;}, get bloom(){return bloomPass;}, cornerFor, updateBetween, updateEntrance, showStools, get stools(){return cornerStools;},
+    window.__FN={ VC, vxCall, vxVerdict, vxHint, vxTry, vxLoad, vxOpen, vcTick, vcHit, vcDown, tvSay, coSay, vdSkip, chMine, CUPS, CP, CPT, cpNew, cpMan, cpAt, cpFoe, cpF, cpAfter, cpRest, cpBout, cpEven, cpOpen, openCup, cpDraw, cpShow, cpTrophy, cpStage, cpCrown, cpFight, cpReveal, cpDo, cpPick, cpStep, cpTab, cpShoot, cpHard, cpCast, cpFill, cpNext, cpBack, chFix, faceCss, RD, rdThrow, rdTip, P2, P2_RANGE, p2Reset, ropeOrder, ROPE_F, HKS, hkPick, huBegin, finishEndFight, PO_KNEE, PO_BACK, poLow, MBL, mbTick, postTick, get posts(){return ringPosts;}, ST, stAdd, stDrop, PY, showCue, cue, pyClear, PIXS, LENS, lensTick, hallLook, get FXg(){return FX;}, SL, LB, KITS, kitsOf, GLV, BTS, fitDef, fitStep, fitWear, slStep, slNext, slBack, slReady, slFight, slDef, slMan, lbMan, lbRead, lbSend, lbRecv, openLobby, openSelect, starsOf, QS, qsGo, qsLegs, qsMove, CF, ROAD, HB, HB_TR, CH_GOAL, chStep, chOpp, chF, chGo, chOpen, chLeave, chFight, chSpar, sparEnd, chResult, chMove, chBook, chCount, chSeq, chMul, chRanks, rkMan, rkOvr, chRounds, chMine, chQuit, openHub, hbDraw, hbTab, hbDo, hbGoTrain, hbBuy, hbPractice, hbAuto, hbDone, chScout, chKnown, chTier, chAfterScene, chListOn, chBanner, veil, warmAll, SCENES, CH_BOSS, chBoss, scProp, playScene, scStop, scSkip, scNext, scPick, scHit, scAdvance, scKey, get SC(){return SC;}, SC_CAST, scDef, actBuild, actDo, actGo, AC_P, AC_G, startDrill, drillStop, CH_COMBO, BAG, DR_KEY, SETS, placeSet, FX, MK, openMake, mkTab, mkPut, mkStep, mkRandom, chNew, chDef, chGen, chBase, chXP, chBuy, chCost, chLevel, chSave, chLoad, ratFx, ovr, CH_LAND, CH_NICK, CH_FACE, CH_BUILD, CH_PLAN, show, get stage(){return stage;}, renderFace, FACE_SHEET, faceCss, rosPick, rosSide, RS, putFighter, rosPad2, cycleFighter, LEGENDS, GUARD, ROSTER, PERSONA, AI_SOUL, AI_PLANS, DG_K, GRV, frameMap, FRAME, renderPortrait, mugOf, FACES, furGeo, lockGeo, MUG, HAIRCUT, BEARD, setScheme, BRK, brkGo, brkCan, brkDraw, tankLoss, soSkin, clRig, clSide, soFrame, soTrunk, soHead, soCap, soSeg, soPair, soFoe, soTouch, soReady, SO_UA, SO_FA, SO_AT, SO_C, humanPunch, hostOnline, joinOnline, netClosed, NET, NQ, netAuth, netPack, get camLerp(){return camLerp;},  hurtHim, hurtTick, toCorners,  Fall, MATG, matHit, matTick, bodyHull, hullPen, hullFrame, _hd, camKick, get G(){return G;}, get grade(){return gradePass;}, ropes:updateRopes, spray:updateParticles, player, ai, PUNCHES, PUNCH_ANIM, REST, samplePunch, FIGHTERS, ARENAS, buildArena, resolveHit, setCam, Boxer, updateAI, aiThink, aiMem, AI_SOUL, POW, PW, pwDrop, pwShow, pwHit, pwCast, powEv, updatePower, updatePowerFx, buildReferee, updateReferee, celebrateWin, buildBelt, endFight, get renderer(){return renderer;}, get scene(){return scene;}, get camera(){return camera;}, get composer(){return composer;}, get bloom(){return bloomPass;}, cornerFor, updateBetween, updateEntrance, showStools, get stools(){return cornerStools;},
       fighterById, get PERSONA(){return PERSONA;},
       CO, coachAct, coachReady, COACH_DEF, SK, triggerKnockdown, updateBetween, cardTable, showPunchStats, breakCam, endRound, countDraw, decision, SET, SET_ROWS, SET_FX, setPut, setStep, openSettings, closeSettings, setTab, setDev, setOpen, MV, MV_OF, MV_SC, RIT_SEQ, mvStart, mvShow, mvOf, mvPick, mvReact, humanMove, refGest, RG, updatePostKD, updateNeutralCorner, updateBreak, beginRound, get Audio(){return Audio;}, recordReplay, playReplay, startReplay, endReplay, skipReplay, showPunchStats, triggerKnockdown, riseUp, countOut, resolveBodyCollision, bodyShape, updateCamera, get NET(){return NET;}, skipWalkin, updateWalkin, finishRise, setSlipSign(v){ SLIP_SIGN=v; }, get PAD(){return PAD;}, pollPads, humanInput, netHostTick, netGuestFrame, animate, updateStage, get stage(){return stage;}, startReel, stopStage, updateRopes, get ringRopes(){return ringRopes;}, handlePlayerMovement, startClinch, updateClinch, breakClinch, endRound, decision, get portraits(){return _portraits;}, get replayBuf(){return replayBuf;}, get BX(){return BX;}, bxFrame, bxFrameAll, bxRelease, get _bxLRU(){return _bxLRU;}, get realGeo0(){return realGeo0;}, get _skinCache(){return _skinCache;}, renderPortrait, get composer(){return composer;}, buildReferee, removeReferee, THREE,
       loadRealModel, get realTpl(){return realTpl;} };
