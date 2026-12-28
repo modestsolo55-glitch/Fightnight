@@ -4777,10 +4777,10 @@ class Boxer{
     if(key==='jab'){ if(R()<(ps.flick??0.35)){ v.flick=true; v.spd*=0.84; v.body*=0.45; v.cock*=0.5; }
       else if(R()<0.35){ v.power=true; v.spd*=1.1; v.body*=1.35; } }
     if(key==='jab' && R()<0.3) v.aimY-=0.04;                                      // up the middle to the nose
-    { const hv=_hvOf(key), combo=(this._pGap||0)<0.20; v.load= hv<0.3? (v.power? 0.45 : 0) : combo? R()*0.18 : clamp(0.30+R()*0.75,0,1)*(this.stamina<25?0.6:1); if(R()<0.12 && hv>0.45 && !combo) v.load=1; styPunch(this,key,v); }
+    { const hv=_hvOf(key), combo=(this._pGap||0)<0.20; v.load= hv<0.3? (v.power? 0.45 : 0) : combo? R()*0.18 : clamp(0.30+R()*0.75,0,1)*(this.stamina<25?0.6:1); if(R()<0.12 && hv>0.45 && !combo) v.load=1; }
     this.punch={key, def, body:!!def.body, anim:PUNCH_ANIM[key], t:0, dur:def.dur*slow*v.spd, hit:false, v, ld:dgLoad(this,key), cb:G.chf?chSeq(this,key):null};
     this.nextPunch=null;
-    if(G.state==='fight'&&!this.evade){ const o=G.fighters[0]===this? G.fighters[1] : G.fighters[0]; if(o&&!o.down){ const x=o.pos.x-this.pos.x, z=o.pos.z-this.pos.z, L=Math.hypot(x,z)||1, k=(this.def.reachL||1)*(this.def.hScale||1), bent=def.up||/hook|body/.test(key), r=(def.up?.80:bent?.87:key==='low'?1.06:1.17)*k+(o._mitt||o._bag?mitReach(o,key):0), st=L>r? Math.min(L-r,.36) : bent? 0 : Math.max(L-r+.05,-.22); if(L-r<.6&&Math.abs(st)>.03){ const g=st*10*(st<0||this===player()||G.mode!=='cpu'? 1 : .5)*(this.stamina<20?0.6:1); this.kb.x+=x/L*g; this.kb.z+=z/L*g; if(st>.15&&v.sh&&v.sh.hop&&this.stamina>22) this.punch.hp=1; } } }
+    if(G.state==='fight'&&!this.evade){ const o=G.fighters[0]===this? G.fighters[1] : G.fighters[0]; if(o&&!o.down){ const x=o.pos.x-this.pos.x, z=o.pos.z-this.pos.z, L=Math.hypot(x,z)||1, k=(this.def.reachL||1)*(this.def.hScale||1), bent=def.up||/hook|body/.test(key), r=(def.up?.80:bent?.87:key==='low'?1.06:1.17)*k+(o._mitt||o._bag?mitReach(o,key):0), st=L>r? Math.min(L-r,.36) : bent? 0 : Math.max(L-r+.05,-.22); if(L-r<.6&&Math.abs(st)>.03){ const g=st*10*(st<0||this===player()||G.mode!=='cpu'? 1 : .5)*(this.stamina<20?0.6:1); this.kb.x+=x/L*g; this.kb.z+=z/L*g; } } }
     this._chain=(this._pT||0)<0.55? (this._chain||0)+1 : 1;                       // no pause between the punches: from the fifth on each one costs more
     this.punch.rq=G.state==='fight'&&G.mode!=='guest'&&!G.drill&&!G.reelMode? rdThrow(this,key) : 0;            // how well the other man knows this one by now, 0…1
     this.punch.cost=def.stam*this.rx.cost*(1+0.10*clamp(this._chain-4,0,8))*(1+RD.cost*this.punch.rq)*workCost(this,key); this.stamina=clamp(this.stamina-this.punch.cost,0,100);
@@ -4935,7 +4935,7 @@ class Boxer{
       this._fall.update(dt,opp); return; }
     if(this._fall) this._fall=null;
     if(!this.down && this._feet && this._feet.L && this._feet.L.K){ this._feet.L.K=this._feet.R.K=null; }
-    this._fr=(this._fr||0)+1; this._fdt=dt; phRestore(this);
+    phRestore(this);
     // start from guard, layer idle / move / block / slip / punch / reaction / KO
     const r={}; for(const k in REST) r[k]=[REST[k][0],REST[k][1],REST[k][2]];
 
@@ -5059,7 +5059,7 @@ class Boxer{
       r.shL=[-1.18,0.30,0.55]; r.elL=[-2.3,0,0]; r.shR=[-1.12,-0.32,-0.55]; r.elR=[-2.35,0,0];
       r.head=[0.16,0,0]; r.spine[0]+=0.12; r.chest[0]+=0.05;
     }
-    styPose(this,r);
+    styPose(this,r,dt);
     // HEAD MOVEMENT: slips, rolls, ducks, leans, and the rhythm every man has (dodge.js, groove.js)
     if(!this.down) dodgeTick(this,dt,r,opp);
 
@@ -5341,12 +5341,11 @@ class Boxer{
     const u=w[3].copy(dn).multiplyScalar(ca).addScaledVector(pp,sa);             // upper-arm direction
     const E=w[4].copy(Sp).addScaledVector(u,a), Wr=w[5].copy(Sp).addScaledVector(dn,dist);
     const f=Wr.sub(E).divideScalar(b);                                            // forearm direction
-    const bend=w[6].copy(f).addScaledVector(u,-f.dot(u)), sn=bend.length(); if(sn<1e-3) bend.copy(pp); bend.normalize(); const tw=this._fr&&!this.down&&!this._portrait? armTwist(this,side,u,bend,sn) : 0;
+    const bend=w[6].copy(f).addScaledVector(u,-f.dot(u)); if(bend.lengthSq()<1e-6) bend.copy(pp); bend.normalize();
     const Y=w[7].copy(u).negate(), X=w[8].crossVectors(Y,bend);                 // local −Y along the arm, +Z = bend side
     S.m.makeBasis(X,Y,bend); S.q.setFromRotationMatrix(S.m);
     this._rq(sh.parent,S.q2); sh.quaternion.copy(S.q2.invert().multiply(S.q));
-    if(tw){ const c=f.dot(u), q=bend.dot(f)/(1+c), z=w[9].copy(bend).addScaledVector(u,-q).addScaledVector(f,-q).normalize(), y=w[7].copy(f).negate(), x=w[8].crossVectors(y,z); S.m.makeBasis(x,y,z); el.quaternion.setFromRotationMatrix(S.m).premultiply(S.q.invert()); }
-    else el.rotation.set(-Math.acos(clamp(f.dot(u),-1,1)),0,0);
+    el.rotation.set(-Math.acos(clamp(f.dot(u),-1,1)),0,0);
   }
   // GETTING UP: off the back he sits up first, off the front (or side) he pushes up onto hands and knees — then one
   // knee, one foot planted, a hand on the knee, and up. Every key is a real pose; the body rests on the canvas
@@ -5424,7 +5423,6 @@ class Boxer{
           place(sd, f.p.x, gy+Math.sin(Math.PI*e)*0.02, f.p.z); } }
       return; }
     F.L.jf=F.R.jf=null;
-    if(this.punch&&this.punch.hp===1&&!this._qs){ this.punch.hp=2; for(const sd of ['L','R']){ const f=F[sd]; f.step={from:f.p.clone(),ry:f.ry,t:sd==='R'?0:-.03,dur:.25,h:.075}; } }
     const eL=err('L'), eR=err('R'), th=0.075*(1+(St[0]-1)*(1-wk))+0.10*wk, th2=0.32+0.2*wk;
     if(qsFeet(this,F)){} else if(!F.L.step && !F.R.step){ if(Math.max(eL,eR)>th) go(wk>0.4&&F.last&&Math.min(eL,eR)>th*0.6? (F.last==='L'?'R':'L') : (eL>=eR?'L':'R')); }          // one foot at a time: step, then drag
     else { if(!F.L.step && eL>th2) go('L',true); if(!F.R.step && eR>th2) go('R',true); if(wk<.3&&!F.L.step!==!F.R.step){ const a=F.L.step?'L':'R', o=a==='L'?'R':'L', q=F[a].step; if((o==='L'?eL:eR)>th&&q.t/q.dur>St[4]&&(F[o].pl||0)>.085) go(o); } }  // shoved / spinning: both
@@ -5613,7 +5611,6 @@ class Boxer{
       const step=(this.punch.key==='jab'||this.punch.key==='low')? (pv.flick?0.05: pv.power?0.2 : 0.15) : 0.03;   // flick vs stepping power jab
       if(step>0.05 && (this.def.bounceMul||1)>1.15) bd=drive*0.018;                         // dancers spring into the jab
       { const o=G.fighters&&(G.fighters[0]===this?G.fighters[1]:G.fighters[0]), d=o&&o.pos&&!o.down? Math.hypot(o.pos.x-this.pos.x,o.pos.z-this.pos.z) : 2; this.punch.rm=this.punch.rm??clamp((d-.80)/.36,.15,1); }
-      if(this.punch.hp) bd=Math.max(bd,drive*.040);
       bf += drive*(heavy*0.12 + step)*this.punch.rm;
     }
     if(!this.down){ bf=soGlide(this,'f',bf,dt); this.bobY=(this.bobY||0)+soGlide(this,'y',bd,dt); } else if(this._gl) this._gl=null;
@@ -6313,17 +6310,16 @@ function soPath(b,P,side,guard,Hh,F,up,out,opp,dt,want,pole,gp){
   else if(!P.hit&&P.ai!=null&&u<pk+.04&&opp&&!dgLost(opp)&&soReady(opp)){ soFresh(opp); const d=soSpot(opp,P,P.ai,P.sg,V[3]).sub(tw), L=d.length(), mx=2.3*dt; if(L<.6) tw.addScaledVector(d,L>mx?mx/L:1); }
   if(upc&&u<_cuOf(key)&&opp&&opp.j){ const h=rig(opp.worldHead(V[8])), c=rig(opp.j.chest.getWorldPosition(V[9])); P.ln=clamp((c.sub(h).dot(F)-.05)/.17,0,1); } const ln=P.ln??.5;
   const T=rig(V[4].copy(tw)); T.addScaledVector(out,pv.aimX).addScaledVector(up,pv.aimY);
-  if(hook) dW.copy(F).multiplyScalar(.72).addScaledVector(out,body?-.62:-.69).addScaledVector(up,body?-.10:0); else if(upc) dW.copy(up).multiplyScalar(.64+.22*ln).addScaledVector(F,.77-.27*ln); else dW.subVectors(T,sh); dW.normalize(); const Sh=pv.sh, sC=Sh&&Sh.c; if(Sh&&Sh.d) dW.addScaledVector(F,Sh.d[0]).addScaledVector(up,Sh.d[1]).addScaledVector(out,Sh.d[2]).normalize(); T.addScaledVector(dW,-(SO_TP*k-.055));      // the knuckles go through the spot, the wrist stays behind them
+  if(hook) dW.copy(F).multiplyScalar(.72).addScaledVector(out,body?-.62:-.69).addScaledVector(up,body?-.10:0); else if(upc) dW.copy(up).multiplyScalar(.64+.22*ln).addScaledVector(F,.77-.27*ln); else dW.subVectors(T,sh); dW.normalize(); T.addScaledVector(dW,-(SO_TP*k-.055));      // the knuckles go through the spot, the wrist stays behind them
   const len=b.j['el'+side].position.length()+b.j['g'+side].position.length(), reach=len*(upc?.92:hook?.97:1), off=V[8].subVectors(T,sh), L=off.length(); if(L>reach) T.copy(sh).addScaledVector(off,reach/L);
   const back=(P._bk=Math.min(1,(P._bk||0)+((u>pk||P.hit)?dt/.13:0))), bk=back*back*(3-2*back);
-  if(w<=0||!(hook||upc||sC)) want.copy(guard).lerp(T,w);
-  else { const C=V[6].copy(T); if(!hook&&!upc) C.add(guard).multiplyScalar(.5); else if(hook) C.addScaledVector(out,(body?.47:.50)*pv.arc).addScaledVector(F,body?-.13:-.12).addScaledVector(up,body?-.13:.05); else C.addScaledVector(up,-(.38+.14*ln)*pv.arc).addScaledVector(F,-.42+.26*ln).addScaledVector(out,(P.lane||0)*1.3); if(sC) C.addScaledVector(F,sC[0]*k).addScaledVector(up,sC[1]*k).addScaledVector(out,sC[2]*k); if(bk>0) C.lerp(V[8].addVectors(guard,T).multiplyScalar(.5),bk*.85); const a=(1-w)*(1-w), c=2*w*(1-w); want.copy(guard).multiplyScalar(a).addScaledVector(C,c).addScaledVector(T,w*w); }
-  { const ld=pv.load||0, a=punchLoad(key,u)*(pv.cock||1)*(pv.flick?.35:1)*(1+1.15*ld), W=PUNCH_WIND[key]; if(W&&a>0) want.addScaledVector(F,W[0]*a).addScaledVector(up,W[1]*a).addScaledVector(out,W[2]*a); if(Sh&&Sh.w&&a>0) want.addScaledVector(F,Sh.w[0]*a*k).addScaledVector(up,Sh.w[1]*a*k).addScaledVector(out,Sh.w[2]*a*k); }                    // the fist loads first
+  if(w<=0||!(hook||upc)) want.copy(guard).lerp(T,w);
+  else { const C=V[6].copy(T); if(hook) C.addScaledVector(out,(body?.47:.50)*pv.arc).addScaledVector(F,body?-.13:-.12).addScaledVector(up,body?-.13:.05); else C.addScaledVector(up,-(.38+.14*ln)*pv.arc).addScaledVector(F,-.42+.26*ln).addScaledVector(out,(P.lane||0)*1.3); if(bk>0) C.lerp(V[8].addVectors(guard,T).multiplyScalar(.5),bk*.85); const a=(1-w)*(1-w), c=2*w*(1-w); want.copy(guard).multiplyScalar(a).addScaledVector(C,c).addScaledVector(T,w*w); }
+  { const ld=pv.load||0, a=punchLoad(key,u)*(pv.cock||1)*(pv.flick?.35:1)*(1+1.15*ld), W=PUNCH_WIND[key]; if(W&&a>0) want.addScaledVector(F,W[0]*a).addScaledVector(up,W[1]*a).addScaledVector(out,W[2]*a); }                    // the fist loads first
   if(!P.hit){ const q=(u-pk)/((1-pk)*.62); if(q>0&&q<1){ const s2=Math.sin(Math.PI*Math.pow(q,.8))*(.8+.5*(pv.load||0)); if(hook) want.addScaledVector(out,-.26*s2).addScaledVector(F,-.05*s2); else if(upc) want.addScaledVector(up,.15*s2).addScaledVector(F,-.07*s2); else if(key==='cross') want.addScaledVector(up,-.05*s2).addScaledVector(out,-.05*s2); } }      // nothing there: the swing carries on
   else if(P.thr&&P.gdir){ const e=clamp(P.thT/.24,0,1); if(e<1){ const o0=rig(V[8].setFromMatrixPosition(rt.matrixWorld)), g=rig(V[9].setFromMatrixPosition(rt.matrixWorld).add(P.gdir)).sub(o0); want.addScaledVector(g,(.045+.175*P.thr)*Math.sin(Math.PI*Math.pow(e,.55))); } }                                                        // through the target
   if(hook) pole.set(0,.08+(pv.elbow||0)*.6,0).addScaledVector(out,1).addScaledVector(F,-.25); else if(upc) pole.set(0,-1,0).addScaledVector(F,-.35).addScaledVector(out,.28);
   else { const c=clamp((.94-L/len)/.32,0,1); pole.set(0,-1+.45*c,0).addScaledVector(out,.55+.55*c); }                                                 // a short straight: the elbow comes up behind the fist
-  if(Sh&&Sh.e){ const q=clamp(w*1.6,0,1); pole.addScaledVector(out,Sh.e[0]*q).addScaledVector(up,Sh.e[1]*q).addScaledVector(F,Sh.e[2]*q); }
   { const q=clamp((u-pk-.06)/((1-pk)*.5),0,1); if(q>0) pole.normalize().lerp(gp.normalize(),q*q*(3-2*q)); }                                           // the elbow drops first, then the fist comes home
   
 }
@@ -6656,7 +6652,7 @@ function lifePose(b, dt, r, opp){
   if((L.wT-=dt)<=0){ L.wT=rand(0.28,0.85)/(0.55+0.45*bm)*(1+tired*0.6); L.wt=Math.random()<0.78? -Math.sign(L.wt||1)*rand(0.35,1) : rand(-1,1); }
   if((L.sT-=dt)<=0){ L.sT=rand(0.35,1.1)/(0.5+0.5*wv); L.st=Math.random()<0.7? -Math.sign(L.st||1)*rand(0.3,1) : rand(-0.5,0.5); }
   const om=(5.2+1.6*bm)*(1-tired*0.25); L.wv+=(om*om*(L.wt*busy-L.w)-1.5*om*L.wv)*dt; L.w+=L.wv*dt; L.sv+=(om*om*(L.st*busy-L.s)-1.5*om*L.sv)*dt; L.s+=L.sv*dt;
-  let ox=L.s*0.034*(0.7+0.3*wv), oz=L.w*0.050+styOf(b).wt*box*(b.punch?.4:1), roll=0, dip=0;
+  let ox=L.s*0.034*(0.7+0.3*wv), oz=L.w*0.050+styOf(b).wt*box*(b._stK??1), roll=0, dip=0;
   r.hips[2]+=-L.s*0.045; r.hips[1]+=L.w*0.05+_nz(t*0.9,L.ph[0])*0.045*busy; r.hips[0]+=-L.w*0.02;
   r.spine[2]+=-L.s*0.055*wv; r.chest[2]+=L.s*0.035; r.spine[0]+=L.w*0.045; r.chest[1]+=_nz(t*1.1,L.ph[1])*0.06*busy-L.w*0.03; r.chest[0]+=_nz(t*0.8,L.ph[2])*0.03;
   r.head[2]+=L.s*0.05+_nz(t*0.7,L.ph[3])*0.035; r.head[0]+=-L.w*0.03+_nz(t*1.3,L.ph[4])*0.03;
@@ -6672,7 +6668,7 @@ function lifePose(b, dt, r, opp){
   const pw=air? 1.28 : 0.62; L.pulse+=(pw-L.pulse)*(1-Math.exp(-dt*16)); if(b.moving>0.3) L.avg+=(L.pulse-L.avg)*(1-Math.exp(-dt*1.5));                       // the body travels while a foot travels
   // ---- the punch comes from the ground: load one leg, drive over to the other ----
   if(b.punch){ const P=b.punch, k=P.key, u=clamp(P.t/P.dur,0,1), pk=PUNCH_ANIM[k].peak, w=clamp(punchW(k,clamp(u+0.075,0,1),P.v),-0.3,1.12), W=Math.max(0,w), lo=punchLoad(k,u)*(1+0.7*(P.v&&P.v.load||0)), bd=(P.v&&P.v.body)||1, M=LIFE_PUNCH[k];
-    if(M){ ox+=(M[0]*lo+M[3]*W)*bd; oz+=(M[1]*lo+M[4]*W)*bd; dip+=(M[2]*lo+M[5]*W); const B=P.v&&P.v.sh&&P.v.sh.b; if(B){ ox+=B[0]*lo+B[3]*W; oz+=B[1]*lo+B[4]*W; dip+=B[2]*lo+B[5]*W; } } }
+    if(M){ ox+=(M[0]*lo+M[3]*W)*bd; oz+=(M[1]*lo+M[4]*W)*bd; dip+=(M[2]*lo+M[5]*W); } }
   // ---- height of the stance ----
   const gs=b.def.guardStyle, lowW=(b._portrait? 0 : poLow(b))*box - rx*0.012 + tired*0.016*box; poPose(b,r,box,dt); L.low+=(lowW-L.low)*(1-Math.exp(-dt*5));
   if(rx>0 && !b.celebrate){ const lk=r.head[1]-REST.head[1], la=Math.abs(lk), look=(la<0.55? lk : Math.sign(lk)*Math.max(0,1.1-la))*0.8-lk*0.45;      // he looks at the other man, but not over his own back
@@ -6690,114 +6686,85 @@ function lifePose(b, dt, r, opp){
    round, the shoulders come forward and up, the chin is down between them and he looks out from under his brows.
    How deep he stands follows from the length of his own legs and the bend his style asks for; how high he can stand from
    where his feet are: wide apart = lower, together = taller. ---- */
-/* ============================ EVERY MAN STANDS, STEPS AND HITS HIS OWN WAY ============================
+/* ============================ EVERY MAN STANDS AND STEPS HIS OWN WAY ============================
    Taken from what is written about the real men (recherche/boxer_stile.md): where the feet are, which leg carries him, how far he leans and to
-   which side, how level the head sits, how long and how high his steps are, and the line his fists take.
+   which side, how level the head sits, how long and how high his steps are, and where his gloves live.
      ft  feet for a man of 1.80 m: [lead foot out, lead foot forward, rear foot out, rear foot back] (m) · fy  how far each foot is turned out (lead, rear)
      kn  bend of the knee (degrees, 180 = straight) · hl  back heel off the canvas · wt  weight: + over the front foot, - on the back leg (m)
      ln  lean of the trunk [towards the other man, to his rear side] · bl  more (+) or less (-) side-on · ht  how far the head may tilt · cn  how far the chin goes down (degrees)
      st  steps: [how late he takes one, how high, how long it takes, tempo of the bounce, how far one foot is before the other one goes]
      G   where his gloves live [forward, up, out] from the middle of the skull
-     P   his punches: c  the way of the fist bends (forward, up, out) · w  more wind-up · d  the knuckles come from another side · e  the elbow (out, up, forward)
-         m  how much of the body goes with it · ld  how far he loads up · b  what the hips do: [side, forward, down] loading, the same driving · hop  he leaps in with it ---- */
-const STY_D={ft:[.145,.235,.165,.225],fy:[.30,.80],kn:0,hl:null,wt:0,ln:[0,0],bl:0,ht:4,cn:19,st:[1,1,1,1,0.84],G:null,P:{}};
+   How he punches is not in here: every punch is thrown the way it always was (fistpath.js). ---- */
+const STY_D={ft:[.145,.235,.165,.225],fy:[.30,.80],kn:0,hl:null,wt:0,ln:[0,0],bl:0,ht:4,cn:19,st:[1,1,1,1,0.84],G:null};
 const STY={
   // Ali: tall, on his toes, the trunk away from you, the left at the hip; the feet skim over the canvas
-  ali:{ft:[.130,.262,.150,.235],fy:[.38,.92],kn:162,hl:.32,wt:-.018,ln:[-.13,.02],bl:.05,ht:4,st:[0.85,0.7,0.78,1,0.69],G:{L:[.33,-.50,.150],R:[.17,-.23,.095]},
-    P:{jab:{c:[.03,-.12,.05],w:[.01,-.04,.02],m:.9},low:{c:[0,-.06,.03]},cross:{c:[0,.03,.03],m:1.05},lhook:{c:[.02,.02,.05]},rhook:{c:[0,.05,.05]}}},
+  ali:{ft:[.130,.262,.150,.235],fy:[.38,.92],kn:162,hl:.32,wt:-.018,ln:[-.13,.02],bl:.05,ht:4,st:[0.85,0.7,0.78,1,0.69],G:{L:[.33,-.50,.150],R:[.17,-.23,.095]}},
   // Tyson: square, coiled, the gloves at the cheeks; the hips throw the hooks and he comes off the floor with the left
-  tyson:{ft:[.175,.190,.185,.190],fy:[.12,.62],kn:131,hl:.24,wt:.022,ln:[.05,0],bl:-.16,ht:5,cn:23,st:[0.85,0.85,0.8,1.12,0.72],G:{L:[.145,-.165,.078],R:[.135,-.170,.082]},
-    P:{jab:{m:1.2},cross:{m:1.1,ld:.3},lhook:{c:[.02,-.06,-.12],b:[-.022,.004,.034,.022,.040,-.012],m:1.2,hop:1},rhook:{c:[.02,-.05,-.11],b:[.018,-.010,.032,-.018,.030,-.010],m:1.2},lupper:{c:[.02,-.04,-.02],b:[-.01,0,.036,.01,.02,-.022],m:1.15},rupper:{c:[.02,-.04,-.02],b:[.01,0,.036,-.01,.02,-.022],m:1.15},lbody:{b:[-.014,0,.020,.010,.020,.010],m:1.15},rbody:{b:[.014,0,.020,-.010,.020,.010],m:1.15}}},
+  tyson:{ft:[.175,.190,.185,.190],fy:[.12,.62],kn:131,hl:.24,wt:.022,ln:[.05,0],bl:-.16,ht:5,cn:23,st:[0.85,0.85,0.8,1.12,0.72],G:{L:[.145,-.165,.078],R:[.135,-.170,.082]}},
   // Fury: a tower that leans away, the left paws, everything twitches; long loops
-  fury:{ft:[.150,.275,.165,.240],fy:[.34,.90],kn:158,hl:.20,wt:-.030,ln:[-.15,.05],bl:.06,ht:7,st:[1.25,1,1.1,0.8,0.87],G:{L:[.36,-.42,.135],R:[.16,-.25,.115]},
-    P:{jab:{c:[.02,-.09,.06],m:.8},cross:{c:[0,.05,.09],e:[.35,.1,0]},lhook:{c:[-.02,.04,.10]},rhook:{c:[-.02,.08,.12],e:[0,.15,0]},rupper:{c:[.04,-.06,.05]},lupper:{c:[.04,-.06,.05]}}},
+  fury:{ft:[.150,.275,.165,.240],fy:[.34,.90],kn:158,hl:.20,wt:-.030,ln:[-.15,.05],bl:.06,ht:7,st:[1.25,1,1.1,0.8,0.87],G:{L:[.36,-.42,.135],R:[.16,-.25,.115]}},
   // Usyk: long stance, soft knees, never on his heels; the front hand is high and in your way
-  usyk:{ft:[.150,.262,.165,.245],fy:[.36,.90],kn:146,hl:.30,wt:-.004,ln:[-.02,.02],bl:.06,ht:4,st:[.78,0.85,.80,1.15,0.66],G:{L:[.30,-.15,.075],R:[.14,-.17,.090]},
-    P:{jab:{c:[0,.02,.01]},cross:{c:[.02,.0,.03],m:1.1},lhook:{c:[.02,.03,.03]},rupper:{c:[.03,-.03,0]}}},
+  usyk:{ft:[.150,.262,.165,.245],fy:[.36,.90],kn:146,hl:.30,wt:-.004,ln:[-.02,.02],bl:.06,ht:4,st:[.78,0.85,.80,1.15,0.66],G:{L:[.30,-.15,.075],R:[.14,-.17,.090]}},
   // Canelo: feet nailed down, turned away behind a high guard, the head just off the line; the whole back goes into it
-  canelo:{ft:[.165,.225,.175,.225],fy:[.24,.76],kn:143,hl:.15,wt:-.008,ln:[.02,.06],bl:.08,ht:6,st:[1.2,0.75,1.05,0.75,0.93],G:{L:[.19,-.165,.082],R:[.125,-.170,.088]},
-    P:{jab:{m:1.1},cross:{c:[0,.09,.08],d:[0,-.26,0],e:[.45,.30,0],m:1.12},lhook:{c:[-.01,.01,.03],w:[-.03,-.03,.04],b:[-.012,0,.012,.016,.014,0],m:1.22},rhook:{c:[0,.06,.03],d:[0,-.12,0],m:1.15},lbody:{w:[-.03,-.03,.03],b:[-.014,0,.016,.010,.012,.012],m:1.25},rupper:{c:[.02,-.06,.02],m:1.2},lupper:{m:1.15}}},
+  canelo:{ft:[.165,.225,.175,.225],fy:[.24,.76],kn:143,hl:.15,wt:-.008,ln:[.02,.06],bl:.08,ht:6,st:[1.2,0.75,1.05,0.75,0.93],G:{L:[.19,-.165,.082],R:[.125,-.170,.088]}},
   // Inoue: wide and low, the back foot far behind him, a coiled spring; in with the jab, out on the same line
-  inoue:{ft:[.140,.262,.155,.290],fy:[.30,.82],kn:139,hl:.33,wt:-.006,ln:[.05,0],bl:.06,ht:3,st:[0.78,0.8,.80,1.25,0.72],G:{L:[.25,-.23,.085],R:[.125,-.19,.085]},
-    P:{jab:{b:[0,-.006,0,0,.030,.008],m:1.2},cross:{b:[0,-.008,0,0,.020,.006],m:1.15},lhook:{c:[.03,0,-.08],m:1.15},lbody:{c:[.02,-.03,-.03],m:1.2},rhook:{c:[.02,.02,-.05]}}},
+  inoue:{ft:[.140,.262,.155,.290],fy:[.30,.82],kn:139,hl:.33,wt:-.006,ln:[.05,0],bl:.06,ht:3,st:[0.78,0.8,.80,1.25,0.72],G:{L:[.25,-.23,.085],R:[.125,-.19,.085]}},
   // Mayweather: narrow and side-on, the shoulder in front of the chin, back on the rear leg; short and straight
-  mayweather:{ft:[.120,.232,.140,.205],fy:[.46,1.02],kn:152,hl:.18,wt:-.030,ln:[-.09,.07],bl:.16,ht:6,st:[0.92,0.7,0.9,0.85,0.8],G:{L:[.25,-.50,-.015],R:[.125,-.165,.070]},
-    P:{jab:{c:[.02,-.14,-.02],m:.95},low:{c:[0,-.05,0]},cross:{c:[.02,.0,-.02],w:[.04,.01,-.01],ld:.22,m:1.0},lhook:{c:[.02,-.05,-.04],m:1.1},rupper:{c:[.03,-.02,-.02]}}},
+  mayweather:{ft:[.120,.232,.140,.205],fy:[.46,1.02],kn:152,hl:.18,wt:-.030,ln:[-.09,.07],bl:.16,ht:6,st:[0.92,0.7,0.9,0.85,0.8],G:{L:[.25,-.50,-.015],R:[.125,-.165,.070]}},
   // Pacquiao: wide, springy, southpaw; he pushes off the back leg and the left hand comes with all of him
-  pacquiao:{ft:[.155,.255,.170,.255],fy:[.30,.85],kn:143,hl:.34,wt:.004,ln:[.06,-.02],bl:.02,ht:5,st:[.80,1.15,.80,1.3,0.66],G:{L:[.22,-.20,.090],R:[.135,-.21,.100]},
-    P:{jab:{m:1.15},cross:{c:[.02,-.04,.07],b:[.004,-.010,.010,-.016,.045,.012],m:1.25,hop:1},lhook:{c:[0,.05,.07],hop:1,m:1.1},lupper:{c:[.03,-.04,.04]},rbody:{m:1.1}}},
+  pacquiao:{ft:[.155,.255,.170,.255],fy:[.30,.85],kn:143,hl:.34,wt:.004,ln:[.06,-.02],bl:.02,ht:5,st:[.80,1.15,.80,1.3,0.66],G:{L:[.22,-.20,.090],R:[.135,-.21,.100]}},
   // Garcia: upright, the chin a little high, everything waits for the short left hook
-  garcia:{ft:[.135,.255,.150,.235],fy:[.34,.88],kn:156,hl:.26,wt:-.016,ln:[-.09,.02],bl:.05,ht:4,cn:12,st:[1,0.95,0.92,1,0.79],G:{L:[.27,-.25,.090],R:[.15,-.20,.095]},
-    P:{jab:{m:1.0},cross:{m:1.05},lhook:{c:[.05,.0,-.12],w:[.02,.01,-.05],ld:.22,m:1.2},lbody:{c:[.03,0,-.05]}}},
+  garcia:{ft:[.135,.255,.150,.235],fy:[.34,.88],kn:156,hl:.26,wt:-.016,ln:[-.09,.02],bl:.05,ht:4,cn:12,st:[1,0.95,0.92,1,0.79],G:{L:[.27,-.25,.090],R:[.15,-.20,.095]}},
   custom:{},
 
   // Frazier: square and low under crossed gloves; he sinks to the left and the hook brings him up again
-  frazier:{ft:[.180,.185,.190,.190],fy:[.10,.58],kn:129,hl:.24,wt:.030,ln:[.08,-.03],bl:-.18,ht:7,cn:26,st:[0.8,0.85,0.82,1.05,0.75],G:{L:[.165,-.250,.040],R:[.125,-.150,.060]},
-    P:{jab:{m:.9},cross:{m:.9,ld:.3},lhook:{c:[.02,-.16,.02],w:[-.02,-.15,.04],b:[-.034,.006,.058,.030,.050,-.040],ld:[.6,1],m:1.28,hop:1},lbody:{c:[.02,-.05,.02],w:[-.01,-.06,.03],b:[-.024,.004,.034,.018,.030,.006],m:1.2},rhook:{c:[.02,-.03,-.03]}}},
+  frazier:{ft:[.180,.185,.190,.190],fy:[.10,.58],kn:129,hl:.24,wt:.030,ln:[.08,-.03],bl:-.18,ht:7,cn:26,st:[0.8,0.85,0.82,1.05,0.75],G:{L:[.165,-.250,.040],R:[.125,-.150,.060]}},
   // Foreman: upright and square, both arms out like a door; clubs, thrown with the arm and no hurry
-  foreman:{ft:[.180,.215,.190,.205],fy:[.14,.60],kn:154,hl:.08,wt:.010,ln:[-.05,0],bl:-.14,ht:3,cn:14,st:[1.4,0.7,1.05,0.6,1],G:{L:[.36,-.16,.060],R:[.27,-.20,.085]},
-    P:{jab:{e:[.30,.15,0],m:1.2},cross:{c:[-.02,.04,.12],e:[.6,.35,0],ld:[.45,1]},lhook:{c:[-.05,.05,.16],w:[-.04,.0,.08],e:[0,.05,0],ld:[.5,1]},rhook:{c:[-.05,.09,.18],w:[-.05,.02,.08],ld:[.5,1]},rupper:{c:[.05,-.10,.14],w:[-.04,-.06,.08],ld:[.5,1]},lupper:{c:[.05,-.08,.12],w:[-.03,-.05,.07],ld:[.45,1]},rbody:{c:[-.02,0,.12]},lbody:{c:[-.02,0,.12]}}},
+  foreman:{ft:[.180,.215,.190,.205],fy:[.14,.60],kn:154,hl:.08,wt:.010,ln:[-.05,0],bl:-.14,ht:3,cn:14,st:[1.4,0.7,1.05,0.6,1],G:{L:[.36,-.16,.060],R:[.27,-.20,.085]}},
   // Louis: the rear leg carries him, the shoulders lie back, he shuffles a few inches; and nothing he throws is longer than it has to be
-  louis:{ft:[.125,.238,.150,.215],fy:[.34,.86],kn:150,hl:.16,wt:-.032,ln:[-.10,.03],bl:.08,ht:3,cn:13,st:[0.62,0.45,.80,0.7,1],G:{L:[.28,-.27,.070],R:[.17,-.23,.070]},
-    P:{jab:{b:[0,0,0,0,.018,.004],m:1.15},cross:{w:[.04,.02,-.01],b:[0,0,0,0,.030,.006],ld:[0,.35],m:1.1},lhook:{c:[.07,.0,-.22],w:[.03,.0,-.09],ld:[0,.35],m:1.05},rhook:{c:[.08,.0,-.22],w:[.06,.03,-.08],ld:[0,.35],m:1.05},lupper:{c:[.05,.06,0],w:[.02,.07,-.02],ld:[0,.35]},rupper:{c:[.05,.06,0],w:[.03,.08,-.02],ld:[0,.35]},lbody:{c:[.05,0,-.16],w:[.04,.05,-.08],ld:[0,.35]},rbody:{c:[.05,0,-.16],w:[.05,.05,-.07],ld:[0,.35]}}},
+  louis:{ft:[.125,.238,.150,.215],fy:[.34,.86],kn:150,hl:.16,wt:-.032,ln:[-.10,.03],bl:.08,ht:3,cn:13,st:[0.62,0.45,.80,0.7,1],G:{L:[.28,-.27,.070],R:[.17,-.23,.070]}},
   // Marciano: bent over, leaning to his right, all of it stored in the back leg; and then the right hand comes over the top like an axe
-  marciano:{ft:[.170,.225,.185,.245],fy:[.22,.80],kn:125,hl:.22,wt:-.014,ln:[.10,.10],bl:-.02,ht:9,cn:25,st:[1,0.75,1,0.8,0.9],G:{L:[.20,-.21,.060],R:[.10,-.215,.105]},
-    P:{jab:{m:.95},cross:{c:[-.04,.30,.26],d:[0,-.62,-.06],e:[1.0,1.0,-.3],w:[-.08,-.15,.12],b:[.028,-.030,.040,-.036,.055,.034],ld:[.6,1],m:1.3},rhook:{c:[-.02,.24,.10],d:[0,-.42,0],w:[-.07,-.14,.08],b:[.026,-.024,.036,-.030,.040,.030],ld:[.6,1],m:1.2},lhook:{c:[0,.03,.05],w:[0,-.05,.03]},rbody:{b:[.016,-.014,.026,-.018,.030,.022],m:1.15},rupper:{w:[-.03,-.06,.03],m:1.1}}},
+  marciano:{ft:[.170,.225,.185,.245],fy:[.22,.80],kn:125,hl:.22,wt:-.014,ln:[.10,.10],bl:-.02,ht:9,cn:25,st:[1,0.75,1,0.8,0.9],G:{L:[.20,-.21,.060],R:[.10,-.215,.105]}},
   // Robinson: loose and upright on springs, hits from every balance; long whipping hooks
-  robinson:{ft:[.135,.250,.150,.230],fy:[.32,.86],kn:154,hl:.32,wt:-.004,ln:[-.05,.01],bl:.03,ht:4,st:[0.85,1.05,0.78,1.15,0.69],G:{L:[.29,-.30,.090],R:[.17,-.24,.080]},
-    P:{jab:{m:1.1},cross:{m:1.1},lhook:{c:[-.01,-.02,.09],w:[-.02,-.05,.05],m:1.2},rhook:{c:[-.01,.03,.08],m:1.12},lupper:{c:[.03,-.08,.03],m:1.15},rupper:{c:[.03,-.08,.03],m:1.15},lbody:{c:[0,-.02,.05]}}},
+  robinson:{ft:[.135,.250,.150,.230],fy:[.32,.86],kn:154,hl:.32,wt:-.004,ln:[-.05,.01],bl:.03,ht:4,st:[0.85,1.05,0.78,1.15,0.69],G:{L:[.29,-.30,.090],R:[.17,-.24,.080]}},
   // Leonard: toes, a low left, and the bolo that winds up like a softball pitch
-  leonard:{ft:[.130,.252,.150,.235],fy:[.36,.90],kn:155,hl:.34,wt:-.010,ln:[-.07,.02],bl:.05,ht:5,st:[.88,1.05,.80,1.22,0.66],G:{L:[.31,-.36,.110],R:[.17,-.23,.090]},
-    P:{jab:{c:[.02,-.08,.04]},cross:{m:1.08},lhook:{c:[.02,-.02,.03],m:1.12},rupper:{c:[.02,-.16,.12],w:[-.12,-.10,.14],ld:[.5,1],m:1.1},lupper:{c:[.02,-.06,.03]}}},
+  leonard:{ft:[.130,.252,.150,.235],fy:[.36,.90],kn:155,hl:.34,wt:-.010,ln:[-.07,.02],bl:.05,ht:5,st:[.88,1.05,.80,1.22,0.66],G:{L:[.31,-.36,.110],R:[.17,-.23,.090]}},
   // Hagler: side-on, solid, always half a step nearer; a right jab like a fence post
-  hagler:{ft:[.145,.250,.165,.235],fy:[.38,.92],kn:145,hl:.20,wt:.010,ln:[.03,.01],bl:.10,ht:3,st:[0.92,0.7,0.92,0.9,0.84],G:{L:[.28,-.22,.070],R:[.14,-.20,.080]},
-    P:{jab:{b:[0,-.004,0,0,.024,.004],ld:[.2,.5],m:1.3},cross:{m:1.1},lhook:{c:[.02,.02,.0],m:1.15},rhook:{c:[.01,.04,.02]}}},
+  hagler:{ft:[.145,.250,.165,.235],fy:[.38,.92],kn:145,hl:.20,wt:.010,ln:[.03,.01],bl:.10,ht:3,st:[0.92,0.7,0.92,0.9,0.84],G:{L:[.28,-.22,.070],R:[.14,-.20,.080]}},
   // Hearns: long, thin and side-on, the left swings at the belt and flicks up out of nowhere; the right comes down on you
-  hearns:{ft:[.115,.290,.140,.250],fy:[.48,1.02],kn:155,hl:.22,wt:-.020,ln:[-.07,.05],bl:.10,ht:5,st:[1.1,0.85,0.92,0.95,0.84],G:{L:[.24,-.55,.040],R:[.13,-.16,.060]},
-    P:{jab:{c:[.04,-.26,.09],w:[.0,-.04,.05],e:[-.2,0,.1],m:.8},low:{c:[0,-.08,.04]},cross:{c:[.0,.17,.05],d:[0,-.36,0],e:[.45,.45,0],b:[0,-.006,0,0,.024,.010],m:1.2},lhook:{c:[-.02,-.02,.10],w:[-.02,-.04,.05]},rbody:{c:[0,0,.06],m:1.15},lbody:{c:[0,0,.06]}}},
+  hearns:{ft:[.115,.290,.140,.250],fy:[.48,1.02],kn:155,hl:.22,wt:-.020,ln:[-.07,.05],bl:.10,ht:5,st:[1.1,0.85,0.92,0.95,0.84],G:{L:[.24,-.55,.040],R:[.13,-.16,.060]}},
   // Durán: rolling, bent over the front foot, one shoulder always lower; over the top with the right
-  duran:{ft:[.160,.225,.175,.215],fy:[.22,.74],kn:138,hl:.24,wt:.020,ln:[.07,.04],bl:-.02,ht:8,cn:22,st:[0.85,0.9,0.82,1,0.75],G:{L:[.23,-.25,.095],R:[.15,-.20,.090]},
-    P:{jab:{m:1.1},cross:{c:[-.01,.13,.13],d:[0,-.28,0],e:[.6,.45,0],m:1.15},lhook:{c:[0,.02,.03],w:[-.02,-.04,.03],m:1.12},rupper:{c:[.03,-.05,.02],m:1.12},rhook:{c:[0,.09,.05],d:[0,-.15,0]}}},
+  duran:{ft:[.160,.225,.175,.215],fy:[.22,.74],kn:138,hl:.24,wt:.020,ln:[.07,.04],bl:-.02,ht:8,cn:22,st:[0.85,0.9,0.82,1,0.75],G:{L:[.23,-.25,.095],R:[.15,-.20,.090]}},
   // Holyfield: tight and bouncing, compact inside
-  holyfield:{ft:[.150,.222,.165,.215],fy:[.24,.76],kn:146,hl:.28,wt:.006,ln:[.03,0],bl:-.06,ht:4,st:[0.88,1.05,0.84,1.12,0.72],G:{L:[.20,-.18,.080],R:[.125,-.18,.088]},
-    P:{jab:{m:1.1},lhook:{c:[.03,.0,-.08],m:1.15},rhook:{c:[.03,.01,-.07],m:1.1},cross:{m:1.1},lupper:{m:1.1},rupper:{m:1.1}}},
+  holyfield:{ft:[.150,.222,.165,.215],fy:[.24,.76],kn:146,hl:.28,wt:.006,ln:[.03,0],bl:-.06,ht:4,st:[0.88,1.05,0.84,1.12,0.72],G:{L:[.20,-.18,.080],R:[.125,-.18,.088]}},
   // Lewis: as tall as he can be, the left out in front, the right a piston
-  lewis:{ft:[.160,.265,.175,.245],fy:[.28,.82],kn:160,hl:.16,wt:-.016,ln:[-.07,.02],bl:.06,ht:3,cn:14,st:[1.25,0.8,1.1,0.82,0.93],G:{L:[.34,-.24,.065],R:[.14,-.18,.075]},
-    P:{jab:{m:1.1},cross:{c:[.02,.02,.0],b:[0,-.010,0,0,.022,0],ld:[.35,1],m:1.25},rupper:{c:[.04,-.10,.02],w:[-.03,-.05,.02],m:1.2},lhook:{c:[-.01,.02,.06]},rhook:{c:[0,.05,.05]}}},
+  lewis:{ft:[.160,.265,.175,.245],fy:[.28,.82],kn:160,hl:.16,wt:-.016,ln:[-.07,.02],bl:.06,ht:3,cn:14,st:[1.25,0.8,1.1,0.82,0.93],G:{L:[.34,-.24,.065],R:[.14,-.18,.075]}},
   // Holmes: the whip from the hip; tall, light, the hand drops again when it has done its work
-  holmes:{ft:[.130,.262,.150,.235],fy:[.36,.90],kn:159,hl:.28,wt:-.016,ln:[-.10,.02],bl:.07,ht:3,st:[0.98,0.85,0.86,1.05,0.72],G:{L:[.31,-.40,.100],R:[.135,-.185,.080]},
-    P:{jab:{c:[.05,-.18,.05],w:[-.02,-.04,.02],m:1.1},low:{c:[.02,-.08,.03]},cross:{c:[0,.06,.05],m:1.05},rhook:{c:[0,.07,.08]}}},
+  holmes:{ft:[.130,.262,.150,.235],fy:[.36,.90],kn:159,hl:.28,wt:-.016,ln:[-.10,.02],bl:.07,ht:3,st:[0.98,0.85,0.86,1.05,0.72],G:{L:[.31,-.40,.100],R:[.135,-.185,.080]}},
   // Jones: wide, low, both hands hanging, and nobody knows from where; he leaps with the left hook
-  jones:{ft:[.165,.285,.180,.265],fy:[.32,.86],kn:142,hl:.32,wt:-.008,ln:[-.02,.05],bl:.04,ht:8,cn:14,st:[0.92,1.2,0.76,1.1,0.67],G:{L:[.27,-.52,.170],R:[.17,-.43,.160]},
-    P:{jab:{c:[.03,-.20,.08],hop:1},cross:{c:[.02,-.12,.12],e:[.3,0,0],m:1.12},lhook:{c:[.0,-.15,.16],w:[-.03,-.10,.10],b:[-.012,-.006,.030,.018,.045,-.020],m:1.28,hop:1},rhook:{c:[0,-.05,.12],m:1.15},lupper:{c:[.04,-.14,.08],m:1.15,hop:1},rupper:{c:[.04,-.14,.08],m:1.15},lbody:{c:[0,-.05,.08]},rbody:{c:[0,-.05,.08]}}},
+  jones:{ft:[.165,.285,.180,.265],fy:[.32,.86],kn:142,hl:.32,wt:-.008,ln:[-.02,.05],bl:.04,ht:8,cn:14,st:[0.92,1.2,0.76,1.1,0.67],G:{L:[.27,-.52,.170],R:[.17,-.43,.160]}},
   // De La Hoya: neat and upright on his toes, a stiff left hand that hurts
-  delahoya:{ft:[.135,.250,.150,.235],fy:[.32,.84],kn:152,hl:.30,wt:-.006,ln:[-.03,.01],bl:.05,ht:3,st:[0.88,0.9,0.8,1.1,0.72],G:{L:[.27,-.20,.080],R:[.14,-.19,.090]},
-    P:{jab:{b:[0,-.004,0,0,.022,0],ld:[.15,.45],m:1.3},cross:{m:1.0},lhook:{c:[.02,.01,-.03],w:[-.02,-.02,.02],b:[-.010,0,.010,.014,.014,0],m:1.25},lbody:{m:1.2},lupper:{m:1.1}}},
+  delahoya:{ft:[.135,.250,.150,.235],fy:[.32,.84],kn:152,hl:.30,wt:-.006,ln:[-.03,.01],bl:.05,ht:3,st:[0.88,0.9,0.8,1.1,0.72],G:{L:[.27,-.20,.080],R:[.14,-.19,.090]}},
   // Chávez: flat, square, the forehead first; down under the jab and up again with the left
-  chavez:{ft:[.170,.200,.180,.195],fy:[.14,.62],kn:138,hl:.12,wt:.022,ln:[.08,0],bl:-.12,ht:5,cn:23,st:[0.95,0.6,0.98,0.8,0.97],G:{L:[.18,-.185,.075],R:[.125,-.175,.080]},
-    P:{jab:{m:1.05},cross:{ld:[.1,.6],m:1.05},lhook:{c:[.02,-.10,-.04],w:[-.01,-.08,.0],b:[-.020,.004,.040,.018,.030,-.028],m:1.2},lbody:{c:[.02,-.05,-.01],w:[-.01,-.05,.01],b:[-.022,.004,.030,.016,.026,.010],m:1.28},rhook:{c:[.02,.01,-.06]},rupper:{m:1.1}}},
+  chavez:{ft:[.170,.200,.180,.195],fy:[.14,.62],kn:138,hl:.12,wt:.022,ln:[.08,0],bl:-.12,ht:5,cn:23,st:[0.95,0.6,0.98,0.8,0.97],G:{L:[.18,-.185,.075],R:[.125,-.175,.080]}},
   // Klitschko: wide and side-on on the back leg, the left arm half out like a pole; then the hips turn and the right is there
-  klitschko:{ft:[.165,.300,.180,.270],fy:[.42,1.00],kn:154,hl:.16,wt:-.040,ln:[-.08,.03],bl:.14,ht:3,cn:12,st:[1.18,0.9,0.96,0.95,0.87],G:{L:[.42,-.19,.050],R:[.13,-.165,.070]},
-    P:{jab:{m:.95},cross:{b:[0,-.012,0,0,.040,.004],ld:[.4,1],m:1.35},lhook:{c:[.02,.03,.03],m:1.2},rhook:{m:1.2}}},
+  klitschko:{ft:[.165,.300,.180,.270],fy:[.42,1.00],kn:154,hl:.16,wt:-.040,ln:[-.08,.03],bl:.14,ht:3,cn:12,st:[1.18,0.9,0.96,0.95,0.87],G:{L:[.42,-.19,.050],R:[.13,-.165,.070]}},
   // Golovkin: narrow, quiet feet, leaning in behind a heavy jab; the hooks drop over the guard
-  golovkin:{ft:[.130,.215,.145,.205],fy:[.22,.72],kn:148,hl:.16,wt:.020,ln:[.05,0],bl:-.04,ht:3,st:[1.05,0.55,.92,0.8,1],G:{L:[.22,-.20,.080],R:[.14,-.185,.085]},
-    P:{jab:{b:[0,-.004,0,0,.028,.006],ld:[.2,.5],m:1.3},cross:{m:1.15},lhook:{c:[-.01,.15,.07],d:[0,-.30,0],w:[-.02,.05,.02],m:1.18},rhook:{c:[-.01,.13,.06],d:[0,-.24,0],m:1.12},lbody:{w:[-.02,-.03,.03],m:1.25}}},
+  golovkin:{ft:[.130,.215,.145,.205],fy:[.22,.72],kn:148,hl:.16,wt:.020,ln:[.05,0],bl:-.04,ht:3,st:[1.05,0.55,.92,0.8,1],G:{L:[.22,-.20,.080],R:[.14,-.185,.085]}},
   // Crawford: side-on, patient, the right hand paws at you, back foot loaded; and the short right hook when you reach
-  crawford:{ft:[.140,.262,.160,.245],fy:[.40,.94],kn:145,hl:.24,wt:-.016,ln:[-.02,.04],bl:.10,ht:5,cn:16,st:[0.9,0.75,0.88,0.95,0.8],G:{L:[.31,-.28,.080],R:[.14,-.21,.085]},
-    P:{jab:{c:[.02,-.06,.04],m:.9},cross:{m:1.15},lhook:{c:[.03,.01,-.07],w:[-.01,-.02,.0],m:1.22},rupper:{m:1.1}}},
+  crawford:{ft:[.140,.262,.160,.245],fy:[.40,.94],kn:145,hl:.24,wt:-.016,ln:[-.02,.04],bl:.10,ht:5,cn:16,st:[0.9,0.75,0.88,0.95,0.8],G:{L:[.31,-.28,.080],R:[.14,-.21,.085]}},
   // Lomachenko: narrow, low, on the move before you have looked; light quick hands on short ways
-  lomachenko:{ft:[.130,.218,.145,.215],fy:[.28,.80],kn:142,hl:.34,wt:.004,ln:[.04,-.02],bl:.0,ht:4,st:[.72,0.9,.70,1.4,0.62],G:{L:[.24,-.19,.082],R:[.135,-.19,.088]},
-    P:{jab:{m:.9},cross:{ld:[0,.5]},lhook:{c:[.04,.0,-.10],ld:[0,.5]},rhook:{c:[.04,.0,-.08],ld:[0,.5]},lupper:{c:[.03,.02,0],ld:[0,.5]},rupper:{c:[.03,.02,0],ld:[0,.5]}}},
+  lomachenko:{ft:[.130,.218,.145,.215],fy:[.28,.80],kn:142,hl:.34,wt:.004,ln:[.04,-.02],bl:.0,ht:4,st:[.72,0.9,.70,1.4,0.62],G:{L:[.24,-.19,.082],R:[.135,-.19,.088]}},
   // Hamed: feet a mile apart, the hands at the hips, the head out where you want to hit it, and he jumps
-  hamed:{ft:[.185,.310,.200,.290],fy:[.34,.92],kn:134,hl:.32,wt:-.030,ln:[-.10,.08],bl:.08,ht:11,st:[1.02,1.3,0.8,1.05,0.72],G:{L:[.26,-.54,.180],R:[.16,-.46,.170]},
-    P:{jab:{c:[.03,-.24,.10],hop:1,m:1.1},cross:{c:[.02,-.05,.20],w:[-.05,-.08,.10],e:[.6,.1,0],b:[.010,-.014,.020,-.016,.055,-.006],ld:[.5,1],m:1.32,hop:1},lhook:{c:[0,-.12,.17],w:[-.03,-.08,.09],b:[-.010,-.006,.024,.016,.045,-.014],m:1.28,hop:1},rhook:{c:[0,-.06,.14],m:1.2},lupper:{c:[.05,-.18,.12],w:[-.04,-.06,.08],m:1.2,hop:1},rupper:{c:[.05,-.18,.12],w:[-.05,-.06,.08],m:1.2,hop:1}}},
+  hamed:{ft:[.185,.310,.200,.290],fy:[.34,.92],kn:134,hl:.32,wt:-.030,ln:[-.10,.08],bl:.08,ht:11,st:[1.02,1.3,0.8,1.05,0.72],G:{L:[.26,-.54,.180],R:[.16,-.46,.170]}},
 };
-// a man out of the generator: the feet of the guard he uses, the punches of the plan he follows
+// a man out of the generator: the feet of the guard he uses
 const STY_GS={peekaboo:'tyson',lowhands:'ali',high:'delahoya',compact:'inoue',shell:'mayweather',crossarm:'frazier',longguard:'foreman',classic:'louis',crouch:'marciano',flash:'leonard',lowlead:'hearns',rough:'duran',tall:'lewis',jabber:'holmes',hips:'jones',bladed:'hagler',tight:'chavez'};
-function styOf(b){ if(b._sty) return b._sty; const d=b.def, own=STY[d.id], k=own? null : STY[STY_GS[d.guardStyle]], p=own? null : STY[AI_KIN[d.plan]]; const Y=Object.assign({},STY_D,own||k||{}); if(!own){ Y.G=null; Y.P=p&&p.P||{}; } return b._sty=Y; }
+function styOf(b){ if(b._sty) return b._sty; const d=b.def, own=STY[d.id], k=own? null : STY[STY_GS[d.guardStyle]], Y=Object.assign({},STY_D,own||k||{}); if(!own) Y.G=null; return b._sty=Y; }
 const styFy=(b,s)=>styOf(b).fy[s==='L'?0:1];
 // the lean goes to the other man, not along his half-turned hips; and from there the weight of his own style
-function styPose(b,r){ if(b.isRef||b.down||b.sitting||b.celebrate||b._co||b._ac) { b._stq=0; return; } const Y=styOf(b), L=b._life, q=b._stq=b._portrait? 0 : 1-(L?L.relax:0); if(q<.01) return;
+function styPose(b,r,dt){ const p=b._stK??1, k=b._stK=p+((b.punch?0:1)-p)*(1-Math.exp(-dt*(b.punch?60:6)));      // while he throws, his own lean steps back: the punch gets the whole body
+  if(b.isRef||b.down||b.sitting||b.celebrate||b._co||b._ac) { b._stq=0; return; } const Y=styOf(b), L=b._life, q=b._stq=b._portrait? 0 : (1-(L?L.relax:0))*k; if(q<.01) return;
   r.hips[1]+=Y.bl*q; const yh=r.hips[1], s=r.spine[0], a=yh*.80*q; r.spine[0]=s*Math.cos(a); r.spine[2]+=s*Math.sin(a); const bk=b.blocking?.35:1; _bd(r.spine,Y.ln[0]*q*bk,Y.ln[1]*q*bk,yh);
   const S=b._stS||(b._stS={hips:[0,0,0],spine:[0,0,0],chest:[0,0,0],neck:[0,0,0],head:[0,0,0]}); for(const n in S) for(let i=0;i<3;i++) S[n][i]=r[n][i]; }
 const _stE=new THREE.Euler(), _stQ=new THREE.Quaternion(), _stP=new THREE.Quaternion(), _stF=new THREE.Vector3(), _stU=new THREE.Vector3();
@@ -6806,11 +6773,6 @@ function styLevel(b,r){ const S=b._stS, q=b._stq; if(!q||!S) return; const B=PO_
   _stP.multiply(_stQ.setFromEuler(_stE.set(S.hips[0],S.hips[1],S.hips[2]))).multiply(_stQ.setFromEuler(_stE.set(S.spine[0]+B[0]*p,S.spine[1],S.spine[2]))).multiply(_stQ.setFromEuler(_stE.set(S.chest[0]+B[1]*p,S.chest[1],S.chest[2]))).multiply(_stQ.setFromEuler(_stE.set(S.neck[0]+B[2]*p,S.neck[1],S.neck[2]))).multiply(_stQ.setFromEuler(_stE.set(S.head[0]+B[3]*p,hy,S.head[2])));
   const f=_stF.set(0,0,1).applyQuaternion(_stP), u=_stU.set(0,1,0).applyQuaternion(_stP), n=1-f.y*f.y; if(n<.05) return; const c=u.y/Math.sqrt(n), s=(f.x*u.z-f.z*u.x)/Math.sqrt(n), a=Math.atan2(s,c), Y=styOf(b), m=Y.ht/57.3; r.head[2]+=(clamp(a,-m,m)-a)*q;
   const ch=Math.asin(clamp(f.y,-1,1)), lo=-Y.cn/57.3; if(ch<lo) r.head[0]-=(lo-ch)*.9*q; }                  // the chin is down, but the eyes still see him
-// his own way of throwing this one: nothing about how hard it is, only how it looks and how long he loads
-function styPunch(b,key,v){ const Y=styOf(b), sh=Y.P[key]; v.l0=v.load; if(!sh) return; v.sh=sh; if(sh.m) v.body=Math.min(Math.max(v.body,1.5),v.body*sh.m); if(sh.ld!=null&&PUNCHES[key].power>.6){ const L=Array.isArray(sh.ld)? sh.ld : [0,sh.ld*2]; v.load=clamp(L[0]+(L[1]-L[0])*v.load,0,1); } else if(sh.ld!=null&&v.power) v.load=clamp(v.load,sh.ld[0]||0,sh.ld[1]||1); }
-// side: the arm, u: the way of the upper arm, d: where the forearm bends to (is changed), sn: how much it is bent (sine). Says whether it had to hold the twist back
-function armTwist(b,side,u,d,sn){ const T=b._twA||(b._twA={L:{p:new THREE.Vector3(),c:new THREE.Vector3(),f:-9,n:0},R:{p:new THREE.Vector3(),c:new THREE.Vector3(),f:-9,n:0}}), q=T[side]; if(q.f!==b._fr){ q.n=b._fr-q.f===1? 1 : 0; q.p.copy(q.c); q.f=b._fr; } let on=0;
-  if(q.n){ const e=_stF.copy(q.p).addScaledVector(u,-q.p.dot(u)), L=e.length(); if(L>.25){ e.multiplyScalar(1/L); const an=Math.acos(clamp(e.dot(d),-1,1)), mx=clamp(b._fdt||.016,.004,.05)*(8+36*_ss(.30,.80,sn)); if(an>mx){ const s=_stU.crossVectors(e,d).dot(u)<0?-1:1; d.copy(e).applyAxisAngle(u,s*mx); on=1; } } } q.c.copy(d); return on; }
 const PO_KNEE={tall:158,lowhands:155,jabber:155,flash:153,lowlead:153,hips:151,longguard:149,classic:151,bladed:147,tight:146,high:147,compact:144,shell:149,rough:141,crossarm:131,crouch:127,peekaboo:133};
 const PO_HEEL={def:.20,lowhands:.25,flash:.28,jabber:.22,compact:.27,tall:.14,longguard:.08,peekaboo:.22,crouch:.20,crossarm:.20};       // the back heel (radians)
 // how round his back is and how deep the chin goes: [lower back, upper back, neck, head, shoulders forward (m), shoulders up (m)]
@@ -7161,7 +7123,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
   let zone=1;
   if(p.body){ zone = 1.0; }
   else { zone = D.up? 1.25 : (p.key==='cross'||p.key==='rhook'? 1.15:1.0); }
-  let dmg = pwr*zone*(p.body?10.5:11.8)*mult*(shown?1.22:1)*(D.power>0.75? 0.93+0.24*(p0.v? (p0.pw==null&&p0.v.l0!=null? p0.v.l0 : p0.v.load||0) : 0) : 1);          // lower base = fighters take more punishment before dropping (FNC-style)
+  let dmg = pwr*zone*(p.body?10.5:11.8)*mult*(shown?1.22:1)*(D.power>0.75? 0.93+0.24*(p0.v&&p0.v.load||0) : 1);          // lower base = fighters take more punishment before dropping (FNC-style)
   // chin resistance — but accumulated head trauma erodes it: the same shot in round 10 hurts more than in round 1
   const wear = clamp(def._cumHead/340, 0, 0.40);
   if(p0.pw!=null) dmg=pwDmg(att,p0,blocked||hz==='guard'); else if((def._frz||0)>0) dmg*=1.4;   // superpower · a frozen man cannot ride the punch
@@ -7316,7 +7278,7 @@ function fxReplay(t0,t1){ for(const e of FXL) if(e.t>t0&&e.t<=t1){ if(e.k==='s')
 // w = what it was (key of HF_W), m = how hard 0…1.4
 function hitFx(at,dir,m,w,ai,key){
   netEmit('hf',[+at.x.toFixed(3),+at.y.toFixed(3),+at.z.toFixed(3),+dir.x.toFixed(2),+dir.y.toFixed(2),+dir.z.toFixed(2),+m.toFixed(2),w,ai,key]); fxNote('h',[at.clone(),dir.clone(),m,w,ai,key]);
-  fleshHit(G.fighters[1-ai],at,dir,m,w,key);
+  fleshHit(G.fighters[G.mode==='guest'?ai:1-ai],at,dir,m,w,key);
   if(G.reelMode||!HF.f.length) return; const rp=G.state==='replay', mine=hfMine(ai), dim=HF_W[w]&&HF_W[w][1]==='dim', half=w==='guard', S=clamp(camera.position.distanceTo(at)*Math.tan(camera.fov*Math.PI/360)/1.55,0.35,1.7);   // S: how much of the hall the picture shows
   const p=at.clone().addScaledVector(camera.position.clone().sub(at).normalize(),0.11), hv=half?0.6:1;
   hfGo(HF.f,p,(dim?0.10:(0.20+0.16*m)*hv)*S,(dim?0.15:(0.30+0.24*m)*hv)*S,(dim?0.05:0.075+0.035*m)*(rp?2.2:1),(dim?0.22:0.50+0.30*Math.min(1,m))*(rp?0.6:1),[1.35,1.30,1.22]);
