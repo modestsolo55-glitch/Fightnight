@@ -1865,6 +1865,10 @@ FIGHTERS.push(
    weightKg:57, heightM:1.64, hScale:.91, build:.98, reachL:.89, stance:'southpaw', kit:{trim:'#14110d',shoe:'#c9963e',sock:'#14110d',v:4,acc:'#1a100a'}, punchStyle:{arc:1.2,body:1.15,flick:.3}, plan:'showman', body:{def:.82,veins:.5,neck:.5,traps:.6,delts:.75,chest:.7,arms:.65,lats:.75,thigh:.6,calf:.5}, guardStyle:'hips', handSpd:.82, bounceMul:1.3, weaveMul:1.9,
    pwr:96,spd:94,foot:92,sta:84,chin:82,bod:84,def:84,hrt:84,reach:64,iq:82,agg:88}
 );
+FIGHTERS.push(
+  {id:'lebron', name:'LeBron James', nick:'KING JAMES', style:'Athlete · Giant Reach', init:'LJ', c1:'#3b2368',c2:'#130a24', trunk:'#f2b51f', skin:'#80553f', hair:'short', hairCol:'#120d0a', beard:1,
+   weightKg:113, heightM:2.06, hScale:1.16, build:1.14, reachL:1.09, stance:'orthodox', kit:{trim:'#4b2382',shoe:'#f3f2ef',sock:'#f3f2ef',v:5,acc:'#f3f2ef'}, lipK:1, tats:{sleeves:'both',chest:'CHOSEN 1'}, punchStyle:{arc:1.3,body:.9,flick:.35}, plan:'awkward', body:{def:1.15,veins:.95,neck:1.2,traps:1.3,delts:1.6,chest:1.25,arms:1.4,lats:1.45,belly:0,thigh:1.1,calf:.8}, guardStyle:'lowhands', handSpd:1.10, bounceMul:1.0, weaveMul:1.3,
+   pwr:88,spd:78,foot:88,sta:92,chin:88,bod:84,def:82,hrt:95,reach:97,iq:92,agg:74});
 // the order in the pick-a-boxer grid: from the big men to the small ones
 const ROSTER=FIGHTERS.slice().sort((a,b)=>(b.weightKg||80)-(a.weightKg||80)||(b.heightM||1.8)-(a.heightM||1.8));
 /* how a man carries his hands and how he stands: glove places [forward, up, out] from the middle of the skull, low = the lead hand
@@ -2165,7 +2169,7 @@ const Audio = (()=> {
   const VTX={ladies:'Ladies and gentlemen!',evening:'Good evening, everybody!',fans:'Boxing fans around the world!',welcome0:'Welcome to the Community Hall!',welcome1:'Welcome to the Regional Arena!',welcome2:'Welcome to the Grand Arena!',welcome3:'Welcome to the Kingdom Mega Dome!',fightnight:"It's fight night!",ready:'Are you ready?',tonight:'This is the main event of the evening!',fortitle:'For the championship of the world!',red:'Introducing first, fighting out of the red corner!',blue:'And his opponent, fighting out of the blue corner!',winner:'The winner!',by_ko:'By knockout!',by_tko:'By technical knockout!',by_ud:'By unanimous decision!',by_sd:'By split decision!',by_md:'By majority decision!',draw:'This fight is a draw!',andnew:'And the new champion of the world!',andstill:'And still champion of the world!',newchamp:'Your new champion!',cupwin:'The winner, and your champion!',ceremony:'Ladies and gentlemen, your champion!',cards:'We go to the scorecards!',st16:'This is the round of sixteen!',st8:'This is the quarter final!',st4:'This is the semi final!',st2:'This is the final!',cu_gloves:'Of the Golden Gloves Open!',cu_city:'Of the City Cup!',cu_cont:'Of the Continental Cup!',cu_world:'Of the World Grand Prix!',cu_legend:'Of the Legends Cup!',cu_power:'Of the Superpower Cup!',rf:'The final round!',box:'Box!',brk:'Break!',stop:"Stop! It's over!",out:"He's out!",time:'Time!',clean:'Protect yourselves at all times. Touch gloves. Good luck.',okay:'Are you okay?',hands:"Hands up! Let's go!",corner:'Neutral corner!',work:"Come on! Let's work!",show:'Show me something!',clean2:'Keep it clean!',heads:'Watch your heads!',hold:'Stop holding!',step:'Step back!',fighton:'Fight on!'};
   let VB=null, VW=null, V2=0, NX=null, NA={}, NF={}, voG=null, paIn=null, refIn=null, coIn=null, tvIn=null, talkG=null; const VCH=['pa','ref','co','tv'], VQ={pa:[],ref:[],co:[],tv:[]}, VN={pa:null,ref:null,co:null,tv:null};
   const vPack=u=>fetch(u).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b=>{ const v=new DataView(b); if(v.getUint32(0,true)!==0x32584f56) throw 0; const n=v.getUint32(4,true), h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))), d=new Uint8Array(b,8+n); if(!VB) VB={h:{sr:h.sr,l:{}},c:new Map()}; for(const k in h.l) VB.h.l[k]=[h.l[k][0],h.l[k][1],d]; if(h.x){ NX=h.x; NA=h.a||{}; } });
-  function loadVoices(){ return VW=VW||vPack('voice.bin?v=5').then(()=>setTimeout(moreVoices,2500)).catch(()=>{ VB=false; }); }
+  function loadVoices(){ return VW=VW||vPack('voice.bin?v=6').then(()=>setTimeout(moreVoices,2500)).catch(()=>{ VB=false; }); }
   function moreVoices(){ const n=navigator.connection; if(V2||!VB||n&&n.saveData) return; V2=1; vPack('voice2.bin?v=2').then(()=>{ V2=2; vxLoad(); }).catch(()=>{ V2=-1; }); }
   // names.bin is a book of eight hundred names for your own boxer. Nobody loads the whole book: only the bytes of the names that are in the ring
   const vKey=k=>NA[k]||k, vKnow=k=>!!(VB&&VB.h.l[vKey(k)]||NX&&NX[vKey(k)]);
@@ -2590,7 +2594,7 @@ float lipOval(float ax,float y){ float u=ax/3.05; float v=(y-156.45)/1.25; retur
 float beardMap(float ax,float y,float z,vec4 b,float ch){ float o=S(.95,1.22,lipOval(ax,y));
   float m=b.x*S(157.05,157.60,y)*(1.-S(158.50-.05*ax*ax,159.02-.05*ax*ax,y))*(1.-S(2.6,3.6,ax))*S(6.8,8.2,z)*(1.-.35*E(ax,0.,.30));
   float k=b.x*min(1.,b.y+b.z)*E(ax,3.35,.75)*S(153.2,154.8,y)*(1.-S(157.5-.55*(ax-3.),158.5-.55*(ax-3.),y))*S(5.4,6.8,z);
-  float c=b.y*(1.-S(2.0,3.8,ax))*S(150.9,152.0,y)*(1.-S(154.0,155.2,y))*S(4.2,6.2,z); c=max(c,b.y*(1.-S(.35,.85,ax))*S(153.6,154.2,y)*(1.-S(155.1,155.6,y))*S(8.,9.,z));
+  float by=min(b.y,1.),pw=max(0.,b.y-1.),c=by*(1.-S(2.0,3.8,ax))*S(150.9,152.0,y)*(1.-S(154.0,155.2,y))*S(4.2,6.2,z); c=max(c,by*(1.-S(.35+pw,.85+pw,ax))*S(153.6,154.2,y)*(1.-S(155.1,155.6,y))*S(8.,9.,z));
   float yc=155.1+ch+1.1*S(7.6,4.6,z)+2.4*S(4.8,2.2,z)+3.9*S(2.4,.1,z); float yn=152.5-1.1*b.w+3.6*S(4.2,-1.4,z);
   float j=b.z*S(yn-1.0,yn+.7,y)*(1.-S(yc-1.25,yc+.55,y))*S(-1.6,-.4,z); return max(max(m,k),max(c,j))*o; }
 float browMap(float ax,float y,float z,vec3 w){ float t=S(4.2,6.1,ax); float yb=166.50+w.z*(ax-3.)*.17+(.13+.36*w.y)*E(ax,3.9,1.6)-.66*t*t; float th=(.42+.16*S(1.,2.2,ax)-.38*S(3.6,5.9,ax))*w.x;
@@ -2749,7 +2753,8 @@ const LIK={
   golovkin:[0,-13,25,0,-30,55,0,-53,57,13,-33,76,0,-74,44,0,-50,41,0,-14,23,0,-12,-9,0,30,46,0,27,43,0,47,32,0,36,33,0,41,19,0,20,-12,0,-6,-35,0,0,-7,-18,-71,28,-15,-30,62,25,-35,121,-4,19,21,-1,14,19,-20,27,2,-21,45,3,-19,6,19,-4,38,23,-5,5,23,11,19,43,-7,-12,-4,7,76,72,-20,12,45,0,33,30,13,20,39,26,29,68,66,-31,140,126,-48,120,42,-66,126,39,-15,133,30,10,88,-5,13,54,-12,14,32,54,9,115,142,-52,127,125,-29,134,34,-2,177,36,-65,181,0,-5,2,0,-22,-71,0,-14,2,0,4,8,0,27,47,0,2,-22,-16,17,7,-16,22,16,-12,36,9,-12,36,12,-16,0,15,-5,3,39,-28,27,53,-28,43,50,-29,34,47,-20,33,57,-24,41,47,-13,23,0,-14,41,29,-7,13,42,-16,35,8,-9,-49,70,5,-30,65,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   crawford:[0,0,16,0,-2,54,0,-3,75,-17,-16,41,0,1,85,0,-12,76,0,-7,48,0,3,-15,0,44,34,0,57,34,0,60,31,0,35,51,0,9,76,0,-8,67,0,-11,65,0,0,61,7,-63,73,-30,-48,35,20,-25,26,-25,5,33,32,-18,-7,-11,-12,11,-12,9,16,-12,-17,19,-1,8,20,-12,3,48,10,19,5,4,1,-13,-40,72,66,-8,63,27,0,14,66,26,7,22,-13,24,46,34,-8,96,97,-1,69,24,-25,63,1,31,84,10,37,71,-4,23,64,-22,13,66,44,32,108,113,-1,77,79,-7,90,-3,50,130,19,-21,120,0,3,-4,0,-12,-77,0,-5,7,0,23,-3,0,54,32,0,-15,69,-18,-3,24,3,-16,6,-18,5,23,9,-2,10,-17,-6,33,12,-29,3,-23,59,38,-28,68,42,-30,48,51,-24,63,39,-35,42,62,-28,4,69,-35,20,76,7,33,9,-7,-6,17,-18,-10,67,-13,-8,48,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   lomachenko:[0,-7,18,0,-15,65,0,-12,85,36,-33,70,0,10,95,0,32,93,0,25,72,0,11,-2,0,36,10,0,82,13,0,105,15,0,105,30,0,71,11,0,26,-38,0,-38,-99,0,-28,-58,-10,-32,85,29,-44,44,67,25,93,5,87,66,36,61,1,12,52,31,21,79,35,14,24,34,35,78,44,3,66,76,38,40,23,11,13,-1,15,74,36,9,71,9,0,105,37,53,56,41,33,27,43,59,-33,122,96,-50,90,46,-80,117,12,-35,116,17,-12,70,17,-10,34,18,-9,1,49,-14,100,101,-57,97,53,-55,122,-5,-28,159,42,-87,178,0,-6,-2,0,-28,-74,0,11,25,0,25,-4,0,55,8,0,-14,-69,4,63,48,23,46,20,13,84,51,29,74,23,2,46,55,36,23,23,17,80,20,17,96,22,18,90,29,17,77,21,20,87,32,35,14,-31,30,52,13,30,37,10,14,70,37,16,-42,76,22,-25,66,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-  hamed:[0,-12,16,0,-33,58,0,-53,73,-4,-21,61,0,-68,77,0,-47,68,0,-20,53,0,2,12,0,21,37,0,77,7,0,103,-24,0,91,-8,0,60,13,0,33,21,0,9,46,0,11,46,-25,-69,59,-25,-36,32,-6,19,106,4,20,29,31,47,-6,5,22,-6,17,43,-4,-3,5,5,22,43,12,-4,-2,46,-6,17,36,-2,-1,15,7,104,38,5,71,8,0,80,0,32,43,21,2,44,40,57,3,104,124,14,51,40,-13,84,-3,-2,104,9,8,75,5,13,60,0,20,52,44,4,109,142,13,51,98,-9,76,-10,-4,146,33,-22,146,0,0,-10,0,-23,-79,0,-11,28,0,16,18,0,48,20,0,14,37,0,14,8,13,33,-4,9,33,10,26,49,-5,-6,-3,18,9,27,15,15,87,12,17,103,9,21,94,8,13,87,18,22,93,14,16,38,34,20,65,30,-2,24,34,11,40,-5,-23,-53,65,-8,-27,59,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]};
+  hamed:[0,-12,16,0,-33,58,0,-53,73,-4,-21,61,0,-68,77,0,-47,68,0,-20,53,0,2,12,0,21,37,0,77,7,0,103,-24,0,91,-8,0,60,13,0,33,21,0,9,46,0,11,46,-25,-69,59,-25,-36,32,-6,19,106,4,20,29,31,47,-6,5,22,-6,17,43,-4,-3,5,5,22,43,12,-4,-2,46,-6,17,36,-2,-1,15,7,104,38,5,71,8,0,80,0,32,43,21,2,44,40,57,3,104,124,14,51,40,-13,84,-3,-2,104,9,8,75,5,13,60,0,20,52,44,4,109,142,13,51,98,-9,76,-10,-4,146,33,-22,146,0,0,-10,0,-23,-79,0,-11,28,0,16,18,0,48,20,0,14,37,0,14,8,13,33,-4,9,33,10,26,49,-5,-6,-3,18,9,27,15,15,87,12,17,103,9,21,94,8,13,87,18,22,93,14,16,38,34,20,65,30,-2,24,34,11,40,-5,-23,-53,65,-8,-27,59,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  lebron:[0,-26,-5,0,-82,104,0,-107,166,-3,-76,56,0,-93,187,0,-42,135,0,-8,91,0,38,15,0,53,61,0,89,67,0,76,44,0,74,63,0,72,46,0,37,24,0,-1,14,0,-7,26,24,-100,136,2,-107,50,-32,-74,4,0,-40,1,-3,-19,-53,0,-32,-15,0,-4,-27,1,-59,3,3,6,-29,4,-15,65,16,66,-10,17,38,14,17,37,50,4,77,46,0,88,55,9,8,-25,17,2,19,9,-5,32,47,15,34,15,43,76,64,16,91,75,0,67,68,-4,49,75,-7,39,104,-1,105,79,24,66,93,41,83,62,10,139,26,54,142,0,7,-17,0,-15,-77,0,17,42,0,54,28,0,65,57,0,13,20,1,-41,3,-3,-29,-27,0,-12,-12,0,-1,-36,4,-59,25,-10,-48,-28,10,69,44,12,78,45,16,65,50,9,66,40,22,59,52,69,20,27,49,39,45,17,70,15,-4,-12,-20,10,-113,123,1,-80,76,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]};
 /* ---- likeness: every real boxer's own proportions ----
    About fifty marks on the plain head (corners of the eyes, wings of the nose, edge of the jaw ...) and how far they sit away from there on the
    man himself, read by eye from public photographs. Everything in between follows smoothly (multiquadric interpolation, left = right). */
@@ -3155,7 +3160,7 @@ function bxPaint(geo,frag,uniforms,W,zone){
 function bxFreeTex(t){ if(!t) return; const rt=BX&&BX.rt.get(t); if(rt){ BX.rt.delete(t); rt.dispose(); } else t.dispose(); }
 const bxCol=h=>new THREE.Color(h);                                              // linear working colour
 const BX_SKIN=()=>`
-  varying vec4 vZ; uniform vec3 uTone,uHair,uBCol,uBrC,uBrow; uniform vec4 uBrd; uniform float uMir,uDef,uVein,uDen,uLen,uCh,uStub,uPaint,uNoCut,uSoft,uFade,uShade,uBrD,uGrey,uFreck,uAge,uChest,uScar,uSeed,uSlL,uSlR,uTat,uTyson; uniform sampler2D aoMap,tTat;
+  varying vec4 vZ; uniform vec3 uTone,uHair,uBCol,uBrC,uBrow; uniform vec4 uBrd; uniform float uMir,uDef,uVein,uDen,uLen,uCh,uStub,uPaint,uNoCut,uSoft,uFade,uShade,uBrD,uGrey,uFreck,uAge,uChest,uScar,uSeed,uSlL,uSlR,uTat,uTyson,uLipK; uniform sampler2D aoMap,tTat;
 ${MUG_SRC}
   void main(){ vec3 p=vP; float ax=abs(p.x),y=p.y,z=p.z; vec4 A=texture2D(aoMap,vU); float ao=A.r, cv=(A.g-.502)*2.; { float eu=step(.51,vU.x)*step(.735,vU.y)*S(6.9,7.5,ax); ao=mix(ao,.96,eu); cv*=1.-eu; } ao=mix(ao,1.,.80*exp(-pow((ax-2.2)/1.5,2.)-pow((y-164.9)/1.5,2.))*S(5.5,7.5,z)); ao=mix(ao,1.,.50*(1.-S(3.,8.,ax))*S(114.,124.,y)*(1.-S(143.,150.,y))*(1.-S(-4.,-1.,z)));
     float lum=dot(uTone,vec3(.3,.6,.1)), fair=S(.06,.42,lum);
@@ -3197,6 +3202,7 @@ ${MUG_SRC}
       // the shadow of a shave, stubble, a beard's dark ground
       float sh=.42*beardMap(ax,y+.9+(n3-.5)*.9,z,vec4(1.,.9,1.,.8),-.4)+.42*beardMap(ax,y+(n3-.5)*.5,z,vec4(1.,.9,1.,.8),-.4), dt=S(.42,.62,vn(p*17.)), d2=S(.40,.60,vn(p*11.+5.)); c=mix(c,mix(c,brdC,.5)*vec3(.92,.98,1.05),sh*uStub*(.30+.70*dt)*.42);
       float b=beardMap(ax,y+(n3-.5)*.35,z,uBrd,uCh)*uDen; { vec3 bc=uLen<.03? mix(uBCol,c*1.05+vec3(.055,.055,.06),S(.62-.34*uGrey,.86-.34*uGrey,vn(p*15.+7.))) : brdC; c=mix(c,mix(c,bc,mix(.60,.86,S(.02,.2,uLen))),b*mix(.42+.58*S(.30,.70,vn(p*14.)),.94,S(.06,.2,uLen))); if(uLen>.05) c*=1.-.30*b; } r+=b*.12;
+      if(uLipK>0.) c*=mix(vec3(1.),vec3(1.62,1.34,1.52),uLipK*(1.-S(.62,1.06,length(vec2(ax/2.35,(y-156.02)/.56))))*S(6.,8.,z));
       // scalp under the hair
       if(uNoCut<.5){ float hd=S(-.16,.30+.55*uSoft,vZ.w+(vn(p*9.)-.5)*.34+(n5-.5)*.22), hs=vn(vec3(p.x*7.,y*3.,z*7.)); float k=uPaint*S(-.2,.3,uPaint)*mix(1.,.22+.78*S(160.5,168.5,y-.35*max(0.,-z-3.)),S(.45,.95,uFade)); float sf=S(-.4,1.9,vZ.x+(vn(p*7.)-.5)*.35)*uShade; c=mix(c,mix(c,hairC,.62)*vec3(.95,.99,1.04),sf*(.40+.60*S(.38,.60,vn(p*17.)))); c=mix(c,mix(c,hairC*(uPaint>.975? .06+.07*hs : .24+.22*hs),uPaint>.975?.992:uPaint>.6?.95:.80),hd*min(1.,k*1.02)); r+=hd*k*.3; }
       r-=.11*E(ax,0.,4.)*(E(y,168.5,2.8)+E(y,161.,3.))*S(7.,9.,z); r-=.05*E(ax,4.2,1.6)*E(y,161.8,1.4)*fr;
@@ -3210,7 +3216,7 @@ function bxSkin(def){
   else if(def.tattoo==='tyson') tex=new THREE.CanvasTexture(bxFaceInk());
   const seed=[...def.id].reduce((s,c)=>s*1.7+c.charCodeAt(0)*0.13,1)%50;
   const u={uTone:bxCol(g.skin||def.skin).multiplyScalar(1.12),uHair:bxCol(g.hc||def.hairCol||'#141010'),uBCol:bxCol(g.bcol||g.hc||def.hairCol||'#141010'),uBrow:new THREE.Vector3(g.brows[0],g.brows[1],g.brows[2]),uBrC:bxCol(g.brc||g.hc||def.hairCol||'#141010'),uBrD:g.brows[3]??.9,uShade:C.shade||0,uBrd:new THREE.Vector4(...R.b),uMir:mir,uDef:b.def??0.7,uVein:b.veins??0.6,uDen:R.den||0,uLen:R.len,uCh:R.ch||0,uStub:def.ref&&!def.out?0.45:R.den>.7?.25:.55,uPaint:(C.top||0)>.3&&!C.rows&&!C.rope?Math.max(C.paint,.98):C.paint,uNoCut:C.none?1:0,uSoft:(C.soft??.95)*1.15,uFade:C.fade||0,uGrey:g.grey,uFreck:g.freckles,uAge:clamp(sc.age||0,0,1),uChest:def.chestHair||0,uScar:def.scars||0,uSeed:seed,
-    uSlL:(t.sleeves==='both'||(t.sleeves&&(t.sleeves==='R')===(mir<0)))?1:0,uSlR:(t.sleeves==='both'||(t.sleeves&&(t.sleeves==='R')===(mir>0)))?1:0,uTat:t.chest?1:0,uTyson:def.tattoo==='tyson'?1:0,aoMap:BX.tex.a_body,tTat:tex};
+    uSlL:(t.sleeves==='both'||(t.sleeves&&(t.sleeves==='R')===(mir<0)))?1:0,uSlR:(t.sleeves==='both'||(t.sleeves&&(t.sleeves==='R')===(mir>0)))?1:0,uTat:t.chest?1:0,uTyson:def.tattoo==='tyson'?1:0,uLipK:def.lipK||0,aoMap:BX.tex.a_body,tTat:tex};
   const map=bxPaint(realGeo0,BX_SKIN(),Object.fromEntries(Object.entries(u).map(([k,v])=>[k,{value:v}])),W,(furZones(def),BX.cloth['zone|'+def.id+'|'+g.key].p)); if(tex!==BX.black) tex.dispose();
   const low=isLowGfx(), M=low?THREE.MeshStandardMaterial:THREE.MeshPhysicalMaterial;
   const mat=new THREE.MeshStandardMaterial({map,normalMap:BX.tex.n_body,roughness:1,metalness:0});
@@ -5428,7 +5434,7 @@ class Boxer{
     switch(d.id){
       case 'tyson':  faceInk(-1); break;                         // left-side facial koru
       case 'canelo': sleeve(this.j.shR); chestInk(); break;      // right sleeve + stomach script
-      case 'fury':   sleeve(this.j.shL); sleeve(this.j.shR); chestInk(); break;
+      case 'lebron': case 'fury': sleeve(this.j.shL); sleeve(this.j.shR); chestInk(); break;
       case 'usyk':   sleeve(this.j.shR); break;
     }
   }
@@ -8867,7 +8873,7 @@ const NET={peer:null, conn:null, mq:null, mqs:[], via:null, role:null, paired:fa
 // TWO WAYS TO CONNECT: first a DIRECT link between the two devices (WebRTC — fastest). Many routers, school/company
 // networks and phone networks block that, so after a few seconds the game falls back to a RELAY: both devices talk
 // through a free public message server (MQTT over a secure websocket). A little more delay, but it gets through.
-const NET_V=24;                                   // bump whenever the online protocol changes
+const NET_V=25;                                   // bump whenever the online protocol changes
 const MQ_URLS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
 function netOpen(){ return NET.via==='p2p'? !!(NET.conn && NET.conn.open) : NET.via==='mq'? !!(NET.mq && NET.mq.connected && NET.paired) : false; }
 function mqTopic(side){ return 'fnlegacy/v1/'+NET.code+'/'+side; }
@@ -12827,7 +12833,7 @@ function resNet(first){ const rb=$('#btnRematch'), lb=$('#btnLobby'), mb=$('#btn
 
 /* ---- THE WALL: thirty faces to choose from. One corner picks at a time (its colour is on the frame), the other corner is one
    tap away. The faces come from one small picture that this engine shot itself; without it every boxer is shot at run time. ---- */
-const FACE_SHEET={url:'cards.jpg?v=3',c:6,r:5,ok:false}, _faces={}, RS={side:'you',q:{},t:0,hold:0,p2:0};
+const FACE_SHEET={url:'cards.jpg?v=4',c:6,r:6,ok:false}, _faces={}, RS={side:'you',q:{},t:0,hold:0,p2:0};
 FACE_SHEET.ready=new Promise(ok=>{ const im=new Image(); im.onload=()=>{ FACE_SHEET.ok=true; ok(true); if(typeof RS!=='undefined') rosFaces(); }; im.onerror=()=>ok(false); im.src=FACE_SHEET.url; });
 function faceCss(f){ if(!f) return ''; const u=_faces[f.id]; if(u) return `background-image:url(${u});background-size:cover`; const i=FIGHTERS.findIndex(q=>q.id===f.id), S=FACE_SHEET; if(S.ok&&i>=0&&i<S.c*S.r) return `background-image:url(${S.url});background-size:${S.c*100}% ${S.r*100}%;background-position:${(i%S.c)*100/(S.c-1)}% ${Math.floor(i/S.c)*100/(S.r-1)}%`; const p=_portraits[f.id]; return p?`background-image:url(${p});background-size:170%;background-position:50% 8%`:''; }
 const faceTag=f=>{ const c=faceCss(f); return c?`<i class="wface" style="${c}"></i>`:initialsPlate(f); };
@@ -13404,6 +13410,16 @@ const LEGENDS={
     who:{trait:'Prince',taunts:['The Prince is in the building. Say goodnight.','Hands down, my friend. And you still cannot hit me.']}},
 };
 for(const k in LEGENDS){ const L=LEGENDS[k]; FACES[k]=L.face; FRAME[k]=L.frame; MV_OF[k]=L.mv; RIT_SEQ[k]=L.rit; DG_K[k]=L.dg; GRV[k]=L.grv; AI_SOUL[k]=L.soul; PERSONA[k]=L.who; }
+/* ============================== LEBRON JAMES ==============================
+   The basketball giant steps through the ropes. Own face, own build, own clothes and words; the way he moves, throws, thinks and
+   finishes is Tyson Fury's (same height, same long arms). ---- */
+FACES.lebron={hair:'buzz',cut:{h0:171.9,rec:.22,top:.21,side:.10,back:.12,paint:.88,fade:.72,curl:1,box:.55},hc:'#17110e',skin:'#7b5a46',beard:'full',bcut:{len:1.0,den:1,ch:-.25,b:[.60,1.65,1,.9]},bcol:'#0f0c0a',grey:.05,brows:[1.28,-.05,-.04,.72],brc:'#1a120e',eye:0x22130b,
+  s:{hood:.12,bags:-.10,eyeO:.08,age:.22}};
+FRAME.lebron={t:1.03,leg:1.03,torso:.99,arm:1.05,sh:1.10,w:.95,ch:1.06,neck:1.06,ta:1.11,tf:1.06,tl:1.05,cf:1.0,d:1.0};
+MV_OF.lebron={...MV_OF.fury,n:'THE KING'}; RIT_SEQ.lebron=[...RIT_SEQ.fury]; DG_K.lebron={...DG_K.fury}; GRV.lebron=GRV.fury; AI_SOUL.lebron=AI_SOUL.fury; STY.lebron=STY.fury;
+UL_SIG.lebron={...UL_SIG.fury,n:'KING JAMES'}; UA_ULT.lebron={...UA_ULT.fury,n:'LONG LIVE THE KING',k:'王者'};
+PERSONA.lebron={trait:'The King',taunts:['You are in my house now.','I was built for the big stage.']};
+KITS.lebron=[['Wine and gold','#6d1431','#f0b323',5,'#14284b','#f3f2ef','#f0b323'],['Black and red','#141416','#c8102e',5,'#f3f2ef','#141416','#c8102e'],['Royal purple','#4b2382','#f2b51f',5,'#f3f2ef','#f3f2ef','#4b2382']];
 /* ---- every man's hair, beard, brows and colours once more, looked up on photographs ---- (only what changes; cut and bcut are merged) */
 const HLOOK={
   tyson:{skin:'#7b5140',brows:[0.85,0,0,0.6],bcut:{den:.9}},
