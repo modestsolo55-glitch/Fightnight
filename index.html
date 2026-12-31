@@ -9351,7 +9351,7 @@ function netGuestFrame(dt){
   if(was!==g.st){ if(g.st==='fight') $('#statsPanel').classList.remove('on'); document.body.classList.toggle('cinema',['ringwalk','result','replay'].includes(g.st)); showStools(g.st==='between'); }
   $('#replayTag').classList.toggle('on',g.st==='replay'); const m_=Math.floor(g.clk/60), s_=g.clk%60; $('#clk').textContent=`${m_}:${String(s_).padStart(2,'0')}`; $('#clk').style.color=g.clk<=10&&g.st==='fight'?'#ff5a5a':'#fff'; $('#rdNum').textContent=g.rd;
   if(g.st==='knockdown'){ const actor=g.kd===0?G.fighters[1]:g.kd===1?G.fighters[0]:null; G._cdA=actor; if(g.cnt) countDraw(g.cnt); if(actor===player()){ $('#getup').classList.add('on'); $('#guFill').style.width=(g.mr*100)+'%'; } } else if(was==='knockdown') $('#getup').classList.remove('on');
-  if(g.rw){ G.rwCam=new THREE.Vector3(g.rw[0],g.rw[1],g.rw[2]); G.rwLook=new THREE.Vector3(g.rw[3],g.rw[4],g.rw[5]); G.rwFov=g.rw[6]||40; } G.rwOn=!!(g.rw&&g.rw[7]); G.rwN=g.rw?g.rw[7]:0; G.rwRate=g.rw&&g.rw[8]!=null?g.rw[8]:null; if(g.fw&&G.fighters[1]) G.fighters.forEach((f,i)=>{ const q=g.fw[1-i]; f._fwT=q[0]; f._fwR=q[1]; f._fwB=q[2]; }); if(g.ul&&G.fighters[1]){ G.fighters[0]._ult=g.ul[1]; G.fighters[1]._ult=g.ul[0]; if(g.st!=='ult'&&!G.rwOn&&UL.on) ulShow('end',[0]); } if(g.rf){ G.replayFocus={x:g.rf[0],z:g.rf[1]}; G.rpL=G.fighters[g.rf[2]===0?1:0]; if(was!==g.st&&(was==='replay'||g.st==='replay')) tvWipe(); if(was!==g.st&&g.st==='replay'){ G.rpCam=0; _rpS=null; rpTag(); } } POW.gn=g.pw||0; if(was!==g.st&&g.st==='replay'&&POW.kit){ pwClear(); G.fighters.forEach(f=>f._powV=null); pwHud(); }
+  if(g.rw){ G.rwCam=new THREE.Vector3(g.rw[0],g.rw[1],g.rw[2]); G.rwLook=new THREE.Vector3(g.rw[3],g.rw[4],g.rw[5]); G.rwFov=g.rw[6]||40; } G.rwOn=!!(g.rw&&g.rw[7]); G.rwN=g.rw?g.rw[7]:0; G.rwRate=g.rw&&g.rw[8]!=null?g.rw[8]:null; if(g.fw&&G.fighters[1]) G.fighters.forEach((f,i)=>{ const q=g.fw[1-i]; f._fwT=q[0]; f._fwR=q[1]; f._fwB=q[2]; }); if(g.ul&&G.fighters[1]){ G.fighters[0]._ult=g.ul[1]; G.fighters[1]._ult=g.ul[0]; if(g.st!=='ult'&&!G.rwOn&&UL.on&&!FW.sc) ulShow('end',[0]); } if(g.rf){ G.replayFocus={x:g.rf[0],z:g.rf[1]}; G.rpL=G.fighters[g.rf[2]===0?1:0]; if(was!==g.st&&(was==='replay'||g.st==='replay')) tvWipe(); if(was!==g.st&&g.st==='replay'){ G.rpCam=0; _rpS=null; rpTag(); } } POW.gn=g.pw||0; if(was!==g.st&&g.st==='replay'&&POW.kit){ pwClear(); G.fighters.forEach(f=>f._powV=null); pwHud(); }
   if(['fight','knockdown','between'].includes(g.st)) refreshHUD(); }
 function netRig(b){ if(b.realMap) for(const e of b.realMap){ if(e.J===b.root) continue; b._rq(e.b,_nq[0]).multiply(_nq[1].copy(e.O).invert()); b._rq(e.J.parent,_nq[1]); e.J.quaternion.copy(_nq[1].invert().multiply(_nq[0])).normalize(); } }
 function netPose(b,C,rig){ const B=netBones(b); b.root.position.copy(C.p); b.root.quaternion.copy(C.q); for(let k=0;k<B.length;k++) B[k].quaternion.copy(C.b[k]); if(rig&&!b.isRef) netRig(b); b.pos.set(C.p.x,0,C.p.z); { const fw=_nv.set(0,0,1).applyQuaternion(b.root.quaternion); if(!b.down) b.facing=Math.atan2(fw.x,fw.z); } b.root.updateMatrixWorld(true);
@@ -11616,7 +11616,11 @@ function fwTick(dt,g){ if(FW.warm) fwCold(); fwHold(dt); const st=G.state, F=G.f
     if(st==='fight'&&!G.postKD){ for(const b of F) if(b&&fwRule(b,g)) break; }
     else if(st!=='fight'&&st!=='ult'&&st!=='knockdown'&&st!=='replay'){ for(const b of F) if(b&&((b._fwT||0)>0||b._fwL)) fwEnd(b,2); }
     if(st==='result'||st==='between') for(const b of F) if(b) b._fwR=b._fwB=0; }
-  fwMood(dt,g); }
+  if(G.mode==='guest') fwMend(dt); fwMood(dt,g); }
+// the guest hears of the Flow by messages. When his line breaks off for a moment one of them can be missing, but the clock comes with every picture of the fight: what he should see is put right from that
+function fwMend(dt){ const st=G.state, F=G.fighters; if(!POW.guest||!NET.live||F.length!==2||st==='ult'||st==='replay'||G.rwOn){ FW.md=0; return; }
+  const bad=f=>!!f&&((f._fwT||0)>0? !f._fwL&&st==='fight' : !!f._fwL); if(!FW.sc&&!F.some(bad)){ FW.md=0; return; } if((FW.md=(FW.md||0)+dt)<(FW.sc?.9:.3)) return; FW.md=0;
+  if(FW.sc) fwShow('open',[FW.sc.i]); F.forEach((f,i)=>{ if(bad(f)) fwShow(f._fwT>0?'prime':'end',[i,f._fwT>0?1:2]); }); }
 function fwRule(b,g){
   if((b._fwW||0)>0){ b._fwW-=g; if(fwCan(b)){ fwStart(b); return true; } }
   if((b._fwB||0)>0) b._fwB-=g; if((b._fwR||0)>0) b._fwR-=g; if((b._fwC||0)>0) b._fwC-=g; if(!((b._fwT||0)>0)) return false;
@@ -11638,7 +11642,7 @@ function fwSlip(b,o,P,d,g){
 /* ---- the keys: tap = ultimate (on letting go), hold = Flow ---- */
 function fwPress(slot,src){ const b=G.fighters[slot]; if(!fwOn()||!b||!(b._ult>=100)||G.state!=='fight'||G.paused||b.down){ humanUlt(slot); return; } if(FW.hold[slot]) return; FW.hold[slot]={src,t:0,at:performance.now()}; fwRing(slot,0); }
 function fwPad(slot,now){ FW.pad[slot]=!!(now[17]||now[8]||now[10]&&now[11]); }
-function fwHold(dt){ for(let s=0;s<2;s++){ const h=FW.hold[s]; if(!h) continue; const n=performance.now(), b=G.fighters[s]; if(n-h.at>400||G.state!=='fight'||!b||!(b._ult>=100)){ FW.hold[s]=null; fwRing(s,-1); continue; } h.at=n; h.t+=dt;
+function fwHold(dt){ for(let s=0;s<2;s++){ const h=FW.hold[s]; if(!h) continue; const n=performance.now(), b=G.fighters[s]; if(n-h.at>2500||G.state!=='fight'||!b||!(b._ult>=100)){ FW.hold[s]=null; fwRing(s,-1); continue; } h.at=n; h.t+=dt;
     const on=h.src==='k'? !!keys['g'] : h.src==='t'? FW.touch : FW.pad[s]; if(h.t>=FW_HOLD){ FW.hold[s]=null; fwRing(s,-1); fwWant(s); } else if(!on){ FW.hold[s]=null; fwRing(s,-1); humanUlt(s); } else fwRing(s,h.t/FW_HOLD); } }
 
 /* ---- the computer ---- */
@@ -14036,8 +14040,8 @@ DG_K.lebron={sp:1.03,sd:1.22,dn:.76,bk:1.28,hz:.60};
 STY.lebron={ft:[.178,.275,.188,.255],fy:[.34,.90],kn:159,hl:.13,wt:-.008,ln:[-.05,.02],bl:.03,ht:5,cn:13,st:[1.34,1,1.14,.68,.94],G:{L:[.40,-.33,.165],R:[.23,-.27,.150]}};
 GRV.lebron={hz:.46,f(p,o){ o.x=.27*_S(p); o.y=.03+.04*_C(2*p); o.z=-.07+.13*_S(p+1.1); o.c=.07*_S(p+.4); o.L[0]=.060*_S(2*p); o.L[1]=.075*_S(2*p+1.9); o.L[2]=.050*_S(p+.5); o.R[0]=.040*_S(2*p+2.2); o.R[1]=.055*_S(2*p+.6); o.R[2]=.040*_S(p+2.6); }};
 // waits, reads, then two to four at once and out again; a man who walks backwards is hunted down
-AI_SOUL.lebron={pace:[1.1,1.2],head:.34,feint:.75,angle:.60,body:.34,learn:1.7,hurt:'clinch',inn:[['lbody','lhook'],['rupper','lhook'],['rbody','lhook','cross']],mid:[['jab','cross','lhook'],['cross','lhook'],['jab','lbody','cross'],['lhook','cross','lhook'],['jab','cross','lhook','cross']],out:[['jab'],['jab','cross'],['jab','jab','cross'],['jab','cross','lhook']],ctr:[['cross','lhook'],['lhook','cross'],['cross']]};
-AI_PLANS.lbm={range:'out',circle:.55,rate:1.15,counter:.95,clinch:.06,body:.30,cutoff:true,evade:'pull',combos:[['jab','cross'],['jab','lbody','cross'],['cross','lhook','cross'],['jab','jab','cross'],['jab','rbody','lhook'],['lhook','cross'],['jab','cross','lhook','cross']]};
+AI_SOUL.lebron={pace:[1.2,1.28],head:.34,feint:.75,angle:.60,body:.34,learn:1.7,hurt:'clinch',inn:[['lbody','lhook'],['rupper','lhook'],['rbody','lhook','cross']],mid:[['jab','cross','lhook'],['jab','jab','cross'],['jab','lbody','cross'],['jab','cross'],['jab','cross','lhook','cross']],out:[['jab'],['jab','jab'],['jab','cross'],['jab','jab','cross']],ctr:[['cross','lhook'],['lhook','cross'],['cross']]};
+AI_PLANS.lbm={range:'out',circle:.55,rate:1.32,counter:.95,clinch:.06,body:.30,cutoff:true,evade:'pull',combos:[['jab','cross'],['jab','jab','cross'],['jab','lbody','cross'],['jab','jab'],['jab','rbody','lhook'],['jab','cross','lhook'],['jab','cross','lhook','cross']]};
 AI_KIN.lbm='fury'; { const d=FIGHTERS.find(f=>f.id==='lebron'); if(d) d.plan='lbm'; }
 PERSONA.lebron={...PERSONA.lebron,taunts:['You are in my house now.','I was built for the big stage.','Nothing is given. Everything is earned, right here.','You backed up. That is all I needed to see.','Too small, my friend. Too small.']};
 // after the win: the crown first, then the roar, then he belongs to the hall like all the others. [arm, elbow, arm, elbow, head]
