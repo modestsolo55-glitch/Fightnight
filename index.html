@@ -1434,6 +1434,43 @@ body.lbpo .bars{height:0!important;transition:none!important}
 #lbP.on{animation:lbp .12s ease-out both} @keyframes lbp{from{transform:scale(1.05)}to{transform:none}}
 #lbP p{position:absolute;left:1vmin;right:1vmin;bottom:-10.4vmin;height:9.4vmin;margin:0;display:flex;align-items:center;justify-content:center;gap:.32em;white-space:nowrap;font:italic 800 clamp(20px,6.2vmin,74px)/1 "Barlow Condensed",var(--disp);letter-spacing:.05em;color:#17110d}
 #lbP p s{text-decoration:none;font-weight:600;font-size:.72em;letter-spacing:.10em;color:#8d1c36} #lbP p b,#lbP p em{font:inherit;color:inherit}
+  /* ---- FLOW STATE: his time in the place of the gauge, the card with his name, the dark edge, the ring while the key is held ---- */
+  .fwg{display:none;position:relative;flex:1;align-items:center;gap:9px;min-width:0;color:#eef4fb}
+  .fnside2.right .fwg{flex-direction:row-reverse}
+  .ulg.fwon{width:92%} .ulg.fwon>.ulb,.ulg.fwon>.ult,.ulg.fwon>.ulk{display:none!important} .ulg.fwon .fwg{display:flex}
+  .fwb{position:relative;flex:1;height:12px;background:rgba(5,7,12,.86);transform:skewX(-18deg);overflow:hidden;box-shadow:0 0 0 1px rgba(226,236,250,.55)} .fnside2.right .fwb{transform:skewX(18deg)}
+  .fwb i{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(90deg,#8fa6c4,#f4f8ff 82%);transition:transform .09s linear} .fnside2.right .fwb i{transform-origin:100% 50%;background:linear-gradient(270deg,#8fa6c4,#f4f8ff 82%)}
+  .fwn{font:italic 900 19px/1 "Barlow Condensed",var(--disp);letter-spacing:.07em;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+  .fws{min-width:24px;font:italic 900 29px/18px "Barlow Condensed",var(--disp);text-align:center;letter-spacing:0;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+  .fwg em{position:absolute;right:-2px;top:-7px;opacity:0;font:italic 900 32px/1 "Barlow Condensed",var(--disp);letter-spacing:0;color:#ff5442;text-shadow:0 2px 8px rgba(0,0,0,.9)} .fnside2.right .fwg em{right:auto;left:-2px}
+  .ulg.fwlow .fws{color:#ff7a5c} .ulg.fwlow .fwb i{background:linear-gradient(90deg,#a33a2c,#ffb8a4 82%)}
+  .ulg.fwti .fwg{opacity:.6} .ulg.fwti .fwb{opacity:.45}
+  .ulg.fwhit .fwb{animation:fwhit .42s linear} @keyframes fwhit{0%,45%{background:#d02a1c}55%,100%{background:rgba(5,7,12,.86)}}
+  .ulg.fwld .fwn{animation:fwld .38s ease-out} @keyframes fwld{0%{transform:scale(1)}30%{transform:scale(1.16)}100%{transform:scale(1)}}
+  /* the card */
+  #fwT{position:fixed;left:7vw;bottom:16vh;z-index:56;display:none;pointer-events:none;color:#fff;text-transform:uppercase;max-width:86vw}
+  #fwT em{display:block;font:normal 600 clamp(12px,1.5vw,22px)/1 "Barlow Condensed",var(--disp);letter-spacing:.62em;color:#c3cfdf;opacity:0}
+  #fwT b{display:block;margin:.10em 0 .08em -.03em;font:normal 800 clamp(40px,7.4vw,116px)/.88 "Barlow Condensed",var(--disp);letter-spacing:.005em;text-shadow:0 4px 30px rgba(0,0,0,.8);opacity:0}
+  #fwT i{display:block;font:normal 600 clamp(12px,1.55vw,23px)/1.1 "Barlow Condensed",var(--disp);letter-spacing:.16em;color:#dfe7f2;opacity:0}
+  #fwT.on{display:block} #fwT.on em{animation:fwin .30s ease-out .04s both} #fwT.on b{animation:fwinb .46s cubic-bezier(.12,.8,.2,1) both} #fwT.on i{animation:fwin .34s ease-out .18s both}
+  @keyframes fwin{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}} @keyframes fwinb{0%{opacity:0;transform:scale(1.10)}100%{opacity:1;transform:none}}
+  /* the edge of the picture */
+  #fwV{position:fixed;inset:0;z-index:30;display:none;pointer-events:none;background:radial-gradient(ellipse 74% 78% at 50% 50%,transparent 52%,rgba(5,9,17,.62) 88%,rgba(3,5,10,.86))}
+  #fwV i{position:absolute;inset:0;opacity:0;will-change:opacity;background:radial-gradient(ellipse 72% 74% at 50% 50%,transparent 56%,rgba(120,146,184,.20) 86%,rgba(158,186,226,.36))}
+  #fwV.foe i{background:radial-gradient(ellipse 72% 74% at 50% 50%,transparent 54%,rgba(150,14,10,.30) 86%,rgba(196,22,14,.52))}
+  /* the ring */
+  .fwr{position:fixed;left:50%;top:66%;width:86px;height:86px;z-index:57;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.8);transition:opacity .08s,transform .12s} .fwr.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #fwR1{left:64%} .fwr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)} .fwr circle{fill:rgba(5,8,14,.42);stroke:rgba(255,255,255,.22);stroke-width:5} .fwr .f{fill:none;stroke:#f2f7ff;stroke-width:6;stroke-dasharray:100;stroke-dashoffset:100}
+  .fwr span{position:absolute;left:50%;top:108%;transform:translateX(-50%);white-space:nowrap;font:italic 900 19px/1 "Barlow Condensed",var(--disp);letter-spacing:.08em;color:#f2f7ff;text-shadow:0 2px 8px #000} .fwr.tc span{top:auto;bottom:108%} .fwr.tc circle{fill:none}
+  /* tap or hold */
+  #fwTip{position:fixed;left:50%;bottom:19vh;z-index:44;display:flex;gap:14px;pointer-events:none;opacity:0;transform:translate(-50%,10px);transition:opacity .25s,transform .25s;font:italic 800 19px/1 "Barlow Condensed",var(--disp);letter-spacing:.05em;color:#cdd6e4;text-transform:uppercase;white-space:nowrap}
+  #fwTip:empty{display:none} #fwTip.on{opacity:1;transform:translate(-50%,0)} #fwTip span{display:flex;align-items:center;gap:8px;padding:9px 15px;background:rgba(6,9,15,.86);border-left:3px solid #ffb02e} #fwTip b{font-weight:900;color:#ffd98a} #fwTip .f{border-color:#eaf2ff} #fwTip .f b{color:#fff}
+  #fwTip kbd{font:800 14px/19px Barlow,sans-serif;letter-spacing:0;color:#0c1220;background:#eef3fa;padding:1px 8px;border-radius:4px;box-shadow:0 2px 0 #8a97ab}
+  body.ulc #fwTip,body.cinema #fwTip,body.ulc .fwr{opacity:0!important} body.phone #fwTip{font-size:15px;bottom:auto;top:24vh}
+  body.cinema #fwV{display:none!important}
+/* the ultimate button of the phone: it had no place of its own and lay in the corner over the name. Now above BLOCK, where the right thumb is */
+#touch .t-btn.ultb{right:calc(max(14px,env(safe-area-inset-right)) + 220px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 108px);width:66px;height:66px;z-index:3;font-size:11px}
+@media (orientation:portrait){ #touch .t-btn.ultb{right:calc(max(18px,env(safe-area-inset-right)) + 19px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 262px)} }
 </style>
 </head>
 <body>
@@ -1571,6 +1608,7 @@ body.lbpo .bars{height:0!important;transition:none!important}
           <div class="kr hot"><span>Signature move</span><em><kbd>Q</kbd></em></div>
           <div class="kr hot"><span>Taunt</span><em><kbd>T</kbd></em></div>
           <div class="kr hot"><span>Ultimate, meter full</span><em><kbd>G</kbd></em></div>
+        <div class="kr hot"><span>Flow State (Superpower)</span><em>hold <kbd>G</kbd></em></div>
           <div class="kr"><span>Skip its film</span><em><kbd>Enter</kbd></em></div>
           <div class="kr"><span>Camera, pause</span><em><kbd>C</kbd><kbd>P</kbd></em></div>
           <div class="kr"><span>Next round</span><em><kbd>Enter</kbd></em></div>
@@ -1590,6 +1628,7 @@ body.lbpo .bars{height:0!important;transition:none!important}
           <div class="kr hot"><span>Signature move</span><em>D-pad <kbd>↓</kbd></em></div>
           <div class="kr hot"><span>Taunt</span><em>D-pad <kbd>←</kbd><kbd>→</kbd></em></div>
           <div class="kr hot"><span>Ultimate, meter full</span><em><kbd>L3</kbd>+<kbd>R3</kbd> or touchpad</em></div>
+          <div class="kr hot"><span>Flow State, meter full</span><em>hold them</em></div>
           <div class="kr"><span>Camera, pause</span><em>D-pad <kbd>↑</kbd> <kbd>OPTIONS</kbd></em></div>
           <div class="kr"><span>Get up</span><em>Hammer the buttons</em></div>
           <div class="kr"><span>Next round</span><em>hold <kbd>✕</kbd></em></div>
@@ -1603,6 +1642,7 @@ body.lbpo .bars{height:0!important;transition:none!important}
           <div class="kr hot"><span>Signature move</span><em>Tap SHOW</em></div>
           <div class="kr hot"><span>Taunt</span><em>Hold SHOW</em></div>
           <div class="kr hot"><span>Ultimate, meter full</span><em>Tap the bolt</em></div>
+          <div class="kr hot"><span>Flow State, meter full</span><em>Hold the bolt</em></div>
           <div class="kr"><span>Get up</span><em>Tap as fast as you can</em></div>
           <div class="kr"><span>Next round</span><em>Tap CONTINUE</em></div>
         </div></div>
@@ -2713,7 +2753,7 @@ function mugOf(def){
   let m=own||FACES[def.id]; const o=def.face||{}, v=q=>((o[q]??1)-1)*2.4;
   if(!m){ const bd=def.beard||0; m={hair:HAIRCUT[def.hair]?def.hair:'short',beard:bd>=.8?'short':bd>0?'stubble':'none',s:{noseW:v('noseW'),noseP:v('noseL'),brow:v('brow'),jawW:v('jaw'),lipU:v('lips'),lipL:v('lips'),bone:v('cheek'),chinW:v('chin'),chinL:v('chin')*.6}}; }
   const cut=Object.assign({h0:171.6,rec:.4,fade:0,crest:0,top:.5,side:.3,back:.4,paint:.95,comb:[0,-.2,.2],lay:.3,d:11,curl:0,shine:0},HAIRCUT[m.hair]||HAIRCUT.short,m.cut||{}), brd=Object.assign({ch:0,len:.2,den:0},BEARD[m.beard]||BEARD.none,m.bcut||{});
-  if(cut.none) cut.paint=0; return _mug0[k]={s:{...(!own&&LIK[def.id]?likKeep(m.s||{},def.id):{...(m.s||{}),lk:'plain'}),headS:clamp((m.s&&m.s.headS||0)+(Math.pow(1.8/(def.heightM||1.8),.45)-1)/.042,-1.6,1.6)},cut,brd,brows:m.brows||[1,.1,.05,.9],grey:m.grey||0,freckles:m.freckles||0,bcol:m.bcol||null,brc:m.brc||null,hc:m.hc||null,skin:m.skin||null,tips:m.tips||null,lbf:m.lbf||0,lash:m.lash||0,eye:m.eye??def.eyeCol??0x3b2416,key:k}; }
+  if(cut.none) cut.paint=0; return _mug0[k]={s:{...((!own||def.fwp)&&LIK[def.fwp||def.id]?likKeep(m.s||{},def.fwp||def.id):{...(m.s||{}),lk:'plain'}),headS:clamp((m.s&&m.s.headS||0)+(Math.pow(1.8/(def.heightM||1.8),.45)-1)/.042,-1.6,1.6)},cut,brd,brows:m.brows||[1,.1,.05,.9],grey:m.grey||0,freckles:m.freckles||0,bcol:m.bcol||null,brc:m.brc||null,hc:m.hc||null,skin:m.skin||null,tips:m.tips||null,lbf:m.lbf||0,lash:m.lash||0,eye:m.eye??def.eyeCol??0x3b2416,key:k}; }
 
 const MUG_GAIN={headH:1.5,headW:1.3,headL:1.3,faceW:1.35,jawW:1.4,jawH:1.3,faceL:1.35,chinL:1.3,chinW:1.4,chinP:1.3,fat:1.25,bone:1.4,brow:1.35,browY:1.2,hood:1.3,eyeS:1.25,eyeT:1.2,eyeX:1.1,noseW:1.35,noseB:1.4,noseP:1.35,noseH:1.4,noseT:1.5,noseF:1.3,hump:1.5,crook:1.4,mouthW:1.4,muz:1.3,lipU:1.45,lipL:1.4,corner:1.4,earS:1.3,earO:1.3};
 const MUG_BASE={};
@@ -3668,6 +3708,7 @@ function bxFrame(b,dt){
   const joy=out||pu>0.1||x.hit>0.2?0:b.celebrate?0.85:clamp(b._mood||0,0,1), ache=out?0.25:clamp(x.hit*0.8+hurt*0.55,0,1)*(1-pu), lift=out?0:clamp(tired*(0.25+0.35*br)+(b.sitting?0.25:0),0,0.8)*(1-pu)*(1-x.hit);
   x.sm=(x.sm||0)+(joy-(x.sm||0))*k(5); x.pa=(x.pa||0)+(ache-(x.pa||0))*k(x.hit>0.3?24:5); x.up=(x.up||0)+(lift-(x.up||0))*k(5);
   t[0]=t[1]=x.s; t[2]=hl(sL); t[3]=hl(sR); t[4]=_ss(0.12,0.9,sL); t[5]=_ss(0.12,0.9,sR); t[6]=x.o; t[7]=x.g*(1-0.45*x.pa); t[8]=x.sm; t[9]=x.pa; t[10]=x.up; if(b._bxGd){ b._bxGd.visible=x.o>.14||x.sm>.45; t[10]=x.up+.14*(1-x.g); }
+  if(b._fwE!=null) fwFace(b,t,x);
   if(b._bk){ if(b.bare){ const a=_ss(.80,1,sL), c=_ss(.80,1,sR); t[0]=Math.max(t[0],a); t[1]=Math.max(t[1],c); t[2]*=1-a; t[3]*=1-c; t[4]*=1.25; t[5]*=1.25; } bkGrow(b,dt); }
   if(b._bxHair){ const h=b._bxHair.morphTargetInfluences; if(h) for(let i=0;i<5;i++) h[i]=t[6+i]; }
   if(b._bxEyes){ x.lt-=dt; if(x.lt<0){ x.lt=0.4+Math.random()*1.8; x.tl=[(Math.random()-0.5)*0.16,(Math.random()-0.5)*0.07+(b.isRef?0.06:0)]; } for(let i=0;i<2;i++) x.look[i]+=((x.tl?x.tl[i]:0)-x.look[i])*k(30); for(const e of b._bxEyes) e.rotation.set(out?-0.5:x.look[1],x.look[0],0); }
@@ -5653,7 +5694,7 @@ class Boxer{
     this.thrown++; this.thrownByRound++;
     const fatigue = clamp((45-this.stamina)/45,0,1);          // tired = visibly slower, heavier punches
     const momQuick = 1 - clamp((this.momentum-50)/50,-1,1)*0.10;   // on a roll = snappier; getting beaten = a touch slower
-    const slow = (1 + fatigue*0.45)*this.rx.hand*momQuick*(BK.on?.95:1)*((this._bsk||0)>0?.72:1);   // per-fighter hand speed
+    const slow = (1 + fatigue*0.45)*this.rx.hand*momQuick*(BK.on?.95:1)*((this._bsk||0)>0?.72:1)*(POW.on||POW.guest?fwHand(this):1);   // per-fighter hand speed
     // NO TWO PUNCHES ALIKE: speed, wind-up, body commitment, arc, elbow line and aim point vary every throw,
     // flavoured by the fighter's own style (Tyson tight + explosive, Fury long & looping, Ali flicking jabs...)
     const ps=this.def.punchStyle||{}, R=Math.random;
@@ -5668,7 +5709,7 @@ class Boxer{
     if(G.state==='fight'&&!this.evade){ const o=G.fighters[0]===this? G.fighters[1] : G.fighters[0]; if(o&&!o.down){ const x=o.pos.x-this.pos.x, z=o.pos.z-this.pos.z, L=Math.hypot(x,z)||1, k=(this.def.reachL||1)*(this.def.hScale||1), bent=def.up||/hook|body/.test(key), r=(def.up?.80:bent?.87:key==='low'?1.06:1.17)*k+(o._mitt||o._bag?mitReach(o,key):0), st=L>r? Math.min(L-r,.36) : bent? 0 : Math.max(L-r+.05,-.22); if(L-r<.6&&Math.abs(st)>.03){ const g=st*10*(st<0||this===player()||G.mode!=='cpu'? 1 : .5)*(this.stamina<20?0.6:1); this.kb.x+=x/L*g; this.kb.z+=z/L*g; } } }
     this._chain=(this._pT||0)<0.55? (this._chain||0)+1 : 1;                       // no pause between the punches: from the fifth on each one costs more
     this.punch.rq=G.state==='fight'&&G.mode!=='guest'&&!G.drill&&!G.reelMode? rdThrow(this,key) : 0;            // how well the other man knows this one by now, 0…1
-    this.punch.cost=((this._bsk||0)>0?0:1)*def.stam*this.rx.cost*(1+0.10*clamp(this._chain-4,0,8))*(1+RD.cost*this.punch.rq)*workCost(this,key); this.stamina=clamp(this.stamina-this.punch.cost,0,100);
+    this.punch.cost=((this._bsk||0)>0?0:1)*fwCost(this)*def.stam*this.rx.cost*(1+0.10*clamp(this._chain-4,0,8))*(1+RD.cost*this.punch.rq)*workCost(this,key); this.stamina=clamp(this.stamina-this.punch.cost,0,100);
     if(this._pow!=null && G.state==='fight') pwCast(this);
     this.lastPattern[key]=(this.lastPattern[key]||0)+1;
     this.threwZone[def.body?'body':'head']++;          // remember where this fighter attacks (the AI reads it)
@@ -5679,7 +5720,7 @@ class Boxer{
   // The head snaps away from the glove (sideways for hooks, back for straights, up for uppercuts), the torso
   // twists with it, and the guard gets knocked open; body shots fold him and drop the arm on the hit side.
   react(type, push, power, up){
-    if(this.down) return;
+    if(this.down) return; if(type==='stagger'&&(this._fwT||0)>0&&fwFirm(this)) type='light';
     if(typeof push==='number') push=new THREE.Vector3(push,0,-1).normalize();
     const p=clamp(power,0,1)*rand(0.85,1.17);   // organic variance — no two reactions read identical
     const sl=clamp(push.x,-1,1), back=clamp(-push.z,0,1);
@@ -5737,7 +5778,7 @@ class Boxer{
       const aiTire = G.mode==='cpu'&&this===ai()? [0.62,0.80,0.98,1.12][G.difficulty]??0.8 : 1;
       const breath = aiTire - clamp(this.dmgZone.nose*0.18 + this.dmgZone.body*0.14, 0, 0.30);   // #3 broken nose / hurt ribs = harder to recover
       const calm = clamp((this._pT-0.15)/0.55,0,1);                                 // the arms need a moment: right after a punch only half of it comes back
-      const regen = (this.blocking?11 : (resting?21 : 14)) * (0.42+0.58*calm) * bodyWorn * breath * this.rx.regen * (1-0.30*dgT(this)) * ((this._psn||0)>0?0:1);                    // a man who keeps ducking and weaving does not get his breath back
+      const regen = (this.blocking?11 : (resting?21 : 14)) * (0.42+0.58*calm) * bodyWorn * breath * this.rx.regen * (1-0.30*dgT(this)) * ((this._psn||0)>0?0:1) * fwReg(this);                    // a man who keeps ducking and weaving does not get his breath back
       this.stamina=clamp(this.stamina + regen*dt, 0,this.staMax);
       if(G.state==='fight'&&!G.postKD){ this._emT+=dt; this._em+=dt*(1-clamp(this.stamina/Math.max(1,this.staMax),0,1)); }
       if(G.state==='fight') this.sweat=clamp(this.sweat + dt*0.0042*(1 + (100-this.stamina)/80 + (this.punch?1:0)), 0, 1);
@@ -6473,7 +6514,7 @@ class Boxer{
     let h=hits[0]; const guard=hits.find(x=>x.zone==='guard'); if(guard && h.zone==='head' && guard.d<h.d+0.05) h=guard;
     if(h.zone==='guard' && !P.def.body && !P.rolled){ P.rolled=true;                                    // one chance per punch to get through
       const lat=h.gc.clone().sub(g0); lat.addScaledVector(gdir,-lat.dot(gdir)); const off=clamp(lat.length()/(rg+0.08*ko),0,1);   // how far from the middle of the glove it strikes
-      if(guardBreak(this,opp,P,off)){ P.thru=opp.blocking? rand(0.5,0.74) : rand(0.7,0.92); if(lat.lengthSq()<1e-5) lat.set(gdir.z,0,-gdir.x);
+      if(guardBreak(this,opp,P,off)){ P.thru=(this._fwT||0)>0&&fwOpen(this,P)? rand(0.86,0.96) : opp.blocking? rand(0.5,0.74) : rand(0.7,0.92); if(lat.lengthSq()<1e-5) lat.set(gdir.z,0,-gdir.x);
         const sd=lat.normalize().addScaledVector(gdir,0.45).normalize(); phGlove(opp,h.side,sd,rand(4,6)); opp._gOpen=0.45; opp._gOpenS=h.side; opp._gWear=clamp((opp._gWear||0)+0.12,0,1);
         P.tgtT=opp.worldHead(new THREE.Vector3()); if(P.def.up) P.tgtT.y-=0.09; P.t=Math.min(P.t,PUNCH_ANIM[P.key].peak*P.dur*0.88); Audio.hit(0.4,'block'); return; } }
     P.gside=h.side;
@@ -6880,7 +6921,7 @@ function armClear(b,side,T,pole,Hh,dt,own){
 /* ---- BEING HIT: the blow itself is physics (phHit). This is what the man does with it in the half second after:
    the hands come down, the trunk goes with the punch, he folds round a body shot, loses his own punch, needs a moment, covers up. ---- */
 function hurtHim(b, at, hd, imp, body, up){
-  if(b.down||b.isRef) return; const o=b.root.worldToLocal(new THREE.Vector3().copy(at)), d=b.root.worldToLocal(new THREE.Vector3().copy(at).add(hd)).sub(o).normalize();
+  if(b.down||b.isRef||(b._fwT||0)>0&&fwFirm(b)) return; const o=b.root.worldToLocal(new THREE.Vector3().copy(at)), d=b.root.worldToLocal(new THREE.Vector3().copy(at).add(hd)).sub(o).normalize();
   let sev=clamp((imp-4.2)/12.5,0,1.15); const old=b._hurt; if(sev<0.10) return; if(old) sev=Math.min(1.2,Math.max(sev,sev*0.75+old.sev*0.55*(1-clamp(old.t/old.dur,0,1)))); if(b.stun>45) sev=Math.min(1.2,sev*1.2);
   const R=Math.random, side=Math.abs(o.x)>0.03? Math.sign(o.x) : (R()<0.5?-1:1);                          // which side of him was hit (rig: −1 lead, +1 rear)
   b._hurt={t:0, dur:0.42+0.85*sev, sev, body, up:!!up, x:d.x, z:d.z, side, w:0, ph:R()*6, r:[R(),R(),R()], cover:R()<0.75}; hkPick(b,b._hurt);
@@ -7242,7 +7283,7 @@ function soPath(b,P,side,guard,Hh,F,up,out,opp,dt,want,pole,gp){
 }
 
 function guardBreak(att, def, P, off){
-  if(P.def.body) return false; const D=P.def, hook=/hook/.test(P.key);
+  if(P.def.body) return false; if((att._fwT||0)>0&&fwOpen(att,P)) return true; const D=P.def, hook=/hook/.test(P.key);
   const str=(att.def.pwr/100)*D.power*(0.6+0.4*clamp(att.stamina/60,0,1));
   let c=0.03 + 0.42*off*off + 0.20*clamp(str-0.55,0,0.7) + (D.up?0.16:hook?0.10:0.03);                       // edge of the glove, power, uppercuts split it, hooks go round it
   c+=0.24*clamp((45-def.stamina)/45,0,1) + 0.25*clamp((def.stun-25)/60,0,1) + 0.38*(def._gWear||0) + (def._gOpen>0?0.2:0);   // heavy arms, dazed, a guard that has already been battered
@@ -7879,7 +7920,7 @@ const _hvv=new THREE.Vector3(), dgVel=b=>{ const D=b._dg; if(!D) return _hvv.set
 const dgRide=(b,dir)=>{ if(!dir||!b._dg||b._dg.spd<.35) return 1; const q=dgVel(b).dot(dir); return q>0? 1-.42*clamp(q/1.5,0,1) : 1+.14*clamp(-q/1.6,0,1); };
 // a fist went past him because he moved: he has a moment now
 function dodgeWon(b,att,P){ const D=b._dg; if(!D||G.drill||b.down||G.state!=='fight'||G.reelMode||(D.last>.22&&!b.evade)||D.act<.22&&D.last>.12) return; if(b.pos.distanceTo(att.pos)>1.50||P.pw!=null) return; const wh=b.worldHead(new THREE.Vector3()); if(P.def.body? D.z>-.45 : !P.tgtW||wh.distanceTo(P.tgtW)<(P.v&&P.v.miss?.19:.15)) return;          // his head was the target, and it was gone
-  b._ctW=.95; Audio.whoosh(.75); if(P.def.power>.8){ crowdExcite=clamp(crowdExcite+.10,0,1); Audio.ooh(.45); } const i=G.fighters.indexOf(b); netEmit('sl',[i]); slipWord(i); vcSlip(b,att,P); if(G.chf&&b===player()) chCount('slip'); }
+  b._ctW=.95; if((b._fwT||0)>0) fwSlipped(b,att); Audio.whoosh(.75); if(P.def.power>.8){ crowdExcite=clamp(crowdExcite+.10,0,1); Audio.ooh(.45); } const i=G.fighters.indexOf(b); netEmit('sl',[i]); slipWord(i); vcSlip(b,att,P); if(G.chf&&b===player()) chCount('slip'); }
 let _slT=0; function slipWord(i){ if(!hfMine(i)||!HF.f.length) return; const t=performance.now(); if(t-_slT<900) return; _slT=t; const L=G.mode==='local2p'? i===0 : true, el=$('#hf'+(L?'L':'R')), f=G.fighters[G.mode==='guest'?0:i]; if(!el||!f) return;
   el.className='hitfeed slip'; el.innerHTML='<span>SLIPPED</span>'; HF.last={el,f,at:f.worldHead(new THREE.Vector3()),s:L?-1:1,end:t+800}; el.getAnimations().forEach(a=>a.cancel()); el.animate([{opacity:0,scale:1.12},{opacity:1,scale:1,offset:.12},{opacity:1,scale:1,offset:.62},{opacity:0,scale:1}],{duration:760,easing:'ease-out'}); }
 // 0…1: how much he is dodging right now (his joints follow the head more closely then)
@@ -8444,7 +8485,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
   dmg *= (1 - clamp(att.dmgZone[handKey],0,1)*0.22) * (1 - clamp(att.dmgZone.body,0,1)*0.15);
   if(!p.body){ const vision=Math.max(def.dmgZone.lEye, def.dmgZone.rEye); dmg *= (1 + clamp(vision,0,1)*0.15); }
 
-  if(p0.pw==null) dmg*=(p.key==='jab'?RD.jab0:1)*(1-RD.dmg*(p0.rq||0)); if(BK.on) dmg*=bkForce(att,p); if(POW.on) dmg*=p3Mul(att,def,p0,gloveWorld);
+  if(p0.pw==null) dmg*=(p.key==='jab'?RD.jab0:1)*(1-RD.dmg*(p0.rq||0)); if(BK.on) dmg*=bkForce(att,p); if(POW.on){ dmg*=p3Mul(att,def,p0,gloveWorld)*fwDmg(att,def,p0,p,hz,blocked,gloveWorld); fwPaid(att,def,p0,hz,blocked,dmg); }
   const gone=goneF(def), preStun=def.stun, preHead=def.headHP;   // a flash-KO needs the man ALREADY hurt, not just this one shot
   if(!blocked) def._hitT=0;                      // recovery pauses while he's getting hit
   if(p.body){
@@ -8480,7 +8521,7 @@ function resolveHit(att, def, p0, gloveWorld, hz){
   if(pushW.lengthSq()<1e-6) pushW.copy(fdir); pushW.normalize();
   const push = def.root.worldToLocal(tgtW.clone().add(pushW)).sub(def.root.worldToLocal(tgtW.clone())).normalize();
   // MASS: the impulse moves a light man far more than a heavyweight (√ of the weight ratio keeps it playable)
-  const massR=Math.sqrt((att.def.weightKg||85)/(def.def.weightKg||85));
+  const massR=Math.sqrt((att.def.weightKg||85)/(def.def.weightKg||85))*fwMass(def);
   // THE BLOW AS PHYSICS: an impulse at the place the glove touched, along the way it really flew
   const hd=(p0.gdir? p0.gdir.clone() : fdir.clone()).multiplyScalar(0.75).addScaledVector(pushW,0.45); if(D.up && !p.body) hd.y+=0.4; hd.normalize();
   const imp=clamp(3.4+dmg/Math.max(0.12,mult)*1.75,3.5,36)*massR*(p0.graze?0.45:1), at=gloveWorld.clone().addScaledVector(hd,0.08);
@@ -8656,7 +8697,7 @@ const _Yax=new THREE.Vector3(0,1,0);
 function koLeanQ(ax,az,q){ const L=Math.hypot(ax,az); if(L<1e-5) return q.identity();
   return q.setFromAxisAngle(new THREE.Vector3(ax/L,0,az/L), L); }        // tilt of the body: axis in the floor plane
 function triggerKnockdown(att, def, fdir, p, body, flush, flashKO){
-  if(POW.on&&p3Rise(att,def)) return;
+  if(POW.on&&p3Rise(att,def)) return; if(POW.on) fwDown(att,def);
   def.down=true; def.knockdowns++; def.kdThisRound=(def.kdThisRound||0)+1; chDown(def);
   def.stun=0; def.reaction=null; def.koTime=0; def.punch=null; def._koQ=null; def._fall=null; def._gOpen=0;
   const heart = clamp(0.88+(def.def.hrt-88)*0.012,0.6,1);                    // getting up is a matter of heart
@@ -8749,7 +8790,7 @@ addEventListener('keydown',e=>{
   if(k==='e' && G.state==='fight' && !keys[k]) humanClinch(0);                     // tie him up
   if(k==='r' && G.state==='fight' && !keys[k] && !G.paused) humanPunch(0,'cross');   // the straight right
   if((k==='q'||k==='t') && !keys[k] && !G.paused) humanMove(0,k==='q'?'sig':'tn');    // show off
-  if(k==='g' && !keys[k] && !G.paused) humanUlt(0);                                   // the ultimate
+  if(k==='g' && !keys[k] && !G.paused) fwPress(0,'k');                                   // the ultimate
   if(k==='enter' && UL.S && !keys[k]) ulSkip();
   if(G.state==='result' && !keys[k] && k!=='escape') vdSkip();                                                          // …and the scorecards
   if(G.state==='replay' && !keys[k]){ if(k==='c') nextReplayCam(); else skipReplay(); }                               // any key skips the KO replay
@@ -8840,7 +8881,7 @@ function wireTouch(){
   },{passive:false});
   const cb=$('#tClinch'); if(cb) cb.addEventListener('touchstart',e=>{ e.preventDefault(); cb.classList.add('press');
     humanClinch(0); setTimeout(()=>cb.classList.remove('press'),150); },{passive:false});
-  { const u=$('#tUlt'); if(u) u.addEventListener('touchstart',e=>{ e.preventDefault(); humanUlt(0); },{passive:false}); }
+  { const u=$('#tUlt'); if(u) { u.addEventListener('touchstart',e=>{ e.preventDefault(); FW.touch=true; fwPress(0,'t'); },{passive:false}); for(const q of ['touchend','touchcancel']) u.addEventListener(q,()=>{ FW.touch=false; }); } }
   { const mb=$('#tMove'); let mt=0; if(mb){ mb.addEventListener('touchstart',e=>{ e.preventDefault(); mb.classList.add('press'); clearTimeout(mt); mt=setTimeout(()=>{ mt=0; humanMove(0,'tn'); },330); },{passive:false}); for(const n of ['touchend','touchcancel']) mb.addEventListener(n,e=>{ e.preventDefault(); mb.classList.remove('press'); if(mt){ clearTimeout(mt); mt=0; if(n==='touchend') humanMove(0,'sig'); } },{passive:false}); } }       // tap = signature, hold = taunt
   // movement joystick — a FLOATING stick: it appears wherever the left thumb lands (lower left), drag = W/A/S/D
   const stick=$('#tStick'), knob=$('#tKnob'), zone=$('#tZone'); const rad=56; let active=false, sid=null;
@@ -9069,7 +9110,7 @@ const NET={peer:null, conn:null, mq:null, mqs:[], via:null, role:null, paired:fa
 // TWO WAYS TO CONNECT: first a DIRECT link between the two devices (WebRTC — fastest). Many routers, school/company
 // networks and phone networks block that, so after a few seconds the game falls back to a RELAY: both devices talk
 // through a free public message server (MQTT over a secure websocket). A little more delay, but it gets through.
-const NET_V=27;                                   // bump whenever the online protocol changes
+const NET_V=28;                                   // bump whenever the online protocol changes
 const MQ_URLS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
 function netOpen(){ return NET.via==='p2p'? !!(NET.conn && NET.conn.open) : NET.via==='mq'? !!(NET.mq && NET.mq.connected && NET.paired) : false; }
 function mqTopic(side){ return 'fnlegacy/v1/'+NET.code+'/'+side; }
@@ -9205,7 +9246,7 @@ function netOnData(m){
     else if(m.t==='m') humanMash(1);
     else if(m.t==='go'){ if(G.state==='between'&&G.breakT>0&&!BRK.he){ BRK.he=1; brkSync(); } }
     else if(m.t==='v') humanMove(1,m.k==='sig'?'sig':'tn');
-    else if(m.t==='u') humanUlt(1);
+    else if(m.t==='u'){ if(m.f) fwWant(1); else humanUlt(1); }
     else if(m.t==='rc'){ if(G.state==='replay' && G.replay && (G.replay.rc=(G.replay.rc||0)+1)<=8) rewindReplay(); }
     return; }
   if(G.mode!=='guest') return;
@@ -9218,7 +9259,7 @@ function netBones(b){ if(!b || !b.realMesh || !b.realMesh.skeleton) return null;
 function netHostTick(dt){
   if(!netOpen()||G.state==='menu'||stage) return; const st=NET.via==='mq'?1/20:1/30; NET.t+=dt; if(NET.t<st-0.002) return; NET.t=Math.min(NET.t-st,st*0.5); NET.n=(NET.n||0)+1;
   const sc=f=>f?[f.headHP,f.headMax??100,f.bodyHP,f.bodyMax??100,f.stamina,f.stun,f.knockdowns||0,f.down?1:0,f.swelling||0,f.cut||0,f.dmgZone.lEye,f.dmgZone.rEye,f.dmgZone.nose,f.dmgZone.body,f.staMax,f._mvF?f._mvF[0]:0,...bkWire(f)].map(v=>Math.round(v*100)/100):null, gu=G.fighters[1];
-  const g={ht:Math.round(performance.now()),st:G.state,clk:Math.ceil(G.clock||0),rd:G.round,cx:Math.round(crowdExcite*100)/100,mx:gu?Math.round(gu.pos.x*1000):0,mz:gu?Math.round(gu.pos.z*1000):0}; if(gu&&netAuth(gu)) g.au=1; if(G.paused) g.pz=1; if(POW.on) g.pw=Math.ceil(POW.next); if(ulOn()) g.ul=[Math.round(G.fighters[0]._ult||0),Math.round(G.fighters[1]._ult||0)];
+  const g={ht:Math.round(performance.now()),st:G.state,clk:Math.ceil(G.clock||0),rd:G.round,cx:Math.round(crowdExcite*100)/100,mx:gu?Math.round(gu.pos.x*1000):0,mz:gu?Math.round(gu.pos.z*1000):0}; if(gu&&netAuth(gu)) g.au=1; if(G.paused) g.pz=1; if(POW.on) g.pw=Math.ceil(POW.next); if(POW.on) g.fw=G.fighters.map(f=>[Math.round((f._fwT||0)*20)/20,Math.round((f._fwR||0)*10)/10,(f._fwB||0)>0?1:0]); if(ulOn()) g.ul=[Math.round(G.fighters[0]._ult||0),Math.round(G.fighters[1]._ult||0)];
   if(G.state==='knockdown'){ g.cnt=G.countShown||0; g.kd=G.knockdownActor?G.fighters.indexOf(G.knockdownActor):-1; g.mr=Math.round((G.mashRatio||0)*100)/100; }
   if(UL.S&&UL.S.shot) g.rw=[camLerp.x,camLerp.y,camLerp.z,lookLerp.x,lookLerp.y,lookLerp.z,camera.fov,1+UL.S.cn%40,UL.S.rate].map(v=>Math.round(v*1000)/1000); else if(G.state==='result'&&G._hr) g.rw=[camLerp.x,camLerp.y,camLerp.z,lookLerp.x,lookLerp.y,lookLerp.z,40,1].map(v=>Math.round(v*1000)/1000); else if(G.state==='ringwalk'&&G.rwCam) g.rw=[G.rwCam.x,G.rwCam.y,G.rwCam.z,(G.rwLook||G.rwCam).x,(G.rwLook||G.rwCam).y,(G.rwLook||G.rwCam).z,G.rwFov||40].map(v=>Math.round(v*1000)/1000); if(G.replayFocus) g.rf=[G.replayFocus.x,G.replayFocus.z], g.rf.push(G.rpL&&G.rpL===G.fighters[0]?0:1);
   const m={t:'s',p:netPack().buffer,g}; if(NET.n%3===1||G.state!=='fight') m.f=[sc(G.fighters[0]),sc(G.fighters[1])]; netFastSend(m); NET.bytes=m.p.byteLength;
@@ -9234,7 +9275,7 @@ async function guestStart(m){
   G.fighters=[mb,hb]; bkMen(); vxLoad(); G.referee=buildReferee(); coachReady(); G.round=1; G.scores=[]; G.log=[]; G.state='ringwalk';
   buildHUDNames(); $('#rdTot').textContent=G.rounds; $('#statsPanel').classList.remove('on');
   $('#hud').classList.add('on'); touchVis(true); document.body.classList.add('cinema');
-  ulReset(); pwBegin(false); POW.guest=m.pw===1; if(m.pw===1){ pwKit(); uaWarm(); } pwHud();
+  ulReset(); pwBegin(false); POW.guest=m.pw===1; if(m.pw===1){ pwKit(); uaWarm(); fwWarm(); } pwHud();
   NET.prev=NET.cur=null; NET.buf=[]; NET.off=null; nqReset(); setCam(G.preferredCam); G.paused=false; NET.live=true;
 }
 const _nq=[new THREE.Quaternion(), new THREE.Quaternion()], _nm=[new THREE.Matrix4(), new THREE.Matrix4()], _nv=new THREE.Vector3(), _ns=new THREE.Vector3();
@@ -9310,7 +9351,7 @@ function netGuestFrame(dt){
   if(was!==g.st){ if(g.st==='fight') $('#statsPanel').classList.remove('on'); document.body.classList.toggle('cinema',['ringwalk','result','replay'].includes(g.st)); showStools(g.st==='between'); }
   $('#replayTag').classList.toggle('on',g.st==='replay'); const m_=Math.floor(g.clk/60), s_=g.clk%60; $('#clk').textContent=`${m_}:${String(s_).padStart(2,'0')}`; $('#clk').style.color=g.clk<=10&&g.st==='fight'?'#ff5a5a':'#fff'; $('#rdNum').textContent=g.rd;
   if(g.st==='knockdown'){ const actor=g.kd===0?G.fighters[1]:g.kd===1?G.fighters[0]:null; G._cdA=actor; if(g.cnt) countDraw(g.cnt); if(actor===player()){ $('#getup').classList.add('on'); $('#guFill').style.width=(g.mr*100)+'%'; } } else if(was==='knockdown') $('#getup').classList.remove('on');
-  if(g.rw){ G.rwCam=new THREE.Vector3(g.rw[0],g.rw[1],g.rw[2]); G.rwLook=new THREE.Vector3(g.rw[3],g.rw[4],g.rw[5]); G.rwFov=g.rw[6]||40; } G.rwOn=!!(g.rw&&g.rw[7]); G.rwN=g.rw?g.rw[7]:0; G.rwRate=g.rw&&g.rw[8]!=null?g.rw[8]:null; if(g.ul&&G.fighters[1]){ G.fighters[0]._ult=g.ul[1]; G.fighters[1]._ult=g.ul[0]; if(g.st!=='ult'&&!G.rwOn&&UL.on) ulShow('end',[0]); } if(g.rf){ G.replayFocus={x:g.rf[0],z:g.rf[1]}; G.rpL=G.fighters[g.rf[2]===0?1:0]; if(was!==g.st&&(was==='replay'||g.st==='replay')) tvWipe(); if(was!==g.st&&g.st==='replay'){ G.rpCam=0; _rpS=null; rpTag(); } } POW.gn=g.pw||0; if(was!==g.st&&g.st==='replay'&&POW.kit){ pwClear(); G.fighters.forEach(f=>f._powV=null); pwHud(); }
+  if(g.rw){ G.rwCam=new THREE.Vector3(g.rw[0],g.rw[1],g.rw[2]); G.rwLook=new THREE.Vector3(g.rw[3],g.rw[4],g.rw[5]); G.rwFov=g.rw[6]||40; } G.rwOn=!!(g.rw&&g.rw[7]); G.rwN=g.rw?g.rw[7]:0; G.rwRate=g.rw&&g.rw[8]!=null?g.rw[8]:null; if(g.fw&&G.fighters[1]) G.fighters.forEach((f,i)=>{ const q=g.fw[1-i]; f._fwT=q[0]; f._fwR=q[1]; f._fwB=q[2]; }); if(g.ul&&G.fighters[1]){ G.fighters[0]._ult=g.ul[1]; G.fighters[1]._ult=g.ul[0]; if(g.st!=='ult'&&!G.rwOn&&UL.on) ulShow('end',[0]); } if(g.rf){ G.replayFocus={x:g.rf[0],z:g.rf[1]}; G.rpL=G.fighters[g.rf[2]===0?1:0]; if(was!==g.st&&(was==='replay'||g.st==='replay')) tvWipe(); if(was!==g.st&&g.st==='replay'){ G.rpCam=0; _rpS=null; rpTag(); } } POW.gn=g.pw||0; if(was!==g.st&&g.st==='replay'&&POW.kit){ pwClear(); G.fighters.forEach(f=>f._powV=null); pwHud(); }
   if(['fight','knockdown','between'].includes(g.st)) refreshHUD(); }
 function netRig(b){ if(b.realMap) for(const e of b.realMap){ if(e.J===b.root) continue; b._rq(e.b,_nq[0]).multiply(_nq[1].copy(e.O).invert()); b._rq(e.J.parent,_nq[1]); e.J.quaternion.copy(_nq[1].invert().multiply(_nq[0])).normalize(); } }
 function netPose(b,C,rig){ const B=netBones(b); b.root.position.copy(C.p); b.root.quaternion.copy(C.q); for(let k=0;k<B.length;k++) B[k].quaternion.copy(C.b[k]); if(rig&&!b.isRef) netRig(b); b.pos.set(C.p.x,0,C.p.z); { const fw=_nv.set(0,0,1).applyQuaternion(b.root.quaternion); if(!b.down) b.facing=Math.atan2(fw.x,fw.z); } b.root.updateMatrixWorld(true);
@@ -9334,6 +9375,7 @@ function guestEvent(n,a){
   else if(n==='ck') camKick(new THREE.Vector3(a[0],a[1],a[2]),a[3],a[4]);
   else if(n==='pw'){ const b=a.slice(1); if(['take','cast','shot','hit','thaw','off','ropes','quake','shook','mark','comet','boom','st3','tsm','tsx','beam3','rush3','flk3','wave3','wvh3','drg3','son3','mir3','gho3','stl3','tlv3','tel3','phx3','bmx3'].includes(a[0])) b[0]=1-b[0]; pwShow(a[0],b); }
   else if(n==='ul'){ const b=a.slice(1); b[0]=1-b[0]; ulShow(a[0],b); }
+  else if(n==='fw'){ const b=a.slice(1); b[0]=1-b[0]; fwShow(a[0],b); }
   else if(n==='cut'){ NQ.on=false; NQ.w=0; cutFx(); }
   else if(n==='co'){ if(a[0]==='out') CO.out=true; else coachAct(a[0],a[1],a[2],a[3]); }
   else if(n==='mt') mvTag(a[0],G.fighters[1-a[1]]);
@@ -9433,7 +9475,7 @@ function updatePower(dt){
     else if(s.life<=0||Math.max(Math.abs(s.x.x),Math.abs(s.x.z))>G.ringHalf+0.5){ POW.shots.splice(i,1); powEv('fizz',s.x.x,s.x.y,s.x.z,s.kind); } }
   // the capsule
   const D=POW.drop; if(D){ D.t+=dt; if(!D.st&&D.t>=PW_FALL){ D.st=1; shake(0.45); crowdExcite=clamp(crowdExcite+0.25,0.2,1); }
-    if(D.st){ let who=null, wd=PW_REACH; for(const f of [a,b]){ if(f.down||pwBusy(f)) continue; const q=Math.hypot(f.pos.x-D.x,f.pos.z-D.z); if(q<wd){ wd=q; who=f; } }
+    if(D.st){ let who=null, wd=PW_REACH; for(const f of [a,b]){ if(f.down||pwBusy(f)||(f._fwT||0)>0) continue; const q=Math.hypot(f.pos.x-D.x,f.pos.z-D.z); if(q<wd){ wd=q; who=f; } }
       if(who){ POW.drop=null; who._powN=(who._powN||0)+1; who._pow=D.k; powEv('take',pwIdx(who),D.k); flash(PW[D.k].n,null,(G.mode==='cpu'? (who===player()?'YOUR NEXT PUNCH':lastName(who.def).toUpperCase()+' HAS IT') : lastName(who.def).toUpperCase()+' HAS IT')); rumble(pwIdx(who),0.5,0.8,260); Audio.swell(0.8); }
       else if(D.t>24){ POW.drop=null; powEv('gone'); } } }
   POW.next-=dt; if(POW.next<=0){ POW.next+=PW_EVERY; pwDrop(); }
@@ -9518,8 +9560,8 @@ function pwNil(m){ m.matrix.makeScale(1e-6,1e-6,1e-6); m.matrixWorldNeedsUpdate=
 function pwClear(){ const K=POW.kit; if(!K) return; K.drop.visible=K.shaft.visible=K.floor.visible=false; K.dr=null; for(const s of K.shock){ s.t=s.d; s.m.visible=false; } for(const p of K.p) p.l=0; for(const p of K.ic) p.l=0; K.ice.count=0; K.bolts.length=0; for(const s of K.fly){ s.on=false; s.m.visible=s.e.visible=false; } K.lp=0;
   for(const o of K.f){ o.k=null; o.amt=o.big=o.cast=o.ovA=0; o.ovK=null; o.burn=o.zap=o.frz=0; o.trail.length=0; if(o.ov){ for(const m of o.ov.ms) m.removeFromParent(); o.ov=null; } for(const m of [...o.sh,o.fist,o.fist2]) m.visible=false; } p2Clear(); p3Clear(); K.warm=3; }
 // a second skin over the whole man (body and clothes), sharing his bones
-function pwOver(o,b,mode,k,amt,t){ if(!b||!b.realRoot) return; if(!o.ov||o.ov.b!==b){ if(o.ov) for(const m of o.ov.ms) m.removeFromParent(); const mat=o.mat||(o.mat=pwMat(mode,PW[k].c,PW[k].c2)), ms=[]; const src=[]; b.realRoot.traverse(q=>{ if(q.isSkinnedMesh&&q.visible&&!q.userData.pw) src.push(q); });
-    for(const q of src){ const m=new THREE.SkinnedMesh(q.geometry,mat); m.userData.pw=1; m.position.copy(q.position); m.quaternion.copy(q.quaternion); m.scale.copy(q.scale); m.frustumCulled=false; m.renderOrder=3; m.castShadow=m.receiveShadow=false; q.parent.add(m); m.bind(q.skeleton,q.bindMatrix); m.bindMode=q.bindMode; ms.push(m); } o.ov={b,mat,ms}; }
+function pwOver(o,b,mode,k,amt,t){ if(!b||!b.realRoot) return; if(!o.ov||o.ov.b!==b||o.ov.fw!==(b._fwL||0)){ if(o.ov) for(const m of o.ov.ms) m.removeFromParent(); const mat=o.mat||(o.mat=pwMat(mode,PW[k].c,PW[k].c2)), ms=[]; const src=[]; b.realRoot.traverse(q=>{ if(q.isSkinnedMesh&&q.visible&&!q.userData.pw) src.push(q); });
+    for(const q of src){ const m=new THREE.SkinnedMesh(q.geometry,mat); m.userData.pw=1; m.position.copy(q.position); m.quaternion.copy(q.quaternion); m.scale.copy(q.scale); m.frustumCulled=false; m.renderOrder=3; m.castShadow=m.receiveShadow=false; q.parent.add(m); m.bind(q.skeleton,q.bindMatrix); m.bindMode=q.bindMode; ms.push(m); } o.ov={b,mat,ms,fw:b._fwL||0}; }
   const u=o.ov.mat.uniforms; u.uMode.value=mode; u.uC.value.set(PW[k].c); u.uC2.value.set(PW[k].c2); u.uOff.value=mode===1?0.013:mode===2?0.008:0.006; u.uLift.value=mode===2?0.10:0; o.ovK=mode; o.ovA=amt; o.ovT=t; o.ovM=mode===0&&PW[k].m||1; }
 function pfx(x,y,z,u,v,w,life,s,c,e,g=0,d=1.5){ const K=POW.kit, p=K.p[K.pi=(K.pi+1)%K.N]; p.x=x;p.y=y;p.z=z;p.u=u;p.v=v;p.w=w;p.l=p.t=life;p.s=s;p.g=g;p.d=d;p.c=c;p.e=e; }
 const pwRGB=(h,m=1)=>{ const c=new THREE.Color(h); return [c.r*m,c.g*m,c.b*m]; };
@@ -9818,9 +9860,9 @@ const ulOn=()=>!G.drill&&!G.spar&&!G.reelMode&&!stage&&G.fighters.length===2&&['
 const ulI=b=>G.fighters.indexOf(b), ulEv=(n,...a)=>{ netEmit('ul',[n,...a]); ulShow(n,a); };
 const ulLive=()=>!!UL.S||G.mode==='guest'&&G.rwOn&&(G.state==='ult'||G.state==='knockdown');
 const ulNick=b=>((b.def.nick||'').replace(/["“”„]/g,'').trim()||b.def.name).toUpperCase();
-function ulReset(){ UL.S=null; UL.L.length=0; for(const f of G.fighters||[]) if(f){ f._ult=0; f._ulW=0; f._ulF=0; } ulTitle(null); ulShow('end',[-1]); ulHud(true); }
+function ulReset(){ UL.S=null; fwReset(); UL.L.length=0; for(const f of G.fighters||[]) if(f){ f._ult=0; f._ulW=0; f._ulF=0; } ulTitle(null); ulShow('end',[-1]); ulHud(true); }
 /* ---- the meter ---- */
-function ulGain(b,q){ if(!b||!(q>0)||!ulOn()||b._ult>=100) return; b._ult=Math.min(100,(b._ult||0)+q); if(b._ult>=100&&!b._ulF){ b._ulF=1; ulEv('full',ulI(b)); } }
+function ulGain(b,q){ if(!b||!(q>0)||!ulOn()||b._ult>=100||(b._fwT||0)>0) return; b._ult=Math.min(100,(b._ult||0)+q); if(b._ult>=100&&!b._ulF){ b._ulF=1; ulEv('full',ulI(b)); } }
 function ulHitGain(a,d,dmg,blocked){ if(G.state!=='fight') return; const k=POW.on?UL_K.pow:BK.on?UL_K.bare:UL_K.gain; ulGain(a,dmg*k*(blocked?.5:1)); ulGain(d,dmg*k*UL_K.take*(blocked?.5:1)); }
 /* ---- the throw ---- */
 function humanUlt(slot){ if(G.mode==='guest'){ netSend({t:'u'}); return; } const b=G.fighters[slot]; if(!b||G.paused||G.state!=='fight'||!ulOn()) return; if(!(b._ult>=100)){ if(slot===0||G.mode==='local2p') ulNo(b); return; } b._ulW=.60; }
@@ -9840,7 +9882,7 @@ function ulHit(a,d,P,at,hz,blocked){ if(blocked){ a._ult=UL_K.block; a._ulP=null
 /* ---- the director ---- */
 const UL_KEEP=['headHP','headMax','bodyHP','bodyMax','stamina','stun','balance','_cumBody','_cumHead','swelling','cut','landed','cleanByRound','bodyByRound','pwrByRound','dmgByRound','momentum','thrown','thrownByRound','knockdowns','_em','_emT'];
 const ulKeep=b=>{ const o={dz:{...b.dmgZone}}; for(const k of UL_KEEP) o[k]=b[k]; return o; }, ulBack=(b,o)=>{ for(const k of UL_KEEP) b[k]=o[k]; Object.assign(b.dmgZone,o.dz); };
-function ulStart(a,d,force){ const S=UL.S=new UltScene(a,d); G.state='ult'; G.pwSlow=0; G.hitStop=0; G.clinch=null; replayBuf.length=0; FXL.length=0; POW.log.length=0; UL.L.length=0; clearTouchMove(); a._ult=0; a._ulF=0; showComment(''); $('#comm').classList.remove('show');
+function ulStart(a,d,force){ const S=UL.S=new UltScene(a,d); fwUlt(a,d); G.state='ult'; G.pwSlow=0; G.hitStop=0; G.clinch=null; replayBuf.length=0; FXL.length=0; POW.log.length=0; UL.L.length=0; clearTouchMove(); a._ult=0; a._ulF=0; showComment(''); $('#comm').classList.remove('show');
   if(POW.on){ POW.shots.length=0; if(POW.drop){ POW.drop=null; powEv('gone'); } pwCalm(a); pwCalm(d); p2Reset(); p3Reset(2); }
   S.anime=!!(force?force.anime:POW.on); S.D=force&&force.D||(S.anime? ulAniOf(a) : ulSigOf(a)); ulEv('cut',ulI(a)); Audio.thud(1.7); Audio.roar(1); crowdExcite=1; for(const s of [0,1]) rumble(s,1,1,420); S.sum(); S.gen=S.anime? ulAnime(S) : ulSig(S); return S; }
 // gives the time that passes for the men in this frame
@@ -9913,9 +9955,9 @@ function ulLaunch(F,u){ if(!F||!u) return; const h=F.h||1/200, m=F.m, X=F.x, O=F
 const UL_DEF=[.08,.16,.26,.36];
 function ulAi(me,opp,M,dist,dt,smart){ if(me._ulW>0) return true; M.ulT=(M.ulT||0)+dt; if(me.punch||me.evade||me.reaction||opp.down||opp._grace>3||M.ulT<1.1) return false; const w=dist>1.45?0:opp.blocking?.10:opp.punch?2.1:opp.stun>45?3:opp.evade?.2:.95; if(Math.random()<dt*w*(.55+.5*smart)*[.55,.85,1.1,1.3][G.difficulty??1]){ me._ulW=.5; M.ulT=0; M.q=[]; M.plan=null; me.blocking=false; me._resetT=.6; return true; } return false; }
 // both sticks pressed together are the ultimate: with a full gauge a single one waits a blink for the other
-const _ulB=[null,null]; function ulPad(slot,now,hit,dt){ const b=G.fighters[slot], full=!!b&&b._ult>=100, q=_ulB[slot]; if(hit(17)||hit(8)||full&&now[10]&&now[11]&&(hit(10)||hit(11))){ _ulB[slot]=null; humanUlt(slot); return; }
+const _ulB=[null,null]; function ulPad(slot,now,hit,dt){ const b=G.fighters[slot], full=!!b&&b._ult>=100, q=_ulB[slot]; fwPad(slot,now); if(hit(17)||hit(8)||full&&now[10]&&now[11]&&(hit(10)||hit(11))){ _ulB[slot]=null; fwPress(slot,'p'); return; }
   if(hit(10)||hit(11)){ const k=hit(10)?'lupper':'rupper'; if(full) _ulB[slot]={k,t:.09}; else humanPunch(slot,k); return; } if(q&&(q.t-=dt)<=0){ _ulB[slot]=null; humanPunch(slot,q.k); } }
-function ulSkip(){ const S=UL.S; if(!S||S.rt<.7||!['cpu','local2p'].includes(G.mode)) return; S.end(); }
+function ulSkip(){ const S=UL.S; if(!S||S.rt<(S.fw?.12:.7)||!['cpu','local2p'].includes(G.mode)) return; S.end(); }
 // the lens of the scene
 function ulCam(dt,pos,look){ const S=UL.S; if(!S){ if(G.mode==='guest'&&ulLive()&&G.rwCam){ pos.copy(G.rwCam); look.copy(G.rwLook||pos); if(UL.gn!==G.rwN){ UL.gn=G.rwN; camLerp._snap=true; } return true; } return false; } const Q=S.shot; if(!Q) return false; Q.fn(pos,look,Q.t); const m=G.matTop; if(!Q.free){ pos.y=Math.max(pos.y,m+.10); } if(Q.cut){ Q.cut=0; camLerp._snap=true; } return true; }
 const ulFov=()=>UL.S&&UL.S.shot? (typeof UL.S.shot.fov==='function'? UL.S.shot.fov(UL.S.shot.t) : UL.S.shot.fov) : G.mode==='guest'&&ulLive()? G.rwFov||34 : 0;
@@ -9960,7 +10002,7 @@ function ulLnTick(){ const A=ulLn.a, e=$('#ulN'), T=performance.now()-A.t, k=T/A
 function ulInk(n=2){ const c=renderer.domElement; const f=['grayscale(1) contrast(6) brightness(1.5) invert(1)','grayscale(1) contrast(5) brightness(1.25)','grayscale(1) contrast(7) brightness(1.7) invert(1)']; let i=0; clearTimeout(UL.ink); const go=()=>{ if(i>=n){ c.style.filter=''; UL.ink=0; return; } c.style.filter=f[i%3]; i++; UL.ink=setTimeout(go,52); }; go(); }
 function ulHide(on){ document.body.classList.toggle('ulc',on); const R=G.referee; if(R&&R.boxer&&R.boxer.root) R.boxer.root.visible=!on; if(on){ const c=$('#callout'); if(c) c.className='callout'; } }
 function ulShow(n,a){ const i=a[0], b=G.fighters&&G.fighters[i], me=i===0||G.mode==='local2p';
-  if(n==='full'){ if(b&&!G.reelMode){ ulSnd(me?'full':'warn'); ulHud(true); const e=$('#ul'+(i===0?'L':'R')); if(e){ e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } } }
+  if(n==='full'){ if(b&&!G.reelMode){ if(me) fwTip(i); ulSnd(me?'full':'warn'); ulHud(true); const e=$('#ul'+(i===0?'L':'R')); if(e){ e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } } }
   else if(n==='throw'){ ulSnd('throw'); if(b){ b._ulA=.6; ulAura(b,a[1]); } ulLines(420,i===0?.45:.7,POW.on||G.mode==='guest'&&G._pwOn?'190,225,255':'255,232,190'); }
   else if(n==='miss'){ ulSnd('miss'); }
   else if(n==='wall'){ ulSnd('wall'); ulFlash(.35,200); shake(.5); }
@@ -9995,7 +10037,7 @@ function ulSnd(n,k=1){ if(!Audio.ready||G.reelMode) return; const C=Audio.ctx; i
 
 /* ---- the gauge under the bars ---- */
 const _ulH={}; function ulHud(force){ const see=ulSee(); for(const s of ['L','R']){ const i=s==='L'?0:1, b=G.fighters&&G.fighters[i]; let e=$('#ul'+s); if(!e){ const c=$('#card'+s); if(!c) continue; e=document.createElement('div'); e.id='ul'+s; e.className='ulg'; e.innerHTML='<div class="ulb"><i></i></div><span class="ult">ULTIMATE</span><kbd class="ulk"></kbd>'; const r=c.querySelector('.nmrow'); r&&r.nextSibling? c.insertBefore(e,r.nextSibling) : c.appendChild(e); }
-    const v=see&&b? Math.round(b._ult||0) : -1, own=i===0||G.mode==='local2p', k=v+(own?'a':'b')+(document.body.classList.contains('padnav')?'p':'k')+i; if(!force&&_ulH[s]===k) continue; _ulH[s]=k; e.style.display=v<0?'none':''; if(v<0) continue; e.classList.toggle('on',v>=100); e.classList.toggle('own',own); e.querySelector('i').style.transform=`scaleX(${v/100})`; e.querySelector('.ult').textContent=v>=100?'ULTIMATE READY':'ULTIMATE'; const kb=e.querySelector('.ulk'); kb.textContent=own?(k.includes('p')||i===1?'L3+R3':'G'):''; }
+    const v=see&&b? Math.round(b._ult||0) : -1, own=i===0||G.mode==='local2p', k=v+(own?'a':'b')+(document.body.classList.contains('padnav')?'p':'k')+i; if(!force&&_ulH[s]===k) continue; _ulH[s]=k; e.style.display=v<0?'none':''; if(v<0) continue; e.classList.toggle('on',v>=100); e.classList.toggle('own',own); e.querySelector('i').style.transform=`scaleX(${v/100})`; e.querySelector('.ult').textContent=v>=100?(own&&fwOn()?'TAP ULTIMATE · HOLD FLOW':'ULTIMATE READY'):'ULTIMATE'; const kb=e.querySelector('.ulk'); kb.textContent=own?(k.includes('p')||i===1?'L3+R3':'G'):''; }
   const t=$('#tUlt'), m=player(); if(t) t.classList.toggle('on',see&&!!m&&m._ult>=100&&G.state==='fight'); }
 
 /* ---- THE SIGNATURES --------------------------------------------------------------------------------------------------
@@ -11334,7 +11376,7 @@ const P3_U='orb:0 orb:1 orb:2 orb:3 orb:4 orb:5 flow:0 flow:1 disc:1 disc:2 disc
 const p3F=(i,kind,p)=>ulAniShow('fx',[i,kind,p]), p3X=(i,kind,id,sec=.25)=>ulAniShow('fxe',[i,kind,sec,id]), p3C=k=>({c:PW[k].c,c2:PW[k].c2}), p3Hex=c=>'#'+new THREE.Color(c).getHexString();
 // the picture of a stopped time: a front runs out from the man who stopped it, behind it the colours are gone, only he keeps his
 const p3Seg=()=>{ const s=P3.kit.seg, a=G.fighters[1-P3.kit.ts.i], j=a.j, w=(o,q)=>q.getWorldPosition(o); w(s[0],j.head); s[0].y+=.10; w(s[1],j.hips); w(s[2],j.hips); s[3].copy(a.root.position).setY(G.matTop); w(s[4],j.shL); j.gL.localToWorld(s[5].set(0,-.14,0)); w(s[6],j.shR); j.gR.localToWorld(s[7].set(0,-.14,0)); return s; }, P3_SR=[.34,.46,.21,.21];
-function p3Zone(U){ const Q=P3.kit, z=Q&&Q.ts, a=z&&G.fighters[1-z.i]; if(!a||!a.j||z.s<=.001){ if(U.uZs.value) U.uZs.value=0; return; } const m=camera.matrixWorldInverse, c=a.j.chest.getWorldPosition(_p3a).applyMatrix4(m); U.uZw.value.set(c.x,c.y,-c.z,z.r); U.uZs.value=z.s; p3Seg().forEach((p,i)=>{ p.applyMatrix4(m); U.uZa.value[i].set(p.x,p.y,-p.z,i%2?0:P3_SR[i>>1]); }); }
+function p3Zone(U){ const Q=P3.kit, z=Q&&Q.ts, a=z&&G.fighters[1-z.i]; if(!a||!a.j||z.s<=.001){ if(fwZone(U)) return; if(U.uZs.value) U.uZs.value=0; return; } const m=camera.matrixWorldInverse, c=a.j.chest.getWorldPosition(_p3a).applyMatrix4(m); U.uZw.value.set(c.x,c.y,-c.z,z.r); U.uZs.value=z.s; p3Seg().forEach((p,i)=>{ p.applyMatrix4(m); U.uZa.value[i].set(p.x,p.y,-p.z,i%2?0:P3_SR[i>>1]); }); }
 function p3Kit(K){ if(P3.kit) return P3.kit; const low=isLowGfx(), g=K.g, Q=P3.kit={st:[{},{}],ts:null,bm:null,wv:{t:9,d:1},wet:{t:99,d:6},dg:[],gh:[null,null],col:[null,null],tk:0,seg:Array.from({length:8},()=>new THREE.Vector3()),bp:[new THREE.Vector3(),new THREE.Vector3()]};
   const add=(geo,mat,ro)=>{ const m=new THREE.Mesh(geo,mat); m.frustumCulled=false; m.visible=false; m.renderOrder=ro; g.add(m); return m; };
   // GRAVITY: a bell of falling lines round him, and rings that come down on him
@@ -11484,6 +11526,333 @@ function pwSnd3(n,k=0){ if(!Audio.ready||G.reelMode) return; const C=Audio.ctx; 
   else if(n==='cast'){ if(k===13) nz('lowpass',500,1700,2.5,.45,.4,0,.2); if(k===14) osc('sine',46,120,.40,.55,0,0,.3); if(k===15){ osc('sawtooth',180,1500,.42,.10,0,2600,.3); osc('sine',90,420,.42,.30,0,0,.3); nz('bandpass',800,5200,2.4,.42,.30,0,.3); } if(k===19) for(let i=0;i<3;i++) nz('bandpass',800,2800,1.4,.14,.7,i*.07); if(k===20) nz('lowpass',300,1600,.8,.6,.7,0,.35); if(k===21){ nz('bandpass',500,1400,3,.5,.4,0,.2); osc('sawtooth',120,210,.4,.12,0,800,.2); } if(k===22) osc('sine',900,60,.32,.34,0,0,.05); if(k===26) for(let i=0;i<3;i++) osc('square',1480,1475,.05,.06,i*.10,3800,.002); }
   else if(n==='hit'){ if(k===13) nz('lowpass',2200,260,1.6,.35,.55,0,.004); if(k===16) nz('highpass',3000,1800,.8,.18,.3); if(k===19){ osc('sine',120,24,1,1,0,0,.003); nz('lowpass',4200,80,.6,.8,.8,0,.002); } if(k===21){ nz('highpass',2600,900,.8,.16,.7,0,.001); osc('sawtooth',210,70,.35,.24,0,1200,.004); osc('sine',110,28,.6,.8,0,0,.003); } if(k===23){ nz('highpass',2600,8200,1.4,.18,.5,0,.004); osc('sine',130,30,.6,.8,0,0,.003); } } }
 
+/* ============================== FLOW STATE ==============================
+   Superpower mode only. One full meter, two choices, never both: a tap of the ultimate key is the ultimate, HOLDING it is FLOW:
+   ten seconds as the man he was in his best years. Every clean hit he takes (not blocked, not grazed) costs two of them; the short
+   opening scene does not count. Each boxer has exactly ONE strength, the one he was known for. Afterwards he is tired for a moment.
+   The machine that runs the fight decides (cpu, two pads, host); a guest only hears of it (event 'fw') and reads the clock.
+   b._fwT seconds left · b._fwR tiredness left · b._fwB his legs are slowed by body shots · b._fwC a counter is loaded
+   b._fwW the wish to start · b._fwN how often he has been in it · b._fwL which look he wears (see flowlook.js) ---- */
+const FW_LEN=10, FW_COST=2, FW_TIRED=2.5, FW_HOLD=.35;
+const FW={hold:[null,null],pad:[false,false],touch:false,log:[],dbg:null,m:0,bt:0,sc:null};
+/* the strengths. dmg own blows · hand length of a punch · foot · cost of a punch · reg breath coming back · take what gets through to him */
+const FW_K={
+  iron: {say:'PUNCHES GO THROUGH THE GUARD',        dmg:1.55,hand:.92,foot:1.12,cost:.55,reg:1.3,take:.90, gl:['#26282d',.95,.40,.10,.5]},
+  slip: {say:'HEAD PUNCHES MISS HIM',               dmg:1.60,hand:.90,foot:1.22,cost:.55,reg:1.3,take:1.0, gl:['#e8ecf2',.55,.26,.60,.2]},
+  quick:{say:'HANDS TOO FAST TO SEE',               dmg:1.12,hand:.62,foot:1.18,cost:.30,reg:1.6,take:1.0, gl:['#d9a93a',.95,.24,.50,.2]},
+  stand:{say:'NOTHING STOPS HIM',                   dmg:1.55,hand:1.0,foot:1.10,cost:.50,reg:1.3,take:.48, gl:['#6b4a2e',.85,.46,.10,.5]},
+  count:{say:'A BLOCK OR A SLIP LOADS THE COUNTER', dmg:1.45,hand:.90,foot:1.14,cost:.50,reg:1.4,take:.85, gl:['#0c0c10',.35,.16,1.0,.06]},
+  body: {say:'BODY SHOTS DRAIN AND SLOW HIM',       dmg:1.45,hand:.92,foot:1.14,cost:.55,reg:1.3,take:.90, gl:['#5a0d14',.45,.34,.70,.2]},
+  jab:  {say:'A JAB LIKE A PISTON',                 dmg:1.35,hand:.92,foot:1.10,cost:.40,reg:1.5,take:.95, gl:['#8d98a6',1.0,.28,.20,.4]},
+  rim:  {say:'HE FLIES IN AND KNOCKS HIM AWAY',          dmg:1.40,hand:.92,foot:1.22,cost:.45,reg:1.6,take:.85, gl:['#c08a22',.95,.28,.40,.2]},
+  wind: {say:'EVERY CLEAN HIT GIVES HIM LIFE BACK', dmg:1.45,hand:.92,foot:1.16,cost:.35,reg:1.8,take:.74, gl:['#b4552a',.90,.34,.30,.3]}
+};
+/* who has which, and what the crowd called him in those years */
+const FW_MEN={
+  tyson:['iron','IRON MIKE'], ali:['slip','THE BUTTERFLY','NO PUNCH FINDS HIS HEAD'], fury:['wind','THE RISEN KING','EVERY CLEAN HIT LIFTS HIM UP'], usyk:['quick','THE CONDUCTOR','HIS HANDS NEVER REST'],
+  canelo:['body','RED STORM'], inoue:['iron','THE AWAKENED','NO GUARD HOLDS HIM'], mayweather:['count','PRETTY BOY','BLOCK, THEN MAKE HIM PAY'], pacquiao:['quick','THE WHIRLWIND'],
+  garcia:['count','LIGHTNING LEFT'], custom:['stand','UNBREAKABLE'], frazier:['wind','SMOKE AND FIRE','EVERY CLEAN HIT FEEDS THE FIRE'], foreman:['stand','YOUNG GEORGE'],
+  louis:['count','THE BOMBER','SIX INCHES ARE ENOUGH'], marciano:['iron','THE BLOCKBUSTER','HE BREAKS THE GUARD'], robinson:['quick','THE FIRST SUGAR','COMBINATIONS WITHOUT END'], leonard:['slip','SUGAR RUSH','NOW YOU SEE HIM'],
+  hagler:['stand','THE WAR'], hearns:['jab','THE COBRA','IT STRIKES FROM FAR AWAY'], duran:['body','THE STREET LION'], holyfield:['wind','WARRIOR HEART'],
+  lewis:['iron','THE LION OF LONDON'], holmes:['jab','THE PISTON','THE BEST JAB OF THEM ALL'], jones:['slip','UNTOUCHABLE'], delahoya:['quick','GOLDEN YEARS'],
+  chavez:['body','THE CONQUEROR'], klitschko:['jab','THE STEEL JAB'], golovkin:['stand','BIG DRAMA','HE WALKS THROUGH EVERYTHING'], crawford:['count','THE HUNTER','HE WAITS FOR ONE MISTAKE'],
+  lomachenko:['slip','VANISHING ACT','HE IS NEVER WHERE YOU PUNCH'], hamed:['count','CHAOS PRINCE'],
+  lebron:['rim',"THE KING'S COURT"],
+  vale:['slip','DIAMOND RUSH'], kane:['iron','SLEDGEHAMMER'], stokes:['stand','IRON CIRCUIT'], frost:['jab','ABSOLUTE ZERO']
+};
+const FW_PLAN={swarmer:'iron',slugger:'stand',outboxer:'slip',angler:'slip',volume:'quick',blitz:'quick',counter:'count',shell:'count',showman:'count',pressure:'body',sniper:'jab',jabber:'jab',flicker:'jab',awkward:'wind',balanced:'wind'};
+// what a man turns into: kind, numbers, name, line. The career boxer and everybody without an entry go by the way they fight
+function fwMan(b){ const d=b.def, m=b._fwM; if(m&&m.id===d.id&&m.pl===d.plan) return m; const q=FW_MEN[d.id], k=q?q[0]:FW_PLAN[d.plan]||'wind'; return b._fwM={id:d.id,pl:d.plan,k,K:FW_K[k],n:q?q[1]:'PRIME '+lastName(d).toUpperCase(),s:q&&q[2]||FW_K[k].say}; }
+const fwOn=()=>(G.mode==='guest'?POW.guest:POW.on)&&ulSee(), fwIn=b=>!!b&&(b._fwT||0)>0, fwIs=(b,k)=>(b._fwT||0)>0&&fwMan(b).k===k;
+const fwEv=(n,...a)=>{ netEmit('fw',[n,...a]); fwShow(n,a); };
+
+/* ---- the numbers the rest of the game asks for ---- */
+const fwHand=b=>{ const f=(b._fwT||0)>0? fwMan(b).K.hand*((b._fwC||0)>0?.80:1) : 1; return f*((b._fwR||0)>0?1.16:1)*((b._fwB||0)>0?1.12:1); };
+const fwFoot=b=>((b._fwT||0)>0? fwMan(b).K.foot : 1)*((b._fwR||0)>0?.74:1)*((b._fwB||0)>0?.66:1);
+const fwCost=b=>(b._fwT||0)>0? fwMan(b).K.cost : 1;
+const fwReg=b=>(b._fwR||0)>0? 0 : ((b._fwT||0)>0? fwMan(b).K.reg : 1)*((b._fwB||0)>0?.3:1);
+const fwMass=b=>fwIs(b,'stand')?.34:1;                                         // how far a blow moves him
+const fwFirm=b=>fwIs(b,'stand');                                               // does not stagger, his own punch does not die
+// iron hands: the guard opens every time, and so do the elbows in front of the body
+const fwOpen=(a,P)=>fwIs(a,'iron')&&P.pw==null&&!P.ul;
+
+/* ---- a blow lands: what Flow does to it, what it costs him ---- */
+function fwDmg(att,def,p0,p,hz,blocked,at){ let m=1; const own=p0.pw==null&&!p0.ul, clean=!blocked&&!p0.graze&&hz!=='guard';
+  if((def._fwT||0)>0){ m*=fwMan(def).K.take; if(!clean&&own&&fwMan(def).k==='count'){ if(!((def._fwC||0)>.3)) fwEv('load',ulI(def)); def._fwC=1.25; } }
+  if(own&&(att._fwT||0)>0){ const M=fwMan(att), k=M.k; m*=M.K.dmg; let slow=0;
+    if(clean&&(att._fwC||0)>0){ m*=p.key==='jab'?1.25:1.75; att._fwC=0; slow=.17; fwEv('hit',ulI(att),'count',+at.x.toFixed(2),+at.y.toFixed(2),+at.z.toFixed(2),1); }
+    else if(k==='jab'&&p.key==='jab'){ m*=clean?1.8:1.30; if(clean){ if(def.punch&&!def.punch.hit&&def.punch.pw==null&&!def.punch.ul){ def.punch=def.nextPunch=null; } def._lock=Math.max(def._lock||0,.20); def.kb.addScaledVector(_fwv.subVectors(def.pos,att.pos).setY(0).normalize(),3.4*fwMass(def)); } }
+    else if(k==='slip'&&clean&&(att._ctW||0)>0){ m*=1.45; slow=.10; }
+    else if(k==='body'&&p.body){ m*=1.25; def.stamina=Math.max(0,def.stamina-(clean?13:6)); if(clean){ def._fwB=3.2; slow=.10; } }
+    else if(k==='rim'&&clean&&p.key!=='jab'){ m*=1.10; slow=.11; if(def.punch&&!def.punch.hit&&def.punch.pw==null&&!def.punch.ul) def.punch=def.nextPunch=null; def._lock=Math.max(def._lock||0,.16); def.kb.addScaledVector(_fwv.subVectors(def.pos,att.pos).setY(0).normalize(),5.6*fwMass(def)); }
+    else if(k==='wind'&&clean){ const q=2.6; att.headHP=Math.min(att.headMax??100,att.headHP+q); att.bodyHP=Math.min(att.bodyMax??100,att.bodyHP+q*.7); att.stamina=Math.min(att.staMax??100,att.stamina+5); att.stun=Math.max(0,att.stun-14); }
+    if(clean&&!slow&&p.key!=='jab') slow=.07; if(slow&&G.mode!=='guest') G.pwSlow=Math.max(G.pwSlow||0,slow);
+    if((att._fwC||0)<=0&&!(slow===.17)) fwEv('hit',ulI(att),k,+at.x.toFixed(2),+at.y.toFixed(2),+at.z.toFixed(2),clean?p.key==='jab'?.5:.9:.3);
+    const L=FW.log; L.length&&L[L.length-1].b===att&&(L[L.length-1].n++,L[L.length-1].h+=clean?1:0); }
+  return m; }
+// after the sum: a clean one takes two seconds from him
+function fwPaid(att,def,p0,hz,blocked,dmg){ if((att._fwT||0)>0){ const L=FW.log[FW.log.length-1]; if(L&&L.b===att) L.d+=dmg; }
+  if(!((def._fwT||0)>0)||blocked||p0.graze||hz==='guard') return; if(p0.sub&&G.t-(def._fwQ||-9)<.45) return; def._fwQ=G.t; fwTake(def); }
+function fwTake(b){ b._fwT-=FW_COST; b._fwH=(b._fwH||0)+1; if(b._fwT>.05) fwEv('cost',ulI(b),+b._fwT.toFixed(2)); else fwEnd(b,1); }
+// he made him miss
+function fwSlipped(b,att){ if(!((b._fwT||0)>0)) return; if(fwMan(b).k==='count'){ if(!((b._fwC||0)>.3)) fwEv('load',ulI(b)); b._fwC=1.25; } if(G.mode!=='guest') G.pwSlow=Math.max(G.pwSlow||0,fwMan(b).k==='slip'?.13:.08); fwEv('slip',ulI(b)); }
+
+/* ---- in and out ---- */
+function fwCan(b){ const o=p2Other(b); return !!o&&!o.down&&!b.down&&!G.postKD&&!pwBusy(b)&&!p3Own(b)&&!(b._fwT>0)&&b._ult>=100&&!(b.punch&&(b.punch.ul||b.punch.pw!=null)); }
+function fwWant(slot){ if(G.mode==='guest'){ netSend({t:'u',f:1}); return; } const b=G.fighters[slot]; if(!b||G.paused||G.state!=='fight'||!fwOn()) return; if(!(b._ult>=100)){ if(slot===0||G.mode==='local2p') ulNo(b); return; } b._ulW=0; b._fwW=.8; }
+function fwStart(b){ const o=p2Other(b); b._ult=0; b._ulF=0; b._ulW=0; b._fwW=0; b._fwR=0; b._fwC=0; b._fwB=0; b._fwH=0; b._fwT=FW_LEN; b._fwN=(b._fwN||0)+1; if(G.clinch){ G.clinch=null; const f=_fwv.subVectors(o.pos,b.pos).setY(0).normalize(); o.kb.addScaledVector(f,2.6); }
+  FW.log.push({b,id:b.def.id,k:fwMan(b).k,t:0,n:0,h:0,d:0,c:0,w:-1}); if(FW.log.length>200) FW.log.shift(); fwScene(b,o); }
+// why: 0 the time is over · 1 broken by clean hits · 2 quietly (round over, knocked down, fight over)
+function fwEnd(b,why){ if(!((b._fwT||0)>0)&&!b._fwL) return; const L=FW.log.slice().reverse().find(q=>q.b===b&&q.w<0); if(L){ L.w=why; L.c=b._fwH||0; } b._fwT=0; b._fwC=0; b._fwS=null; if(why<2) b._fwR=FW_TIRED; fwEv('end',ulI(b),why); }
+function fwDown(att,def){ if((def._fwT||0)>0) fwEnd(def,2); def._fwR=0; def._fwB=0; def._fwW=0; if(att) att._fwC=0; }
+// the other one's ultimate runs in the middle of it: his clock stands still, but the blow costs him two seconds like any other
+function fwUlt(a,d){ if((d._fwT||0)>0){ d._fwT=Math.max(.02,d._fwT-FW_COST); d._fwH=(d._fwH||0)+1; } }
+function fwReset(){ FW.hold[0]=FW.hold[1]=null; for(const f of G.fighters||[]) if(f){ f._fwT=f._fwR=f._fwB=f._fwC=f._fwW=0; f._fwS=null; if(f._fwL) fwLook(f,0); } fwShow('off',[]); }
+
+/* ---- once a frame ---- */
+const _fwv=new THREE.Vector3();
+function fwTick(dt,g){ if(FW.warm) fwCold(); fwHold(dt); const st=G.state, F=G.fighters;
+  if(POW.on&&G.mode!=='guest'){
+    if(st==='fight'&&!G.postKD){ for(const b of F) if(b&&fwRule(b,g)) break; }
+    else if(st!=='fight'&&st!=='ult'&&st!=='knockdown'&&st!=='replay'){ for(const b of F) if(b&&((b._fwT||0)>0||b._fwL)) fwEnd(b,2); }
+    if(st==='result'||st==='between') for(const b of F) if(b) b._fwR=b._fwB=0; }
+  fwMood(dt,g); }
+function fwRule(b,g){
+  if((b._fwW||0)>0){ b._fwW-=g; if(fwCan(b)){ fwStart(b); return true; } }
+  if((b._fwB||0)>0) b._fwB-=g; if((b._fwR||0)>0) b._fwR-=g; if((b._fwC||0)>0) b._fwC-=g; if(!((b._fwT||0)>0)) return false;
+  if(b.down) return false; const L=FW.log[FW.log.length-1]; if(L&&L.b===b) L.t+=g;
+  b._fwT-=g; if(b._fwT<=0){ fwEnd(b,0); return false; }
+  const o=p2Other(b), k=fwMan(b).k, P=o&&o.punch; if(!o||o.down) return false; const d=Math.hypot(o.pos.x-b.pos.x,o.pos.z-b.pos.z);
+  if(k==='slip') fwSlip(b,o,P,d,g);
+  else if(k==='wind'){ const q=1.5*g; b.headHP=Math.min(b.headMax??100,b.headHP+q); b.bodyHP=Math.min(b.bodyMax??100,b.bodyHP+q); }
+  else if(k==='stand'){ b.stun=Math.max(0,b.stun-34*g); if(b._stum) b._stum=null; }
+  else if(k==='iron'){ if(b.punch&&b.punch.def.body&&!b.punch.thru&&b.punch.pw==null) b.punch.thru=.88; }
+  else if(k==='rim'){ const J=b.punch; if(J&&J.key!=='jab'&&b._fwJ!==J){ b._fwJ=J; if(J.pw==null&&!J.ul&&d>.95&&d<2.05){ J.v.miss=false; b.kb.addScaledVector(_fwv.subVectors(o.pos,b.pos).setY(0).normalize(),Math.min(1.05,d-.88)*8.5); } } }
+  else if(k==='jab'){ const J=b.punch; if(J&&J.key==='jab'&&b._fwJ!==J){ b._fwJ=J; J.v.miss=false; if(d>.98&&d<1.95) b.kb.addScaledVector(_fwv.subVectors(o.pos,b.pos).setY(0).normalize(),Math.min(.85,d-.93)*8.5); } }
+  return false; }
+// he sees every punch to the head coming and is gone when it arrives. Who wants to hit him goes to the body, or catches him while he punches himself
+function fwSlip(b,o,P,d,g){
+  if(P&&b._fwO!==P){ b._fwO=P; b._fwS=null; if(!P.hit&&!P.def.body&&P.pw==null&&!P.ul&&d<1.75&&Math.random()<.93) b._fwS={P,t:Math.max(.015,P.dur*PUNCH_ANIM[P.key].peak-.20-P.t),k:/hook/.test(P.key)?'duck':P.def.up?'pull':Math.random()<.62?'slip':'pull'}; }
+  const S=b._fwS; if(!S) return; if(o.punch!==S.P||S.P.hit){ b._fwS=null; return; } if((S.t-=g)>0) return; b._fwS=null; if(b.punch&&b.punch.t<b.punch.dur*.20&&b.punch.pw==null&&!b.punch.ul){ b.punch=b.nextPunch=null; } b._lock=0; b.startEvade(S.k); }
+
+/* ---- the keys: tap = ultimate (on letting go), hold = Flow ---- */
+function fwPress(slot,src){ const b=G.fighters[slot]; if(!fwOn()||!b||!(b._ult>=100)||G.state!=='fight'||G.paused||b.down){ humanUlt(slot); return; } if(FW.hold[slot]) return; FW.hold[slot]={src,t:0,at:performance.now()}; fwRing(slot,0); }
+function fwPad(slot,now){ FW.pad[slot]=!!(now[17]||now[8]||now[10]&&now[11]); }
+function fwHold(dt){ for(let s=0;s<2;s++){ const h=FW.hold[s]; if(!h) continue; const n=performance.now(), b=G.fighters[s]; if(n-h.at>400||G.state!=='fight'||!b||!(b._ult>=100)){ FW.hold[s]=null; fwRing(s,-1); continue; } h.at=n; h.t+=dt;
+    const on=h.src==='k'? !!keys['g'] : h.src==='t'? FW.touch : FW.pad[s]; if(h.t>=FW_HOLD){ FW.hold[s]=null; fwRing(s,-1); fwWant(s); } else if(!on){ FW.hold[s]=null; fwRing(s,-1); humanUlt(s); } else fwRing(s,h.t/FW_HOLD); } }
+
+/* ---- the computer ---- */
+// ultimate or Flow? The other one nearly done: the ultimate. Behind, but still on good legs: Flow. The easy one does not think about it
+function fwPick(me,opp,lv){ const a=me.headHP+me.bodyHP, b=opp.headHP+opp.bodyHP; if(FW.dbg&&FW.dbg.pick) return FW.dbg.pick(me)||'ult'; if(lv===0||Math.random()>[0,.72,.9,1][lv]) return Math.random()<.42?'flow':'ult';
+  if(Math.min(opp.headHP,opp.bodyHP)<36) return 'ult'; if((opp._fwT||0)>0) return Math.random()<.7?'ult':'flow'; if(me.headHP<16||me.stun>62) return 'ult'; if(a<b-10) return Math.random()<.85?'flow':'ult'; return Math.random()<.5?'flow':'ult'; }
+function fwAi(me,opp,M,dist,dt,smart,lv){ if((me._fwW||0)>0) return true; if(!M.fwC||(M.fwH=(M.fwH||0)-dt)<=0){ M.fwC=fwPick(me,opp,lv); M.fwH=rand(5,9); M.fwD=rand(.5,2.4)*(1.5-.35*lv); }
+  if(M.fwC==='ult') return ulAi(me,opp,M,dist,dt,smart); if((M.fwD-=dt)>0||me.punch||me.evade||opp.down||opp._grace>2.4||G.clinch||G.clock<4.5||(opp._fwT||0)>4||(opp._gho||0)>0||(opp._sts||0)>0) return false;
+  me._fwW=.6; M.fwC=null; M.q=[]; M.plan=null; me.blocking=false; return true; }
+// his ten seconds: he uses them, each in his own way
+function fwRush(me,opp,M,dist,dt,smart,o){ if(me.punch||me.evade||M.q.length||opp.down||opp._grace>2) return false; const k=fwMan(me).k, {jabR,inR}=o, r=Math.random(), R=q=>r<dt*q*[.62,.85,1,1.12][G.difficulty??1], P=a=>a[Math.random()*a.length|0].slice(), leap=c=>{ me.blocking=false; M.gd=0; M.plan=null; me._resetT=0; me.startPunch(c.shift()); M.q=c; M.qT=.05; M._ran=true; return true; }, step=c=>{ if(dist>inR+.08) me.kb.addScaledVector(_fwv.subVectors(opp.pos,me.pos).setY(0).normalize(),Math.min(.42,dist-inR)*8); return leap(c); };
+  if(k==='count'){ if(me._fwC>.05&&dist<jabR+.22) return step(P([['cross','lhook'],['rhook','lhook'],['lhook','cross'],['cross','lhook','rbody'],['rupper','lhook']])); if(dist<jabR+.16&&!opp.punch&&R(3)) return step(P([['jab','cross'],['jab','cross','lhook'],['cross','lhook'],['jab','rhook']])); return false; }
+  if(k==='rim'){ if(me.stamina>10&&dist>.86&&dist<1.86&&R(opp.punch?1.6:3.2)) return leap(P([['cross','lhook'],['rhook','lhook'],['cross'],['lhook','cross'],['cross','lhook','cross'],['rupper','lhook']])); return false; }
+  if(k==='jab'){ if(dist>.88&&dist<1.82&&R(5.2)) return leap(P([['jab'],['jab','jab'],['jab','cross'],['jab','jab','cross']])); if(dist<=.95&&R(2.6)){ o.go(P([['lhook','cross'],['rupper','lhook']])); return true; } return false; }
+  if(!o.can&&me.stamina<8) return false;
+  if(k==='slip'){ if(me._ctW>0&&dist<jabR+.28) return step(P([['cross','lhook'],['rhook','lhook'],['cross','lhook','rhook']])); if(dist<jabR+.24&&!opp.punch&&R(4.4)) return step(P([['jab','cross'],['jab','jab','cross'],['jab','cross','lhook']])); return false; }
+  if(k==='quick'){ if(dist<jabR+.08&&R(3.6)) return step(P([['jab','cross','lhook','rhook'],['lhook','rhook','lhook','cross'],['jab','cross','jab','cross'],['lbody','rhook','lhook','rupper'],['cross','lhook','cross']])); return false; }
+  if(k==='body'){ if(dist<inR+.32&&R(3.6)) return step(P([['lbody','rbody'],['rbody','lbody','lhook'],['lbody','lhook'],['jab','rbody','lbody'],['rbody','lhook']])); return false; }
+  if(dist<inR+.34&&R(k==='wind'?3.4:3)) return step(P(k==='iron'?[['lhook','rhook'],['rhook','lhook'],['rbody','rupper'],['lhook','rupper'],['cross','lhook'],['lbody','lhook']]:k==='stand'?[['cross','lhook'],['rhook'],['lhook','cross'],['rupper','lhook'],['rbody','lhook']]:[['jab','lhook','cross'],['lhook','rbody','lhook'],['rbody','lhook'],['cross','lhook']])); return false; }
+// a man in Flow: the clever ones keep off him and wait for the one clean shot that costs him two seconds
+function fwFear(me,opp,M,lv){ if(!((opp._fwT||0)>0)||(me._fwT||0)>0) return false; if(M.fwO!==opp._fwN||M.fwOb!==opp){ M.fwO=opp._fwN; M.fwOb=opp; M.fwF=Math.random()<[0,.58,.82,.95][lv]; M.fwPh=rand(0,1.4); } return M.fwF&&!(opp.stun>50)&&opp._fwT>.6&&(G.t+M.fwPh)%2.9<[0,1.0,1.4,1.7][lv]; }
+function fwHunt(me,opp,M,dist,dt,lv,o){ if(!((opp._fwT||0)>0)||(me._fwT||0)>0||lv===0||me.punch||me.evade||!o.can||dist>o.jabR+.06||M.q.length) return false; const P=opp.punch, k=fwMan(opp).k, gone=P&&(P.t/P.dur>.60)||opp.evade&&opp.evade.t/opp.evade.dur>.72;
+  if(gone&&Math.random()<dt*[0,2.2,4.2,6][lv]){ o.go(k==='slip'?(Math.random()<.6?['lbody']:['rbody']):Math.random()<.5?['jab']:['cross'],true); return true; } if(k==='slip'&&dist<o.inR+.1&&Math.random()<dt*[0,.5,1,1.5][lv]){ o.go(Math.random()<.5?['lbody','rbody']:['rbody']); return true; } return false; }
+// his defence: no hands-up against iron; whoever counters after a block does block
+function fwDef(me,opp,ch,P,hook,lv){ if(opp._fwT>0&&ch==='block'&&fwMan(opp).k==='iron'&&Math.random()<[0,.5,.78,.92][lv]) return hook&&!P.body?'roll':'pull'; if(me._fwT>0&&!ch&&P.pw==null&&fwMan(me).k==='count'&&Math.random()<[.2,.42,.58,.7][lv]) return Math.random()<.72?'block':'slip'; return ch; }
+// where his strength counts: that is where he goes, and there he stays (as parts of the distance of his hooks)
+const FW_RNG={iron:.94,slip:1.14,quick:1.03,stand:.93,count:1.12,body:.92,jab:1.30,wind:.95,rim:1.26}, _fwq=[0,0,0];
+function fwFeet(me,opp,M,dist,inR,rope,aggr){ const k=fwMan(me).k, e=dist-FW_RNG[k]*inR, out=k==='slip'||k==='count'||k==='jab', q=_fwq; q[0]=e>.05?clamp(e*3.4,.6,1):e<-.16?-.7:0; q[1]=M.circ*(e>.3?.15:k==='slip'?.8:out?.5:.3); q[2]=e>.3?1.28:.96+aggr*.30; if((me._resetT||0)>0&&out&&e<.25) q[0]-=.45; if(rope>-.10&&q[0]<=0) q[0]=.3; return q; }
+const fwPush=(me,opp)=>(me._fwT||0)>0&&!(opp._fwT>0&&fwMan(opp).k!=='slip'&&me._fwT<1);
+
+/* ---- FLOW STATE, the man of his best years. For the two of a superpower fight a second set of skin, face, hair and trunks is built behind
+   the curtain, on the same bones; in the flash it changes places with the first one, at the end it goes back, and with the fight it is
+   given back to the graphics card. Same face (the likeness marks are the ones of the man himself), fewer years, his body and his outfit
+   of those days. mul: thickness on top of his frame · add: muscles on top of his build · the rest replaces ---- */
+const FW_YOUNG={def:.14,veins:.12,neck:.15,delts:.22,chest:.20,arms:.22,lats:.15};
+const FW_LOOK={
+  // 1986 to 1988: a short dark cut with a parting shaved in, no ink, a neck like a tree, plain black
+  tyson:{hair:'fade',cut:{h0:171.3,rec:.05,fade:.74,top:.40,side:.13,back:.16,curl:1,box:.95,paint:.97,soft:.30},hc:'#0d0a09',beard:'none',ink:0,trunk:'#08080a',kit:{trim:'#141417',shoe:'#08080a',sock:null,stripe:false},mul:{neck:1.09,ta:1.10,tf:1.07,ch:1.05,w:.98,sh:1.0,tl:1.03,d:1.02},add:{neck:.7,traps:.7,delts:.55,chest:.6,arms:.5,lats:.5,def:.15},s:{fat:.55,hood:.35}},
+  ali:{cut:{h0:171.1,rec:.10,top:1.05,side:.55,back:.75,box:.40},s:{fat:.25},trunk:'#f4f4f2',kit:{trim:'#b3141e',shoe:'#f4f4f6',sock:'#f4f4f6',v:1},mul:{w:.94,d:.96},add:{def:.25,veins:.2,delts:.3,arms:.25}},
+  fury:{hair:'buzz',cut:{h0:172.0,rec:.70,top:.30,side:.18,back:.20,paint:.86,fade:.25},hc:'#2b1b10',beard:'short',bcut:{len:.16,den:.80},bcol:'#4a3120',tats:null,trunk:'#101014',kit:{trim:'#e8b84b',shoe:'#101014',sock:'#101014'},mul:{w:.90,d:.92,t:.985,ta:1.05},set:{belly:.55,def:.62},add:{delts:.7,chest:.6,arms:.6,lats:.6,traps:.4}},
+  usyk:{hair:'mohawk',cut:{h0:171.9,rec:0,crest:2.3,top:1.15,side:.05,back:.08,paint:.62,fade:.6,shade:.24,soft:.9,comb:[.25,-.1,.7],lay:.55},hc:'#2f2013',beard:'moustache',bcut:{len:.22,den:.85},trunk:'#f1c40f',kit:{trim:'#1f4fb8',shoe:'#f1c40f',sock:'#1f4fb8'},add:{delts:.3,arms:.3}},
+  canelo:{hc:'#874522',tips:null,beard:'none',tats:null,cut:{top:.66,side:.20,back:.24,fade:.45},trunk:'#f3f1ea',kit:{trim:'#0f6b3a',shoe:'#f3f1ea',sock:'#a01722',v:5,acc:'#a01722'},mul:{w:.96,d:.97},set:{belly:0},add:{arms:.35,delts:.35}},
+  inoue:{hair:'crop',cut:{h0:170.9,rec:.12,top:.58,side:.16,back:.20,fade:.62,comb:[.1,.1,.6],lay:.5},hc:'#0b0806',tips:null,trunk:'#0f1013',kit:{trim:'#c9a24a',shoe:'#0f1013',sock:'#0f1013',v:3},mul:{ta:1.05,ch:1.02},add:{delts:.45,chest:.4,arms:.45,lats:.35}},
+  mayweather:{hair:'waves',cut:{h0:171.2,rec:.14,top:.30,side:.15,back:.18,fade:.45,box:.85},hc:'#0d0a08',beard:'none',trunk:'#f4f4f1',kit:{trim:'#c9ced8',shoe:'#f4f4f1',sock:'#f4f4f1',v:1},add:{def:.1}},
+  pacquiao:{cut:{top:.95,side:.62,back:1.05,nape:1,lock:[.46,5.6,.34,.24,.46,.18],comb:[.35,-.1,.30],whorl:0,shine:.6},beard:'none',trunk:'#c8202c',kit:{trim:'#f4c514',shoe:'#c8202c',sock:'#1c3faa',v:5,acc:'#1c3faa'},add:{delts:.35,arms:.35}},
+  garcia:{cut:{top:.95,side:.30,back:.42,fade:.35,lock:[.47,6.4,.34,.40,.05,.10],lay:.75},hc:'#6b4522',beard:'none',trunk:'#101116',kit:{trim:'#ffd23c',shoe:'#101116',sock:'#101116',v:2},mul:{ta:1.05},add:{delts:.5,chest:.45,arms:.5,lats:.35}},
+  custom:{hair:'crop',beard:'none',trunk:'#0d1411',kit:{trim:'#19c37d',shoe:'#0d1411',sock:'#19c37d'},mul:{ta:1.06,ch:1.03,neck:1.04},add:{delts:.6,chest:.55,arms:.6,lats:.4,traps:.4}},
+  frazier:{cut:{top:1.35,side:.90,back:1.05,box:.85,rec:.03,h0:170.9,sb:159.2},beard:'full',bcut:{len:.16,den:.85,b:[.9,1,.45,.05]},trunk:'#d8b24a',kit:{trim:'#1c5f38',shoe:'#1c5f38',sock:'#f2f2f2',v:6},mul:{w:.95,d:.97},set:{belly:0},add:{def:.25,delts:.4,arms:.4}},
+  foreman:{cut:{top:1.9,side:1.25,back:1.5,box:.3,h0:170.9,rec:.10},trunk:'#17357f',kit:{trim:'#f1f1ee',shoe:'#f1f1ee',sock:'#b0161f',v:5,acc:'#b0161f'},mul:{ta:1.08,tf:1.06,w:.96,neck:1.04},set:{belly:0},add:{def:.3,arms:.6,delts:.5,chest:.4,lats:.4}},
+  louis:{trunk:'#15161c',kit:{trim:'#d8d3c3',shoe:'#1a1512',sock:'#15161c',v:1},add:{def:.35,delts:.35,chest:.3,arms:.35}},
+  marciano:{cut:{rec:.22,top:1.0,side:.44,back:.44,h0:170.9},beard:'none',trunk:'#ecebe6',kit:{trim:'#141417',shoe:'#141417',sock:'#ecebe6',v:1},mul:{ta:1.06,w:.96},set:{belly:0},add:{def:.35,arms:.5,delts:.45,chest:.35}},
+  robinson:{beard:'none',cut:{top:.75,shine:1},trunk:'#1b1c24',kit:{trim:'#efefec',shoe:'#efefec',sock:'#1b1c24',v:1},add:{def:.15,delts:.3,arms:.25}},
+  leonard:{cut:{top:2.35,side:1.45,back:1.8,box:.25,h0:170.7,rec:.08},trunk:'#c4202b',kit:{trim:'#f4f3f0',shoe:'#f4f3f0',sock:'#f4f3f0',v:2},add:{delts:.3,arms:.3}},
+  hagler:{beard:'goatee',bcut:{len:.34,den:1,b:[1,1,.08,0]},trunk:'#0e0f13',kit:{trim:'#f0f0f0',shoe:'#0e0f13',sock:'#0e0f13',v:1},mul:{ta:1.06,neck:1.05},add:{delts:.5,chest:.4,arms:.5,lats:.4}},
+  hearns:{cut:{top:1.0,side:.55,back:.65,box:.3,rec:.15,h0:171.0},beard:'moustache',bcut:{len:.10,den:.8},trunk:'#f3efe2',kit:{trim:'#d9a520',shoe:'#f3efe2',sock:'#d9a520',v:5,acc:'#b8202a'},add:{delts:.35,arms:.3,def:.1}},
+  duran:{cut:{top:1.15,side:.80,back:1.25,nape:1,rec:.12,h0:170.7,lay:.6,hug:.4,lock:[.48,6.6,.38,.30,.42,.16,.2]},beard:'goatee',bcut:{len:.16,den:.7,b:[.8,.7,.05,0]},trunk:'#b71f2b',kit:{trim:'#f1efe9',shoe:'#f1efe9',sock:'#b71f2b',v:3},mul:{w:.95},set:{belly:0},add:{def:.3,delts:.35,arms:.35}},
+  holyfield:{hair:'flattop',cut:{h0:171.2,rec:.02,fade:.85,top:1.25,side:.12,back:.15,flat:177.6,box:.95,curl:1},beard:'thin',trunk:'#f3f3f5',kit:{trim:'#4a2a86',shoe:'#f3f3f5',sock:'#4a2a86',v:2},mul:{ta:1.05},add:{delts:.35,chest:.35,arms:.4,traps:.3}},
+  lewis:{hair:'fade',cut:{h0:171.2,rec:.05,fade:.70,top:.85,side:.18,back:.22,curl:1,box:.9,lock:null,tie:null,rows:0},beard:'moustache',bcut:{len:.12,den:.8},trunk:'#a5182a',kit:{trim:'#f3f2ef',shoe:'#a5182a',sock:'#f3f2ef',v:5,acc:'#17357f'},mul:{w:.93,d:.95},set:{belly:.1},add:{def:.35,delts:.4,arms:.4,chest:.3}},
+  holmes:{cut:{top:1.45,side:.95,back:1.15,box:.3,h0:170.9,rec:.12},trunk:'#f2f2ef',kit:{trim:'#a81c26',shoe:'#f2f2ef',sock:'#f2f2ef',v:1},mul:{w:.92,d:.94},set:{belly:.1},add:{def:.40,delts:.45,arms:.40,chest:.35}},
+  jones:{hair:'fade',cut:{h0:171.3,rec:.04,fade:.70,top:.34,side:.10,back:.12,box:1,curl:1},beard:'moustache',bcut:{len:.07,den:.55},trunk:'#c9ced8',kit:{trim:'#141a2e',shoe:'#c9ced8',sock:'#141a2e',v:3},mul:{ta:1.04},add:{delts:.35,arms:.35,chest:.3}},
+  delahoya:{cut:{top:.80,side:.30,back:.36,lock:[.44,3.6,.32,.52,.04,.12]},beard:'none',trunk:'#f5f1e4',kit:{trim:'#cfa338',shoe:'#f5f1e4',sock:'#f5f1e4',v:5,acc:'#0f6b3a'},add:{delts:.35,arms:.35,def:.1}},
+  chavez:{cut:{top:1.35,side:.80,back:1.25,nape:.9,h0:170.7,rec:.12,lock:[.50,4.6,.40,.42,.36,.22,.5]},beard:'none',trunk:'#f3f1ea',kit:{trim:'#1d6b3c',shoe:'#b3202b',sock:'#f3f1ea',v:5,acc:'#b3202b'},mul:{w:.94},set:{belly:0},add:{def:.35,delts:.35,arms:.35}},
+  klitschko:{hc:'#241710',beard:'none',cut:{top:.85,side:.34,back:.40,fade:.25},trunk:'#1b46a8',kit:{trim:'#f4cf1b',shoe:'#f4f4f2',sock:'#1b46a8',v:1},mul:{ta:1.04},add:{delts:.35,arms:.35,chest:.3}},
+  golovkin:{cut:{top:.44,side:.14,back:.17,fade:.70},trunk:'#f3f3f1',kit:{trim:'#4aa5cf',shoe:'#4aa5cf',sock:'#f3f3f1',v:3,acc:'#e4c25a'},mul:{ta:1.06,neck:1.05},add:{def:.2,delts:.45,arms:.5,chest:.35}},
+  crawford:{beard:'short',bcut:{len:.14,den:.85},trunk:'#2fae72',kit:{trim:'#0f1114',shoe:'#0f1114',sock:'#2fae72',v:2},mul:{ta:1.05},add:{delts:.35,arms:.4,chest:.3}},
+  lomachenko:{hair:'mop',cut:{h0:170.9,rec:.12,top:.72,side:.34,back:.46,lock:[.44,4.2,.32,.28,.36,.16],comb:[.5,0,.4]},beard:'none',trunk:'#1f5fc4',kit:{trim:'#f0cb1e',shoe:'#f0cb1e',sock:'#1f5fc4',v:3},add:{delts:.4,arms:.4,def:.05}},
+  hamed:{cut:{top:.80,side:.14,back:.18,fade:.75,rec:.04},beard:'none',trunk:'#c7222d',kit:{trim:'#ffd23c',shoe:'#c7222d',sock:'#ffd23c',v:4,acc:'#14110d'},add:{delts:.45,arms:.45,chest:.35}},
+  lebron:{cut:{rec:.06,fade:.55,paint:.94,top:.24},beard:'full',bcut:{len:.62,den:1,ch:-.25,b:[.58,1.55,1,.9]},trunk:'#131316',kit:{trim:'#c8102e',shoe:'#f3f2ef',sock:'#131316',v:5,acc:'#f0b323'},mul:{ta:1.03,w:.97},add:{def:0,delts:.15,arms:.2,chest:.15,lats:.15}},
+  vale:{trunk:'#e9f2fb',kit:{trim:'#36c3ff',shoe:'#e9f2fb',sock:'#36c3ff'}}, kane:{trunk:'#17181c',kit:{trim:'#c3c9d3',shoe:'#17181c',sock:null}}, stokes:{trunk:'#5b6069',kit:{trim:'#101114',shoe:'#101114',sock:null}}, frost:{trunk:'#dff1fb',kit:{trim:'#1b4f86',shoe:'#dff1fb',sock:'#1b4f86'}}
+};
+const _fwLum=h=>{ const c=new THREE.Color(h); return .3*c.r+.6*c.g+.1*c.b; };
+// the same man, years ago. Everybody without an entry (the career boxer, men drawn by lot): his own face and hair, fitter, his outfit turned round
+function fwPrime(d){ const o=FW_LOOK[d.boss||d.id]||{}, F=d.mug||FACES[d.id], B=d.body||{}, R=d.frame||FRAME[d.id]||{}, own=!!FW_LOOK[d.id], body={...B}, frame={...R}; for(const k in FW_YOUNG) body[k]=(B[k]??.5)+FW_YOUNG[k]; body.belly=(B.belly||0)*.3; for(const k in o.add||{}) body[k]=(B[k]??.5)+o.add[k]; Object.assign(body,o.set||{}); body.def=Math.min(1.05,body.def); body.veins=Math.min(1.05,body.veins);
+  for(const k in o.mul||{}) frame[k]=(R[k]??(k==='t'?clamp(Math.sqrt((d.weightKg||78)/((d.heightM||1.8)**2)/26),.89,1.12):1))*o.mul[k]; let mug;
+  if(F){ mug={...F,grey:0,hair:own&&o.hair||F.hair,cut:own&&o.hair?{...o.cut}:{...(F.cut||{}),...(own&&o.cut||{})},beard:own&&o.beard||F.beard,bcut:own&&o.beard?{...(o.bcut||{})}:{...(F.bcut||{}),...(own&&o.bcut||{})},s:{...(F.s||{}),age:0,bags:0,...(own&&o.s||{})}}; if(own) for(const k of ['hc','bcol','tips']) if(o[k]!==undefined){ if(o[k]===null) delete mug[k]; else mug[k]=o[k]; } if(own&&o.hc&&!o.bcol) delete mug.bcol; }
+  const kit=d.kit||{}, tr=kit.trim||'#f2f2f2', flip=Math.abs(_fwLum(d.trunk)-_fwLum(tr))>.10? {trunk:tr,kit:{...kit,trim:d.trunk,shoe:tr,sock:d.trunk}} : {trunk:_fwLum(d.trunk)>.4?'#121216':'#efefec',kit:{...kit,trim:_fwLum(d.trunk)>.4?'#d4a93c':'#121216'}};
+  const P={...d,id:d.id+'~',fwp:d.id,mug,body,frame,scars:0,trunk:o.trunk||flip.trunk,kit:o.kit||flip.kit}; delete P.like; delete P.me; if(o.ink===0) delete P.tattoo; if(o.tats===null) delete P.tats; P.nick=(FW_MEN[d.id]||[])[1]||d.nick; return P; }
+
+/* ---- the second set ---- */
+function fwBuild(b){ if(b._fwP||!BX||BX.lite||!b.realMesh||!b._bxU||b.bare||b.def.ti||b.isRef) return; const d=b.def, P=fwPrime(d), a=b.realMesh, par=a.parent;
+  { const F=frameMap(P), F0=frameMap(d); if(F&&F0){ for(const n in F.N) if(F0.N[n]) F.N[n].q=F0.N[n].q; F.y0=F0.y0; } }                                                       // the bones stay where they are, only the flesh on them changes
+  const old=par.children.filter(o=>o.isSkinnedMesh&&!o.userData.pw), sm=new THREE.SkinnedMesh(a.geometry,a.material); sm.position.copy(a.position); sm.quaternion.copy(a.quaternion); sm.scale.copy(a.scale); par.add(sm); sm.updateMatrixWorld(true); sm.bindMode=a.bindMode; sm.bind(a.skeleton,a.bindMatrix);
+  const q={def:P,side:b.side,realB:b.realB,mirror:b.mirror}; bxDress(q,{traverse:f=>f(sm)}); const U=b._bxU, V=q._bxU;
+  sm.morphTargetInfluences=a.morphTargetInfluences; for(const k in U) if(k!=='uMo') V[k]=U[k];                                                                                // sweat, blood, bruises, the push of a blow: one and the same for both
+  if(q._bxHair){ const m=q._bxHair.material.userData.mo; if(m&&m.uMi) m.uMi.value=U.uMi.value; if(b._bxHair&&b._bxHair.morphTargetInfluences) q._bxHair.morphTargetInfluences=b._bxHair.morphTargetInfluences; }
+  const now=par.children.filter(o=>o.isSkinnedMesh&&!o.userData.pw&&!old.includes(o)); b._bxM.push(...q._bxM); const g=b.gloveMat;
+  const pick=(x,show)=>({show:[...show,x._bxH],def:x.def,mesh:x.realMesh,mat:x.realMat,U:x._bxU,H:x._bxH,hair:x._bxHair,lock:x._bxLock,eyes:x._bxEyes,str:x._bxStr});
+  b._fwP={def:P,set:[pick(b,old),pick(q,now)],gl:{c:g.color.clone(),m:g.metalness,r:g.roughness,k:g.clearcoat,kr:g.clearcoatRoughness,e:g.envMapIntensity}}; }
+// 1 the man of his best years · 0 the man of today
+function fwLook(b,on){ on=on?1:0; if(!b||(b._fwL||0)===on) return; b._fwL=on; const L=b._fwP; if(!on) fwLit(b,1); fwGlove(b,on); fwStance(b,on); if(!L) return; const A=L.set[on], Z=L.set[1-on];
+  for(const o of Z.show) o.visible=false; for(const o of A.show) o.visible=true; b.realMesh=A.mesh; b.realMat=A.mat; b._bxU=A.U; b._bxH=A.H; b._bxHair=A.hair; b._bxLock=A.lock; b._bxEyes=A.eyes; b._bxStr=A.str; }
+// the hall goes dark, he does not: his skin and his outfit take more of the light that is left. Only his own second set, nothing around him
+function fwLit(b,g){ const L=b&&b._fwP; if(!L||Math.abs((L.g??1)-g)<.01) return; if(!L.lit){ const no=new Set(), M=L.lit=new Map(), each=(S,fn)=>{ for(const o of S.show) if(o) o.traverse(m=>{ for(const q of [].concat(m.material||[])) if(q&&q.color) fn(q); }); }; each(L.set[0],q=>no.add(q)); each(L.set[1],q=>{ if(!no.has(q)&&!M.has(q)) M.set(q,q.color.clone()); }); } L.g=g; for(const [q,c] of L.lit) q.color.copy(c).multiplyScalar(g); }
+// and one sees it in the way he stands: [lean to the other man, tempo of the bounce, hands]. The blows themselves stay as they are
+const FW_LOW={L:[.35,-.43,.13],R:[.16,-.22,.10]}, FW_ST={iron:[.055,1.25],slip:[.005,1.4,FW_LOW],quick:[.03,1.45],stand:[-.03,.85],count:[-.02,1.15],body:[.075,1.2],jab:[.01,1.25],wind:[.055,1.3],rim:[.02,1.25]};
+function fwStance(b,on){ if(on){ const Y=b._fwY=styOf(b), q=FW_ST[fwMan(b).k]; b._sty={...Y,ln:[Y.ln[0]+q[0],Y.ln[1]],st:[Y.st[0],Y.st[1],Y.st[2],Y.st[3]*q[1],Y.st[4]],G:q[2]||Y.G}; } else if(b._fwY){ b._sty=b._fwY; b._fwY=null; } }
+// the leather on his fists turns into what his strength is made of
+function fwGlove(b,on){ const g=b.gloveMat, L=b._fwP&&b._fwP.gl||b._fwG||(b._fwG={c:g.color.clone(),m:g.metalness,r:g.roughness,k:g.clearcoat,kr:g.clearcoatRoughness,e:g.envMapIntensity}); if(!g) return; const K=fwMan(b).K.gl; if(on){ g.color.set(K[0]); g.metalness=K[1]; g.roughness=K[2]; if(g.clearcoat!==undefined){ g.clearcoat=K[3]; g.clearcoatRoughness=K[4]; } g.envMapIntensity=1.5; } else { g.color.copy(L.c); g.metalness=L.m; g.roughness=L.r; if(g.clearcoat!==undefined){ g.clearcoat=L.k; g.clearcoatRoughness=L.kr; } g.envMapIntensity=L.e; } }
+// behind the curtain: both men get their second set. It is drawn with the first pictures (still black) so that nothing has to be fetched later
+function fwWarm(){ const t=performance.now(); for(const b of G.fighters) if(b) try{ fwBuild(b); }catch(e){ console.warn('flow look',b.def.id,e); b._fwP=null; } for(const b of G.fighters) fwGaze(b,1); FW.warm=3; FW.ms=performance.now()-t; }
+function fwCold(){ if(!(FW.warm>0)||--FW.warm>0) return; for(const b of G.fighters){ fwGaze(b,0); if(b&&b._fwP) for(const o of b._fwP.set[b._fwL?0:1].show) o.visible=false; } }
+// the fight is over: the second set goes back (not if the next fight shows the same man already)
+function fwFree(b){ const L=b&&b._fwP; if(!L) return; b._fwP=null; if([...(G.fighters||[])].some(f=>f&&f!==b&&f._fwP&&f._fwP.def.id===L.def.id)) return; bxRelease(L.def); for(const k in _bxHairMat) if(k.split('|')[1]===L.def.id){ _bxHairMat[k].dispose(); delete _bxHairMat[k]; } for(const k in _frC) if(k.startsWith(L.def.id+'|')) delete _frC[k]; }
+
+/* ---- FLOW STATE, what one sees and hears of it. Quiet and dangerous, the opposite of the loud ultimates: time stops, a heart beats, his
+   eyes open, one white flash, and there stands the man of his best years. While it lasts the hall is dark and silent and only he keeps his
+   colours. No glow around the body. Everything here runs from events, so the online guest sees the same picture ---- */
+class FwScene extends UltScene{
+  constructor(a,d){ super(a,d); this.fw=1; this.D={n:'FLOW STATE'}; }
+  end(){ if(UL.S!==this) return; const {a,d}=this, i=ulI(a); UL.S=null; ulBack(a,this.ka); ulBack(d,this.kd); if(!a._fwL) fwEv('prime',i,1); G.state='fight'; G.pwSlow=0; G.hitStop=0;
+    a.fidget=null; a._mvF=null; a.stun=0; a.balance=Math.max(a.balance??100,80); a.stamina=Math.min(a.staMax??100,Math.max(a.stamina,82)); for(const b of [a,d]){ b._lock=0; b._hurt=null; b._stum=null; b.reaction=null; b.punch=b.nextPunch=null; b._prevPos=null; b.kb.set(0,0,0); } if(a._ai){ a._ai.q=[]; a.aiTimer=Math.min(a.aiTimer||0,.15); a._resetT=0; }
+    fwEv('open',i); setCam(G.preferredCam); camLerp._snap=true; }
+}
+// the pose of that moment: hands down, shoulders loose, the chin low and the eyes on the other man. He is in no hurry
+Object.assign(MV,{ fwRise:{d:30,i:.05,o:.14,open:1,still:1,om:24,b(r,e,t,b){ const q=b._fwE||0; r.head[0]+=(.07+.10*q)*e; r.neck[0]+=.04*e; r.spine[0]-=.05*e; r.chest[0]-=.06*e; r.chest[1]-=.10*e; },h(c,s,e){ c.to('p',.13,.03,.31,e); c.el(-.65,-.05,1,e); }} });
+function fwScene(a,d){ const S=UL.S=new FwScene(a,d); G.state='ult'; G.pwSlow=0; G.hitStop=0; clearTouchMove(); showComment(''); $('#comm').classList.remove('show');
+  for(const f of [a,d]){ f.punch=f.nextPunch=null; f.evade=null; f.reaction=null; f._hurt=null; f._stum=null; f.fidget=null; f.blocking=false; f._lock=0; f.kb.set(0,0,0); f._kbQ&&f._kbQ.set(0,0,0); if(f.moveVel) f.moveVel.set(0,0,0); f.moving=0; }
+  a._fwE=1; mvStart(a,'fwRise',{show:1,own:1}); a.fidget.t=.3; a.fidget.dur=30;
+  S.face(); for(let k=0;k<26;k++) for(const [f,o] of [[a,d],[d,a]]) if(!pwFrozen(f)) f.update(1/45,o);        // both stand as they should before the first picture is drawn
+  fwEv('cut',ulI(a)); S.gen=fwFilm(S); return S; }
+function* fwFilm(S){ const i=ulI(S.a); S.slow(.035); S.cut(fwEyeCam(S),5.6,{dof:1,sm:60}); yield {r:.60}; fwEv('eyes',i); yield {r:.46}; fwEv('prime',i); S.slow(.30); S.cut(fwHeroCam(S),30,{dof:.9,sm:60}); yield {r:.90}; }
+// straight into his eyes, over the gloves, slowly closer
+const _fwe=new THREE.Vector3(), _fwf=new THREE.Vector3(), _fwg=new THREE.Vector3();
+function fwEyes(b,v){ const E=b._bxEyes; if(E&&E.length>1){ E[0].getWorldPosition(v); E[1].getWorldPosition(_fwg); return v.add(_fwg).multiplyScalar(.5); } return b.worldHead(v); }
+function fwEyeCam(S){ const b=S.a; return (p,l,t)=>{ fwEyes(b,l); b.worldHead(_fwf); _fwe.subVectors(l,_fwf); _fwe.y=0; if(_fwe.lengthSq()<1e-6) _fwe.set(Math.sin(b.facing),0,Math.cos(b.facing)); _fwe.normalize(); const E=b._bxEyes; if(E&&E.length>1&&S.shot){ E[0].getWorldPosition(_fwf); E[1].getWorldPosition(_fwg).sub(_fwf); const x=_fwg.x*_fwe.z-_fwg.z*_fwe.x; S.shot.roll=Math.atan2(x<0?-_fwg.y:_fwg.y,Math.abs(x))*FW_EYE[3]; } p.copy(l).addScaledVector(_fwe,FW_EYE[0]-.06*t); p.y+=FW_EYE[1]; l.y+=FW_EYE[2]; }; }
+const FW_EYE=[.88,.030,-.001,-.55];                                                // distance · the lens is higher by · the look is higher by · how far the picture tilts with his head
+// for the film his eyes catch the light of the lamps
+const _fwEm={}; function fwEyeMat(col,lw){ if(_fwEm[col]) return _fwEm[col]; const o=bxEyeMat(col,lw), m=new THREE.MeshStandardMaterial({map:o.map,roughness:.07,metalness:0,emissive:0xffffff,emissiveMap:o.map,emissiveIntensity:.42}); m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','{ vec3 R=reflect(-normalize(vViewPosition),normal); float g=smoothstep(.972,.984,dot(R,normalize(vec3(-.34,.20,.90))))+.35*smoothstep(.986,.993,dot(R,normalize(vec3(.40,.10,.90)))); outgoingLight+=vec3(.95,.97,1.)*g*1.3; }\n#include <opaque_fragment>'); }; m.customProgramCacheKey=()=>'eyefw'; return _fwEm[col]=m; }
+function fwGaze(b,on){ if(!b) return; const L=b._fwP?b._fwP.set.map(q=>[q.eyes,q.def]):[[b._bxEyes,b.def]]; for(const [E,d] of L) if(E) for(const e of E){ if(!e.userData.fw0) e.userData.fw0=e.material; e.material=on?fwEyeMat(mugOf(d).eye,mugOf(d).lbf):e.userData.fw0; } }
+// from below, a step to the side: he looks past the lens at the other one
+function fwHeroCam(S){ const a=S.a, s=S.side(); return (p,l,t)=>{ const h=a.root.position, f=S.f, k=a.def.hScale||(a.def.heightM||1.8)/1.8; const u=t/(t+.5); _fwe.copy(f).multiplyScalar(FW_HERO[4]).addScaledVector(s,1-FW_HERO[4]).normalize(); _fwg.set(-_fwe.z,0,_fwe.x); if(_fwg.dot(s)<0) _fwg.negate(); _fwg.multiplyScalar(FW_HERO[0]); p.copy(h).addScaledVector(_fwe,FW_HERO[1]-.16*u).add(_fwg); p.y=G.matTop+FW_HERO[2]*k; l.copy(h).add(_fwg); l.y=G.matTop+FW_HERO[3]*k; }; }
+const FW_HERO=[.36,2.34,1.12,1.445,.72];                                        // how far beside him the lens looks (the card stands there) · distance · its height · where it looks · 1 = from the front, 0 = from the side
+
+/* ---- the events ---- */
+function fwShow(n,a){ const i=a[0], b=G.fighters&&G.fighters[i];
+  if(n==='cut'){ ulHide(true); UL.on=1; FW.sc={i,t:0,shut:1,e:1}; if(b) b._fwE=1; fwGaze(b,1); fwSolo(1-i); FW.bt=9; ulFlash(1,260,'#000'); fwSnd('cut'); Audio.heart(1.25); rumble(i,.5,.2,120); }
+  else if(n==='eyes'){ if(FW.sc) FW.sc.shut=0; Audio.heart(1.35); fwSnd('eyes'); rumble(i,.7,.2,120); }
+  else if(n==='prime'){ if(b) fwLook(b,1); ulFlash(1,a[1]?240:460); if(!a[1]){ Audio.heart(1.5); fwSnd('prime',b&&fwMan(b).k); fwCard(b); rumble(i,1,.6,260); } }
+  else if(n==='open'){ ulHide(false); UL.on=0; fwSolo(-1); fwGaze(b,0); if(b) b._fwE=null; FW.sc=null; fwCard(null); FW.bt=.35; fwSnd('open'); fwHud(true); }
+  else if(n==='cost'){ fwHurt(i); fwSnd('cost'); }
+  else if(n==='end'){ if(b){ fwLook(b,0); if(a[1]<2){ ulFlash(a[1]?.35:.28,a[1]?240:420,a[1]?'#ff4a3a':'#dfe8f5'); fwSnd('end'); if(a[1]===1) flash('FLOW BROKEN',null,fwMan(b).n); } } fwHud(true); }
+  else if(n==='hit'){ fwImpact(b,a[1],a[2],a[3],a[4],a[5]); }
+  else if(n==='slip'){ Audio.whoosh(.9); }
+  else if(n==='load'){ fwSnd('load'); const e=$('#ul'+(i===0?'L':'R')); if(e){ e.classList.remove('fwld'); void e.offsetWidth; e.classList.add('fwld'); } }
+  else if(n==='off'){ FW.sc=null; fwSolo(-1); FW.m=FW.z=0; if(FW.was) PY.want=1; FW.was=0; for(const f of G.fighters||[]) if(f&&f._fwE!=null){ f._fwE=null; fwGaze(f,0); } fwCard(null); fwVeil(0); fwRing(0,-1); fwRing(1,-1); fwTip(-1); if(typeof Audio!=='undefined'&&Audio.ready) Audio.quiet(false); fwHud(true); }
+}
+
+// nobody else is in this picture
+function fwSolo(i){ const h=FW.hid; if(h){ h.b.root.visible=h.v; FW.hid=null; } const b=i<0?null:G.fighters[i]; if(b&&b.root){ FW.hid={b,v:b.root.visible}; b.root.visible=false; } }
+
+/* ---- the card with his name ---- */
+function fwCard(b){ const e=ulEl('fwT'); if(!b){ e.className=''; e.textContent=''; return; } const M=fwMan(b); e.innerHTML=`<em>FLOW STATE</em><b>${M.n}</b><i>${M.s}</i>`; e.className=''; void e.offsetWidth; e.className='on'; }
+
+/* ---- sparks where it lands: [how many, how fast, size, seconds, colour, colour later, gravity] ---- */
+const FW_FX={ iron:[20,3.6,.013,.34,[2.8,1.8,.7],[1.2,.30,.04],-8], jab:[10,3.0,.010,.24,[1.9,2.2,2.6],[.4,.6,1.0],-6], quick:[7,2.6,.009,.20,[2.4,1.9,.9],[.9,.5,.1],-4], stand:[13,2.0,.017,.40,[1.7,1.15,.75],[.45,.22,.10],-7], count:[24,4.4,.012,.30,[2.6,2.6,2.7],[.8,.85,1.0],-3], body:[14,2.2,.013,.34,[2.0,.35,.30],[.6,.03,.03],-5], rim:[20,3.6,.013,.42,[2.8,2.0,.6],[1.0,.5,.06],-9], wind:[12,1.5,.013,.60,[2.4,1.1,.4],[1.0,.18,.03],2.2], slip:[8,2.4,.009,.24,[1.8,2.0,2.3],[.4,.5,.8],-3] };
+function fwImpact(b,k,x,y,z,p){ if(!POW.kit||!b) return; const F=FW_FX[k]||FW_FX.slip, n=Math.round(F[0]*(isLowGfx()?.5:1)*p), o=p2Other(b), fx=o?o.pos.x-b.pos.x:0, fz=o?o.pos.z-b.pos.z:1, l=Math.hypot(fx,fz)||1; for(let q=0;q<n;q++) pfx(x,y,z,(rand(-1,1)-fx/l*.35)*F[1],rand(-.5,1)*F[1]*.8,(rand(-1,1)-fz/l*.35)*F[1],F[3]*rand(.55,1.25),F[2]*rand(.6,1.35),F[4],F[5],F[6],2.2);
+  if(k==='iron'&&p>.6){ fwSnd('iron'); } else if(k==='count') fwSnd('count'); else if(k==='rim'&&p>.6) fwSnd('rim'); else if(k==='jab'&&p>.45) fwSnd('jab'); }
+
+/* ---- the room: dark, silent, colourless, a heart ---- */
+function fwMood(dt,g){ const F=G.fighters, st=G.state, film=(UL.on||ulLive())&&!FW.sc; let T=0, who=-1; for(let i=0;i<2;i++){ const f=F&&F[i]; if(f&&(f._fwT||0)>T){ T=f._fwT; who=i; } }
+  const on=who>=0&&!film&&(st==='fight'||st==='ult')&&!G.postKD?1:0, sc=FW.sc; if(!on&&!FW.was&&!(FW.m>.004)){ if(FW.z) FW.z=0; return; }
+  FW.m+=((on?1:0)-FW.m)*(1-Math.exp(-dt*(on?6:3.2))); if(!on&&FW.m<.004) FW.m=0; const z=sc?1:.60*FW.m; FW.z=(FW.z||0)+(z-(FW.z||0))*(1-Math.exp(-dt*(sc?14:5))); if(!FW.m) FW.z=0;
+  if(sc){ sc.t+=dt; const b=F[sc.i]; sc.e+=((sc.shut?1:0)-sc.e)*(1-Math.exp(-dt*15)); if(b) b._fwE=sc.e; }
+  for(const f of F) if(f&&(f._fwT||0)>0&&f._fwL) fwLit(f,sc?1:1+.45*FW.m);
+  if(on){ FW.was=1; const w=sc?.16:.36; if(PY.want>w||sc) PY.want=w; Audio.quiet(true); if(!sc&&(FW.bt-=dt)<=0){ const p=.50+.44*clamp(T/FW_LEN,0,1); FW.bt=p; Audio.heart(T<3?1.15:.9); fwPulse(p); } }
+  else if(FW.was){ FW.was=0; if(!film&&st!=='ringwalk') PY.want=1; Audio.quiet(false); if(!film&&st==='fight') Audio.swell(.7); }
+  fwVeil(FW.m,who); }
+// the darkness at the edge of the picture: only its opacity ever moves
+function fwVeil(m,who){ let e=FW.v; if(!e){ if(!m) return; e=FW.v=ulEl('fwV','<i></i>'); } const v=Math.round(m*50)/50; if(e._v!==v){ e._v=v; e.style.display=v>0?'block':'none'; e.style.opacity=v; } if(who>=0){ const c=G.mode==='local2p'||who===0?'':'foe'; if(e._c!==c){ e._c=c; e.className=c; } } }
+function fwPulse(p){ const e=FW.v&&FW.v.firstChild; if(e&&e.animate) e.animate([{opacity:0},{opacity:1,offset:.12},{opacity:.35,offset:.26},{opacity:.8,offset:.36},{opacity:0}],{duration:Math.min(760,p*900),easing:'ease-out'}); }
+// the lens comes a step closer while it lasts (not in the film, not in the replay)
+const fwLens=()=>FW.m>.004&&G.state==='fight'&&!UL.S? 1-.13*FW.m*clamp(1-(Math.max(...G.fighters.map(f=>f&&f.def.heightM||1.8))-1.86)/.15,.10,1) : 1;      // two giants already fill the picture: their heads must not go behind the clock
+// what the picture shader is told: the world loses its colours, he keeps his. Two men in Flow: two lumps for each
+const _fwc=Array.from({length:8},()=>new THREE.Vector3()), FW_SR=[.36,.46,.22,.22], FW_SR2=[.44,.46];
+function fwZone(U){ const s=FW.z||0; if(s<.004) return false; const F=G.fighters, A=F[0]&&(F[0]._fwT>0||FW.sc&&FW.sc.i===0)?F[0]:null, B=F[1]&&(F[1]._fwT>0||FW.sc&&FW.sc.i===1)?F[1]:null, a=A||B||FW.lb, two=A&&B; if(!a||!a.j||!a.j.head) return false; FW.lb=a; const m=camera.matrixWorldInverse, S=_fwc;
+  if(two) for(let k=0;k<2;k++){ const b=k?B:A, j=b.j, o=k*4; j.head.getWorldPosition(S[o]); S[o].y+=.10; j.hips.getWorldPosition(S[o+1]); S[o+2].copy(S[o+1]); S[o+3].copy(b.root.position).setY(G.matTop+.44); }
+  else { const j=a.j; j.head.getWorldPosition(S[0]); S[0].y+=.10; j.hips.getWorldPosition(S[1]); S[2].copy(S[1]); S[3].copy(a.root.position).setY(G.matTop+.44); j.elL.getWorldPosition(S[4]); j.gL.localToWorld(S[5].set(0,-.12,0)); j.elR.getWorldPosition(S[6]); j.gR.localToWorld(S[7].set(0,-.12,0)); }
+  U.uZw.value.set(0,0,0,99); U.uZs.value=s; for(let i=0;i<8;i++){ const p=S[i].applyMatrix4(m); U.uZa.value[i].set(p.x,p.y,-p.z,i%2?0:two?FW_SR2[(i>>1)&1]:FW_SR[i>>1]); } return true; }
+// his face in the opening scene: the lids and the look belong to the film, not to the slowed clock of the fight
+function fwFace(b,t,x){ const e=b._fwE; t[0]=t[1]=e; t[2]=t[3]=.16*(1-e); t[6]=0; t[7]=.30; t[8]=t[9]=t[10]=0; x.s=e; x.lt=2; x.tl=null; x.look[0]=x.look[1]=0; }
+
+/* ---- the display: his time where the gauge is ---- */
+function fwHud(force){ if(!G.fighters) return; for(let i=0;i<2;i++){ const g=$('#ul'+(i?'R':'L')), b=G.fighters[i]; if(!g) continue; const T=b&&b._fwT||0, R=!T&&b&&b._fwR||0; let c=FW['h'+i]; if(!T&&!R){ if(c&&(c.k||force)){ c.k=''; g.classList.remove('fwon','fwti','fwld'); } continue; }
+    if(!c||c.g!==g||!c.e.isConnected){ const e=document.createElement('div'); e.className='fwg'; e.innerHTML='<div class="fwb"><i></i></div><span class="fwn"></span><b class="fws"></b><em></em>'; g.appendChild(e); c=FW['h'+i]={g,e,bar:e.querySelector('i'),n:e.querySelector('.fwn'),s:e.querySelector('.fws'),m:e.querySelector('em'),k:''}; }
+    const v=T?Math.round(T*20):0, k=(T?'f':'t')+(b.def.id), s=T?Math.ceil(T):0; if(c.k!==k){ c.k=k; c.v=c.q=-1; g.classList.toggle('fwon',true); g.classList.toggle('fwti',!T); c.n.textContent=T?fwMan(b).n:'SPENT'; if(!T){ c.bar.style.transform='scaleX(0)'; c.s.textContent=''; } }
+    if(T&&c.v!==v){ c.v=v; c.bar.style.transform=`scaleX(${(v/(FW_LEN*20)).toFixed(3)})`; } if(T&&c.q!==s){ c.q=s; c.s.textContent=s; g.classList.toggle('fwlow',s<=3); } } }
+function fwHurt(i){ const c=FW['h'+i]; if(!c) return; c.m.textContent='−2'; if(c.m.animate) c.m.animate([{opacity:0,transform:'translateY(0) scale(.7)'},{opacity:1,transform:'translateY(-4px) scale(1.25)',offset:.18},{opacity:1,transform:'translateY(-8px) scale(1)',offset:.6},{opacity:0,transform:'translateY(-16px) scale(1)'}],{duration:900,easing:'ease-out'}); const e=c.e.firstChild; if(e.animate) e.animate([{opacity:1},{opacity:.15,offset:.2},{opacity:1,offset:.4},{opacity:.3,offset:.6},{opacity:1}],{duration:420}); c.g.classList.remove('fwhit'); void c.g.offsetWidth; c.g.classList.add('fwhit'); }
+
+/* ---- the ring that fills while the key is held ---- */
+const FW_RING='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="f" cx="32" cy="32" r="27" pathLength="100"/></svg>';
+function fwRing(slot,u){ let e=FW['r'+slot]; if(!e){ if(u<0) return; e=FW['r'+slot]=ulEl('fwR'+slot,FW_RING+'<span></span>'); e.classList.add('fwr'); } const t=$('#tUlt'); if(u<0){ if(e.classList.contains('on')){ e.classList.remove('on'); if(t) t.classList.remove('fwh'); } return; }
+  const b=G.fighters[slot], h=FW.hold[slot]; if(!e.classList.contains('on')){ e.querySelector('span').textContent=b?fwMan(b).n:'FLOW'; e.classList.toggle('tc',!!h&&h.src==='t'); if(h&&h.src==='t'&&t){ const r=t.getBoundingClientRect(); e.style.left=(r.left+r.width/2)+'px'; e.style.top=(r.top+r.height/2)+'px'; e.style.width=e.style.height=(r.width*1.55)+'px'; } else e.style.cssText=''; e.classList.add('on'); } e.querySelector('.f').style.strokeDashoffset=(100-100*clamp(u,0,1)).toFixed(0); }
+// the first few times the gauge is full he is told what he can do with it
+function fwTip(i){ let e=$('#fwTip'); if(i<0){ if(e) e.className=''; return; } if(!fwOn()||G.reelMode||i>0&&G.mode!=='local2p') return; let n=0; try{ n=+localStorage.getItem('fwTip')||0; }catch(q){} if(n>=5) return; try{ localStorage.setItem('fwTip',n+1); }catch(q){}
+  const pad=document.body.classList.contains('padnav')||i===1, tc=document.body.classList.contains('touch')||typeof touchShouldShow==='function'&&touchShouldShow(), k=tc?'':pad?'<kbd>L3+R3</kbd>':'<kbd>G</kbd>', b=G.fighters[i]; e=ulEl('fwTip'); e.innerHTML=`<span>${k}TAP <b>ULTIMATE</b></span><span class="f">${k}HOLD <b>${b?fwMan(b).n:'FLOW STATE'}</b></span>`; e.className=''; void e.offsetWidth; e.className='on'; clearTimeout(FW.tt); FW.tt=setTimeout(()=>{ e.className=''; },5200); }
+
+/* ---- sounds, all made here ---- */
+function fwSnd(n,k){ if(!Audio.ready||G.reelMode) return; const C=Audio.ctx, out=Audio.out; if(!C||!out) return; const t=C.currentTime;
+  const osc=(ty,f0,f1,d,g,at=0,a=.008)=>{ const o=C.createOscillator(), v=C.createGain(); o.type=ty; o.frequency.setValueAtTime(f0,t+at); o.frequency.exponentialRampToValueAtTime(Math.max(12,f1),t+at+d); v.gain.setValueAtTime(.0001,t+at); v.gain.exponentialRampToValueAtTime(g,t+at+a); v.gain.exponentialRampToValueAtTime(.0001,t+at+d); o.connect(v); v.connect(out); o.start(t+at); o.stop(t+at+d+.03); };
+  const air=(f0,f1,q,d,g,at=0,a=.02,ty='bandpass')=>{ let B=fwSnd.b; if(!B||B.sampleRate!==C.sampleRate){ B=fwSnd.b=C.createBuffer(1,C.sampleRate*1.5|0,C.sampleRate); const D=B.getChannelData(0); for(let i=0;i<D.length;i++) D[i]=Math.random()*2-1; } const s=C.createBufferSource(), f=C.createBiquadFilter(), v=C.createGain(); s.buffer=B; f.type=ty; f.Q.value=q; f.frequency.setValueAtTime(f0,t+at); f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+at+d); v.gain.setValueAtTime(.0001,t+at); v.gain.exponentialRampToValueAtTime(g,t+at+a); v.gain.exponentialRampToValueAtTime(.0001,t+at+d); s.connect(f); f.connect(v); v.connect(out); s.start(t+at,Math.random()*.3); s.stop(t+at+d+.03); };
+  const ring=(f,d,g,at=0)=>{ for(const [m,q] of [[1,1],[2.71,.5],[5.18,.28],[8.2,.13]]) osc('sine',f*m,f*m*.995,d*(1.1-.09*m),g*q,at,.002); };
+  if(n==='cut'){ osc('sine',120,30,.85,.42); air(2600,160,.8,.55,.16,0,.01); osc('sine',47,45,1.15,.16,.05,.3); }
+  else if(n==='eyes'){ osc('sine',74,32,.5,.34); ring(1320,.9,.012); }
+  else if(n==='prime'){ osc('sine',86,26,1.25,.62); osc('triangle',52,30,.8,.20); air(900,90,.7,.60,.30,0,.004,'lowpass'); if(k==='iron'||k==='jab'||k==='stand'||k==='quick'||k==='rim') ring(k==='iron'?196:k==='rim'?262:k==='jab'?392:k==='stand'?147:523,1.5,.05,.01); else air(5200,1800,1.4,.5,.05,.02); }
+  else if(n==='open') air(300,1700,1.1,.28,.07,0,.12);
+  else if(n==='cost'){ osc('sine',150,44,.26,.40); air(1800,300,1.2,.12,.18,0,.003); }
+  else if(n==='end'){ air(520,1500,1.6,.34,.075,0,.16); air(1300,340,1.4,.95,.12,.36,.10); }
+  else if(n==='load') osc('triangle',520,880,.09,.06);
+  else if(n==='iron'){ ring(310+Math.random()*50,.30,.032); osc('sine',96,38,.22,.24); }
+  else if(n==='jab'){ osc('square',160,70,.05,.05); air(3200,700,1.5,.07,.12,0,.002); }
+  else if(n==='rim'){ osc('sine',118,30,.36,.40); ring(233+Math.random()*30,.42,.024); }
+  else if(n==='count'){ osc('sine',130,34,.42,.42); air(4200,500,.8,.16,.22,0,.002); ring(880,.35,.014); }
+}
+
 /* ============================== STORE & COINS ==============================
    Every win against the computer (quick fight, Champion Mode, career) pays 100 coins (+50 for a knockout).
    In the store you buy trunks, gloves and boots for YOUR career boxer; equipped gear is what he wears in the ring. */
@@ -11594,7 +11963,7 @@ function moveHuman(you, opp, inp, dt){
   // left↔right instantly. Velocity eases toward the desired direction (heavy to start, heavier to reverse).
   const moving = mv.lengthSq()>0;
   // heavy men move deliberately; throwing a punch roots you to the spot
-  const maxSp = (you.blocking?0.75 : (you.stamina<20?1.0:1.38)) * (you.punch?0.5:1) * you.rx.foot * (mvFeetOn(you)?0.35:1) * ((you._bsk||0)>0?1.22:1);
+  const maxSp = (you.blocking?0.75 : (you.stamina<20?1.0:1.38)) * (you.punch?0.5:1) * you.rx.foot * (mvFeetOn(you)?0.35:1) * ((you._bsk||0)>0?1.22:1) * fwFoot(you);
   const spd = (dodging? dgWalk(you):1)*maxSp;
   let wx=0, wz=0;
   if(moving){ const L=Math.hypot(mv.x,mv.z), a=Math.min(1,L); wx=mv.x/L*spd*a; wz=mv.z/L*spd*a; }   // a half-pushed stick = a half step
@@ -11815,7 +12184,7 @@ function aiThink(me,opp,dt){
   const prog=G.rounds>1? (G.round-1)/(G.rounds-1) : 0.5, pace=lerp(S.pace[0],S.pace[1],prog), last10=G.clock<11, lastR=G.round===G.rounds;
   let card=0; for(const s of G.scores||[]) card+=(me===player()?1:-1)*((s.ys||0)-(s.os||0)); const behind=card<0&&prog>0.4, ahead=card>1&&prog>0.6;
   const hurt=me.headHP<30||me.bodyHP<25||me.stun>52, gassed=(me._gas= me.stamina<(me._gas? Math.min(50,me.staMax*0.66) : Math.min(28,me.staMax*0.36))), trouble=(hurt&&me.stun>32)||me.stun>60;
-  const shaky=opp.stun>50||pwBusy(opp), finish=!trouble&&!gassed&&(shaky||opp.headHP<32||opp.bodyHP<22), holds=me._pow!=null, push=POW.on&&p3Push(me,opp), fears=!push&&(opp._pow!=null||POW.on&&p3Fear(me,opp)); if(push&&!trouble&&!gassed){ me.aiTimer=Math.min(me.aiTimer,[.9,.5,.3,.2][lv]); me._resetT=Math.min(me._resetT||0,[.7,.45,.3,.2][lv]); }
+  const shaky=opp.stun>50||pwBusy(opp), finish=!trouble&&!gassed&&(shaky||opp.headHP<32||opp.bodyHP<22), holds=me._pow!=null, push=POW.on&&(p3Push(me,opp)||fwPush(me,opp)), fears=!push&&(opp._pow!=null||POW.on&&(p3Fear(me,opp)||fwFear(me,opp,M,lv))); if(push&&!trouble&&!gassed){ me.aiTimer=Math.min(me.aiTimer,[.9,.5,.3,.2][lv]); me._resetT=Math.min(me._resetT||0,[.7,.45,.3,.2][lv]); }
   if(M.circ===undefined) M.circ=Math.random()<0.5?-1:1; if(Math.random()<dt*0.22) M.circ*=-1;
   M.fearT=fears? (M.fearT||0)+dt : 0;
   // his work rate: what he has thrown fills the bucket, time empties it
@@ -11829,7 +12198,7 @@ function aiThink(me,opp,dt){
   let sp=0.52+aggr*0.30, free=true;                                                            // free = he may start an attack
 
   // ---- 1. where to go ----
-  const drop=POW.on&&POW.drop; if(drop&&M.dropId!==drop.id){ M.dropId=drop.id; M.go=Math.random()<[0.4,0.7,0.95,1][lv]; M.goT=PW_FALL*[1.05,0.85,0.6,0.35][lv]+rand(0.25,0.9)*dc.react; }      // he sees it fall and has to react, just like you
+  const drop=POW.on&&!((me._fwT||0)>0)&&POW.drop; if(drop&&M.dropId!==drop.id){ M.dropId=drop.id; M.go=Math.random()<[0.4,0.7,0.95,1][lv]; M.goT=PW_FALL*[1.05,0.85,0.6,0.35][lv]+rand(0.25,0.9)*dc.react; }      // he sees it fall and has to react, just like you
   if(drop) M.goT-=dt;
   if(drop&&M.go&&M.goT<=0&&!trouble&&!holds){                                                  // the capsule: he wants it too
     const to=new THREE.Vector3(drop.x-me.pos.x,0,drop.z-me.pos.z), L=to.length(); if(L>0.05) add(to.multiplyScalar(1/L),1); sp=1.22; M.plan=null; free=dist<inR+0.1&&Math.random()<0.3;
@@ -11840,7 +12209,8 @@ function aiThink(me,opp,dt){
     else if(hurt&&S.hurt==='fire'&&me.stamina>22){ if(dist>inR+0.1) add(fwd,0.7); add(right,M.circ*0.4); }                                                                // Tyson and Pacquiao punch their way out
     else { if(dist<1.95) add(fwd,-1.2); add(right,M.circ*0.95); free=me.stamina>16&&dist<jabR&&Math.random()<0.25; if((S.hurt==='shell'||S.hurt==='clinch')&&dist<1.2) me.blocking=Math.sin(G.t*2.3+me.side)>-0.4; sp=1.2; } }
   else if(fears&&M.fearT<7&&smart>0.6&&!holds){                                                // he is loaded: stay off the end of it and make him waste it
-    const w=P2_FEAR[opp._pow]??2.05; if(dist<w-0.12) add(fwd,-1); else if(dist>w+0.25) add(fwd,0.6); add(right,M.circ*(P2_FEAR[opp._pow]===1?1:0.8)); sp=1.18; M.plan=null; free=dist<jabR&&Math.random()<0.4; }
+    const w=P2_FEAR[opp._pow]??((opp._fwT||0)>0?1.74:2.05); if(dist<w-0.12) add(fwd,-1); else if(dist>w+0.25) add(fwd,0.6); add(right,M.circ*(P2_FEAR[opp._pow]===1?1:0.8)); sp=1.18; M.plan=null; free=dist<jabR&&Math.random()<0.4; }
+  else if(POW.on&&(me._fwT||0)>0){ const q=fwFeet(me,opp,M,dist,inR,edge(me),aggr); add(fwd,q[0]); add(right,q[1]); sp=q[2]; M.plan=null; }
   else if(cover){ if(dist<jabR+0.25&&edge(me)<-0.10) add(fwd,-0.75); add(right,M.circ*0.45); sp=0.85; free=false; }                                                       // hands up, a step back, let it pass
   else if(me._resetT>0){                                                                       // after the combination: out, or round the corner
     if(M.pvT>0){ M.pvT-=dt; add(fwd,dist<.92?-.30:dist>1.15?.35:0); add(right,M.circ*1.5); sp=1.22+.35*(S.angle-.85); }
@@ -11861,7 +12231,7 @@ function aiThink(me,opp,dt){
   // ---- 2. the feet (heavy men need longer to get going; a small wish is a small step) ----
   if((me._diz||0)>0) mv.multiplyScalar(-0.8);
   if(me._qs) qsMove(me,dt); else {
-  sp*=(me.punch?0.35:1)*me.rx.foot*(me.fidget&&me.fidget.show?(mvFeetOn(me)?0.12:0.45):1); if(!me.moveVel) me.moveVel=new THREE.Vector3(); const wl=mv.length(), wantV=wl>1e-3? mv.multiplyScalar(sp*Math.min(1,wl)/wl) : mv.set(0,0,0), acc=5.2*Math.sqrt(85/(D.weightKg||85));
+  sp*=(me.punch?0.35:1)*me.rx.foot*fwFoot(me)*(me.fidget&&me.fidget.show?(mvFeetOn(me)?0.12:0.45):1); if(!me.moveVel) me.moveVel=new THREE.Vector3(); const wl=mv.length(), wantV=wl>1e-3? mv.multiplyScalar(sp*Math.min(1,wl)/wl) : mv.set(0,0,0), acc=5.2*Math.sqrt(85/(D.weightKg||85));
   me.moveVel.lerp(wantV,clamp((wantV.lengthSq()>0?acc:acc*2.2)*dt,0,1)); const LF=me._life, pulse=LF? 1+(clamp(LF.pulse/Math.max(0.5,LF.avg),0.45,1.6)-1)*0.22 : 1; me.pos.addScaledVector(me.moveVel,dt*pulse); me.moving=clamp(me.moveVel.length()/Math.max(sp,0.5),0,1); }
   clampToRing(me); maintainSeparation(me,opp); me.faceTarget(opp.pos);
 
@@ -11873,7 +12243,7 @@ function aiThink(me,opp,dt){
       if(me.stamina<30) av*=0.55; if(hurt) av*=0.72; if(me.punch) av*=0.35; if(finish) av*=0.8; if(P.pw!=null) av+=0.16*smart;
       av=Math.min(av,0.8+.08*rq); if(P.ul) av=UL_DEF[lv]??.2; const hook=/hook/.test(k), str=k==='jab'||k==='low'||k==='cross', q=Math.random(); let ch=Math.random()<av? (hook&&!P.body? (q<0.45?'roll':'block') : P.body? (q<0.35?'pull':'block') : str? (q<0.38?'slip':q<0.6?'pull':'block') : (q<0.45?'pull':'block')) : null;
       if(ch&&PL.evade&&Math.random()<0.45) ch=PL.evade==='roll'? (hook?'roll':'slip') : PL.evade; if(ch&&P.pw!=null&&ch==='block'&&Math.random()<smart*0.6) ch=hook?'roll':'pull';
-      me._defChoice=ch; me._defDelay=rand(0.05,0.14)*dc.react*(M.hit?0.6:1)*(1-.8*rq); }
+      me._defChoice=POW.on?fwDef(me,opp,ch,P,hook,lv):ch; me._defDelay=rand(0.05,0.14)*dc.react*(M.hit?0.6:1)*(1-.8*rq); }
     if(me._defChoice){ me._defDelay-=dt; if(me._defDelay<=0){ const c=me._defChoice; if(c==='block') me.blocking=true; else if(c==='pull'&&opp.punch.key!=='jab'&&Math.random()<.5*clamp((D.foot-60)/36,0,1)&&qsLegs(me)>=1&&qsGo(me,-fwd.x+right.x*M.circ*.35,-fwd.z+right.z*M.circ*.35)){ M.q=[]; me._defChoice=null; } else { if(me.startEvade(c==='roll'?'duck':c)) M.q=[]; me._defChoice=null; } } }
   } else { me._seenPunch=null; me._defChoice=null; }
   // the hands stay up: under fire, on the way out, and when a busy man stands in front of him
@@ -11886,7 +12256,7 @@ function aiThink(me,opp,dt){
   if(!me.punch&&M.q.length===0&&M._ran){ M._ran=false; me._resetT=rand(0.5,1.1)*(1.2-aggr*0.35)*(finish?0.45:1)*Math.sqrt(MIND.rest[lv]); if(Math.random()<S.angle*0.7) M.circ=Math.random()<0.5?-1:1; M.pvT=S.angle>=.85&&!trouble&&dist<1.35&&Math.random()<S.angle*.62? rand(.40,.65) : 0; if(M.pvT) M.pvN=(M.pvN||0)+1;       // done: out of there, and then a look at what it did
     me.aiTimer=me._resetT*0.6+rand(0.7,1.8)*MIND.rest[lv]*(shaky?0.4:finish?0.75:1)*(1.15-aggr*0.3)+Math.max(0,M.wk-1.2)/rate*rand(0.45,0.80); if(dist<1.45&&Math.random()<0.30+0.5*defen) M.gd=rand(0.3,0.7); }
   const go=(c,ctr)=>{ me.blocking=false; M.gd=0; M.plan=null; aiThrow(me,c); M._ran=true; if(ctr){ me._ctrT=0.7; M.cc=MIND.cc[lv]*rand(0.7,1.4)/(0.55+PL.counter); } aiRunQueue(me,opp,dist,0); }, few=(c,n)=>{ const f=c[0]==='feint'?1:0; if(c.length>n+f) c.length=n+f; return c; };
-  if(me._ult>=100&&ulAi(me,opp,M,dist,dt,smart)) return;                                  // his own special one
+  if(me._ult>=100&&(POW.on?fwAi(me,opp,M,dist,dt,smart,lv):ulAi(me,opp,M,dist,dt,smart))) return; if(POW.on&&((me._fwT||0)>0?fwRush(me,opp,M,dist,dt,smart,{go,can,jabR,inR}):(opp._fwT||0)>0&&fwHunt(me,opp,M,dist,dt,lv,{go,can,jabR,inR}))) return;                                  // his own special one
   // a loaded glove is thrown when it can land, not at once
   if(holds&&!me.punch&&!me.evade&&me.stamina>8){ const k=me._pow, op=(opp.punch&&opp.punch.t/opp.punch.dur>0.5)||(opp.evade&&opp.evade.t/opp.evade.dur>0.65)||opp.stun>45||pwBusy(opp); M.hold=(M.hold||0)+dt;
     const near=dist<(P2_RANGE[k]??1.55)&&(k!==0&&k!==10||dist>0.7); if(near&&!opp.evade&&Math.random()<dt*(op?6:0.5+M.hold*0.35)*Math.min(1.3,dc.skill)){ M.hold=0; me.blocking=false; const c=opp.blocking&&dist<1.15? 'rbody' : k===0||(k===10||k===15||k>19&&k<24)&&dist>1.3? 'cross' : dist<inR&&Math.random()<0.5? 'rupper' : Math.random()<0.5?'rhook':'cross'; me._ctrT=0.8; me.startPunch(c); me._resetT=0.6; } return; }
@@ -12120,7 +12490,7 @@ function updateCamera(dt){
   camera.lookAt(lookLerp); if(G.state==='fight'||G.state==='knockdown') camera.rotateZ(clamp(_ck.r,-0.035,0.035));
   // FOV per cam
   const ulf=ulFov(), targetFov = ulf||(G.drill? 47 : G.state==='replay'&&G.rpCam? [40,42,38,48,70,42,34][G.rpCam] : G.cam===3?68: G.cam===2?46: G.cam===5?42: G.cam===6?50: G.state==='menu'?38: G.state==='ringwalk'? (G.rwFov||40) : G.state==='between'&&G._brF? G._brF : G.cam===0&&G.state!=='replay'&&G._tvFov? G._tvFov : G.cam===4&&G.state==='knockdown'? 40+10*(G._kdU||0) : 40); if(ulf&&cut) camera.fov=ulf;
-  camera.fov += (targetFov-camera.fov)*0.1; camera.updateProjectionMatrix();
+  camera.fov += (targetFov*fwLens()-camera.fov)*0.1; camera.updateProjectionMatrix();
   if(G.debugCam){ const c=G.debugCam;            // dev inspection camera (set from the console; never used in play)
     camera.position.set(c.pos[0],c.pos[1],c.pos[2]); camera.lookAt(c.look[0],c.look[1],c.look[2]); ROPE_F.uFD.value=Math.hypot(c.pos[0]-c.look[0],c.pos[1]-c.look[1],c.pos[2]-c.look[2])*0.92;
     camera.fov=c.fov||35; camera.updateProjectionMatrix(); }
@@ -12144,7 +12514,7 @@ function refreshHUD(){
     const k=kind==='hp'?(v>40?0:v>22?1:2):(v>35?0:v>18?1:2); if(el._k!==k){ el._k=k; el.style.background=HUD_BG[kind][k]; } };
   const hp=f=>f.headHP*0.55 + f.bodyHP*0.45;   // single HEALTH read, weighted toward the head
   const mx=f=>(f.headMax??100)*0.55 + (f.bodyMax??100)*0.45;   // the ceiling — what's lost for good is striped red
-  qsHud(); bkHud(); ulHud(); setBar('stL', you.stamina,'sta'); setBar('stR', opp.stamina,'sta');
+  qsHud(); bkHud(); ulHud(); fwHud(); setBar('stL', you.stamina,'sta'); setBar('stR', opp.stamina,'sta');
   setBar('hpL', hp(you),'hp');      setBar('hpR', hp(opp),'hp');
   for(let i=0;i<2;i++){ const f=i?opp:you, k=i?'R':'L', h=clamp(hp(f),0,100);
     // the white/orange trail: holds what you just lost for half a second, then eats down to the real value
@@ -12268,7 +12638,7 @@ function startMatch(){
     if(realTpl) attach(); else loadRealModel().then(ok=>{ if(ok) attach(); }); }
   for(const f of G.fighters){ const c=cornerFor(f); f.pos.set(c.x,0,c.z); f.sitting=false; }  // start in the corners → walk in
   G.celebrant=null; G._hr=null;
-  ulReset(); pwBegin(G.powerMode && !BK.on && ['cpu','local2p','host'].includes(G.mode) && (!G.chf||G.chf.F.pw) && !G.spar); if(POW.on) uaWarm();
+  ulReset(); pwBegin(G.powerMode && !BK.on && ['cpu','local2p','host'].includes(G.mode) && (!G.chf||G.chf.F.pw) && !G.spar); if(POW.on){ uaWarm(); fwWarm(); }
   removeReferee(); if(!G.spar) G.referee=buildReferee();
   disposeBoxers(gone);                                         // last fight's men give their GPU memory back
   G.round=1; G.clock=G.roundLen; G.log=[]; G.scores=[]; G.matchTime=0;
@@ -12608,14 +12978,14 @@ let replayBuf=[];
 function recordReplay(dt=1/60){
   const a=G.fighters[0], b=G.fighters[1]; if(!a||!b) return;
   const L=replayBuf[replayBuf.length-1], t=(L? L.t : 0)+dt; if(L && t-(replayBuf[replayBuf.length-2]||{t:-1}).t<0.012){ L.t=t; L.s=[a,b].map(recSnap); return; }
-  replayBuf.push({t,s:[a,b].map(recSnap)}); while(replayBuf.length>2 && t-replayBuf[0].t>4.8) replayBuf.shift();   // the last seconds, in game time
+  replayBuf.push({t,s:[a,b].map(recSnap),fw:(a._fwL?1:0)+(b._fwL?2:0)}); while(replayBuf.length>2 && t-replayBuf[0].t>4.8) replayBuf.shift();   // the last seconds, in game time
 }
 function playReplay(dt){
   const R=G.replay; if(!R) return;
   R.t += dt*0.32; pwReplayFx(R.t-dt*0.32,R.t); fxReplay(R.t-dt*0.32,R.t); const N=replayBuf.length;                                    // signature slow motion
   if(N<2 || R.t>=replayBuf[N-1].t){ endReplay(); return; }
   while(R.i<N-2 && replayBuf[R.i+1].t<=R.t) R.i++; const a=replayBuf[R.i], b=replayBuf[R.i+1], u=clamp((R.t-a.t)/Math.max(1e-4,b.t-a.t),0,1);
-  G.fighters.forEach((f,k)=>{ if(a.s[k]&&b.s[k]) playSnap(f,a.s[k],b.s[k],u); });
+  G.fighters.forEach((f,k)=>{ if(a.s[k]&&b.s[k]) playSnap(f,a.s[k],b.s[k],u); if((f._fwL?1:0)!==((a.fw||0)>>k&1)) fwLook(f,(a.fw||0)>>k&1); });
 }
 const RP_CAMS=['CIRCLE','FROM THE SIDE','CLOSE-UP','OVER THE SHOULDER','THROUGH HIS EYES','FROM ABOVE','RINGSIDE'];
 let _rpS=null;
@@ -12785,7 +13155,7 @@ function animate(){
   else if(G.pwSlow>0 && G.mode!=='guest'){ G.pwSlow-=dt; gdt=dt*0.36; }                     // a superpower stretches the moment   // flash-KO slow-motion
   G.dt=gdt;
   pollPads(dt); netHeartbeat(dt); if(G.veil) return;                                              // a place is being built behind the black
-  if(G.mode==='guest' && NET.live){ netGuestFrame(dt); matTick(dt); updateCoaches(dt); bxFrameAll(dt); { const q=dt*(ulLive()&&G.rwRate!=null?G.rwRate:1); if(POW.kit) updatePowerFx(q); uaTick(q,dt); } updateRopes(dt); updateParticles(dt); updateCrowd(dt); updateCamera(dt);
+  if(G.mode==='guest' && NET.live){ netGuestFrame(dt); matTick(dt); updateCoaches(dt); bxFrameAll(dt); { const q=dt*(ulLive()&&G.rwRate!=null?G.rwRate:1); if(POW.kit) updatePowerFx(q); uaTick(q,dt); fwTick(dt,q); } updateRopes(dt); updateParticles(dt); updateCrowd(dt); updateCamera(dt);
     Audio.crowd(crowdExcite); if(gradePass) gradePass.uniforms.uTime.value=G.t; aqDraw(); return; }
   if(!G.paused){
     if(G.state==='fight'){
@@ -12796,7 +13166,7 @@ function animate(){
     else if(G.state==='between'){ updateBetween(gdt); updateBreak(dt); }   // corners + skippable 30s break
     else if(G.state==='knockdown'){ updateNeutralCorner(gdt); }            // ref sends the opponent to a neutral corner
     else if(G.state==='ringwalk'){ if(G.walkin) updateWalkin(gdt); else updateEntrance(gdt); }    // the walk-in
-    matTick(gdt); updatePower(gdt); if(POW.kit) updatePowerFx(G.state==='replay'? dt*0.32 : gdt); uaTick(G.state==='replay'&&!UL.S? dt*0.32 : gdt,dt);
+    matTick(gdt); updatePower(gdt); fwTick(dt,gdt); if(POW.kit) updatePowerFx(G.state==='replay'? dt*0.32 : gdt); uaTick(G.state==='replay'&&!UL.S? dt*0.32 : gdt,dt);
     if(stage) updateStage(G.reelMode? gdt : dt);
     if(G.state==='replay'){ playReplay(dt); }                // slow-mo playback drives the bones — no live updates
     else {
@@ -12805,7 +13175,7 @@ function animate(){
       resolveBodyCollision(G.fighters[0], G.fighters[1]);              // no sinking into each other
       // record through the fight AND the first ~1.4s of a knockdown (the fall), then FREEZE — otherwise the
       // ~9s count scrolls the KO punch out of the 3.8s buffer and the replay just shows a man lying still
-      if(G.state==='fight' || G.state==='ult' || (G.state==='knockdown' && G.knockdownActor && (G.knockdownActor.koTime||0)<2.3)) recordReplay(gdt);
+      if(G.state==='fight' || G.state==='ult'&&!(UL.S&&UL.S.fw) || (G.state==='knockdown' && G.knockdownActor && (G.knockdownActor.koTime||0)<2.3)) recordReplay(gdt);
     }
     updateReferee(gdt); updateCoaches(gdt);
     bxFrameAll(gdt); if(G.drill) drillFrame(gdt); if(G.chf) chDodge();
@@ -13115,7 +13485,7 @@ function fillCtlBar(){
    <span><kbd>↑</kbd> <b>Jab</b></span><span><kbd>←</kbd>+<kbd>→</kbd> <b>Straight</b></span><span><kbd>←</kbd><kbd>→</kbd> <b>Hooks</b></span>
    <span><kbd>←/→</kbd>+<kbd>↑</kbd> <b>Uppercut</b></span><span><kbd>←/→</kbd>+<kbd>↓</kbd> <b>Body</b></span>
    <span><kbd>Space</kbd> <b>Block</b></span><span><kbd>Shift</kbd> <b>Duck</b> <kbd>Shift</kbd>+<kbd>A</kbd> <b>Lean back</b> <kbd>Shift</kbd>+<kbd>W</kbd>/<kbd>S</kbd> <b>Slip</b></span>
-   <span><kbd>E</kbd> <b>Clinch</b></span><span><kbd>Q</kbd> <b>Signature</b> <kbd>T</kbd> <b>Taunt</b></span><span><kbd>G</kbd> <b>Ultimate</b></span><span><kbd>C</kbd> <b>Camera</b></span><span><kbd>P</kbd> <b>Pause</b></span>`;
+   <span><kbd>E</kbd> <b>Clinch</b></span><span><kbd>Q</kbd> <b>Signature</b> <kbd>T</kbd> <b>Taunt</b></span><span><kbd>G</kbd> <b>Ultimate</b>${G.powerMode?' <kbd>G</kbd> <b>hold: Flow</b>':''}</span><span><kbd>C</kbd> <b>Camera</b></span><span><kbd>P</kbd> <b>Pause</b></span>`;
 }
 
 function freeTree(roots, withMaterials){
@@ -13136,7 +13506,7 @@ function freeTree(roots, withMaterials){
   if(mats.length) setTimeout(()=>{ for(const m of mats) m.dispose(); }, 1500);
 }
 function disposeBoxers(list){                    // free what only these fighters used: their meshes' buffers + damage maps
-  if(!list.length) return; const keep=new Set();
+  if(!list.length) return; for(const b of list) fwFree(b); const keep=new Set();
   scene.traverse(o=>{ if(o.geometry) keep.add(o.geometry); }); if(realGeo0) keep.add(realGeo0);
   if(realTpl) realTpl.traverse(o=>{ if(o.geometry) keep.add(o.geometry); });
   const keepT=new Set(), texs=m=>{ const out=[]; for(const mt of (m? (Array.isArray(m)?m:[m]) : [])) for(const k in mt){ const v=mt[k]; if(v&&v.isTexture) out.push(v); } return out; };
@@ -13224,7 +13594,7 @@ function updateHero(dt){
 function showModes(){
   showInfo('GAME MODES', `<div class="cards four">`+
     cardHtml('q','Fight Now','Any boxers, any arena, any difficulty',{cls:'art-clash'})+
-    cardHtml('p','Superpower','27 powers, and an ultimate for every boxer',{cls:'art-power gold'})+
+    cardHtml('p','Superpower','27 powers, ultimates and Flow State',{cls:'art-power gold'})+
     cardHtml('b','Bare Knuckle','No gloves. More damage, more blood, shorter fights',{cls:'art-bare'})+
     cardHtml('c','Champion Mode','Your boxer, from the first jab to the last belt',{cls:'art-story'})+
     cardHtml('u','Tournaments','Your own boxer, sixteen men, one cup',{cls:'art-ar2 gold'})+
@@ -13666,8 +14036,8 @@ DG_K.lebron={sp:1.03,sd:1.22,dn:.76,bk:1.28,hz:.60};
 STY.lebron={ft:[.178,.275,.188,.255],fy:[.34,.90],kn:159,hl:.13,wt:-.008,ln:[-.05,.02],bl:.03,ht:5,cn:13,st:[1.34,1,1.14,.68,.94],G:{L:[.40,-.33,.165],R:[.23,-.27,.150]}};
 GRV.lebron={hz:.46,f(p,o){ o.x=.27*_S(p); o.y=.03+.04*_C(2*p); o.z=-.07+.13*_S(p+1.1); o.c=.07*_S(p+.4); o.L[0]=.060*_S(2*p); o.L[1]=.075*_S(2*p+1.9); o.L[2]=.050*_S(p+.5); o.R[0]=.040*_S(2*p+2.2); o.R[1]=.055*_S(2*p+.6); o.R[2]=.040*_S(p+2.6); }};
 // waits, reads, then two to four at once and out again; a man who walks backwards is hunted down
-AI_SOUL.lebron={pace:[.94,1.14],head:.34,feint:.75,angle:.60,body:.34,learn:1.7,hurt:'clinch',inn:[['lbody','lhook'],['rupper','lhook'],['rbody','lhook','cross']],mid:[['jab','cross','lhook'],['cross','lhook'],['jab','lbody','cross'],['lhook','cross','lhook'],['jab','cross','lhook','cross']],out:[['jab'],['jab','cross'],['jab','jab']],ctr:[['cross','lhook'],['lhook','cross'],['cross']]};
-AI_PLANS.lbm={range:'mid',circle:.38,rate:.95,counter:.85,clinch:.12,body:.30,cutoff:true,evade:'pull',combos:[['jab','cross'],['jab','lbody','cross'],['cross','lhook','cross'],['jab','jab','cross'],['jab','rbody','lhook'],['lhook','cross'],['jab','cross','lhook','cross']]};
+AI_SOUL.lebron={pace:[1.1,1.2],head:.34,feint:.75,angle:.60,body:.34,learn:1.7,hurt:'clinch',inn:[['lbody','lhook'],['rupper','lhook'],['rbody','lhook','cross']],mid:[['jab','cross','lhook'],['cross','lhook'],['jab','lbody','cross'],['lhook','cross','lhook'],['jab','cross','lhook','cross']],out:[['jab'],['jab','cross'],['jab','jab','cross'],['jab','cross','lhook']],ctr:[['cross','lhook'],['lhook','cross'],['cross']]};
+AI_PLANS.lbm={range:'out',circle:.55,rate:1.15,counter:.95,clinch:.06,body:.30,cutoff:true,evade:'pull',combos:[['jab','cross'],['jab','lbody','cross'],['cross','lhook','cross'],['jab','jab','cross'],['jab','rbody','lhook'],['lhook','cross'],['jab','cross','lhook','cross']]};
 AI_KIN.lbm='fury'; { const d=FIGHTERS.find(f=>f.id==='lebron'); if(d) d.plan='lbm'; }
 PERSONA.lebron={...PERSONA.lebron,taunts:['You are in my house now.','I was built for the big stage.','Nothing is given. Everything is earned, right here.','You backed up. That is all I needed to see.','Too small, my friend. Too small.']};
 // after the win: the crown first, then the roar, then he belongs to the hall like all the others. [arm, elbow, arm, elbow, head]
@@ -16174,7 +16544,7 @@ function boot(){
       if(document.hidden && G.state==='fight' && !G.paused){ G.paused=true; showComment('<b>PAUSED</b> because the window is in the background'); }
     });
     // small debug handle (also handy for tinkering)
-    window.__FN={ AQ, dynRes, aqStart, aqLite, Rise,riMake,riWatch,TI_BOSS,tiDef,WD,wdTick,wdRockets,showCue,FX,PY,LIK,LIK_P,likWarp,wspGeo,WISP, P3, P3_KEY, P3_SEC, p3Reset, p3Show, p3On, p3End, p3Own, p3Zone, SO_WAY, UA, UA_ULT, UA_FX, uaOf, uaWarm, uaTick, uaTake, ulAniEnd, UL, UL_K, UL_SIG, ulGo, ulStart, ulReset, ulSkip, ulEv, ulShow, ulHud, ulLive, ulTick, humanUlt, ulPad, ulSigOf, STY, STY_D, styOf, bxFrame, fleshHit, fleshTick, FL_K, FL_I, bxFingers, HFX, headFix, bxSoftW, padDir, navStep, NVS, padCode, curScreen, hbStep, cpStep, padSign, padUse, slNav, slPress, optRows, optSay, arShow, AR_SHEET, PNV, wallStep, navMove, navItems, actHand, BK, BX, bkDress, bkSkin, bkFistGeo, bkSize, bkBegin, bkMen, bkHit, bkShow, bkInit, bkPrint, bkBump, bkNear, bkSlot, bkTex, bkPaint, bkFloor, bkGush, bkGushTick, bkTear, bkAt, bkDrop, SPY, BK_GN, bkNews, bkHud, BK_CUT, ST, stAdd, VC, vxCall, vxVerdict, vxHint, vxTry, vxLoad, vxOpen, vcTick, vcHit, vcDown, tvSay, coSay, vdSkip, chMine, CUPS, CP, CPT, cpNew, cpMan, cpAt, cpFoe, cpF, cpAfter, cpRest, cpBout, cpEven, cpOpen, openCup, cpDraw, cpShow, cpTrophy, cpStage, cpCrown, cpFight, cpReveal, cpDo, cpPick, cpStep, cpTab, cpShoot, cpHard, cpCast, cpFill, cpNext, cpBack, chFix, faceCss, RD, rdThrow, rdTip, P2, P2_RANGE, p2Reset, ropeOrder, ROPE_F, HKS, hkPick, huBegin, finishEndFight, PO_KNEE, PO_BACK, poLow, MBL, mbTick, postTick, get posts(){return ringPosts;}, ST, stAdd, stDrop, PY, showCue, cue, pyClear, PIXS, LENS, lensTick, hallLook, get FXg(){return FX;}, SL, LB, KITS, kitsOf, GLV, BTS, fitDef, fitStep, fitWear, slStep, slNext, slBack, slReady, slFight, slDef, slMan, lbMan, lbRead, lbSend, lbRecv, openLobby, openSelect, starsOf, QS, qsGo, qsLegs, qsMove, CF, ROAD, HB, HB_TR, CH_GOAL, chStep, chOpp, chF, chGo, chOpen, chLeave, chFight, chSpar, sparEnd, chResult, chMove, chBook, chCount, chSeq, chMul, chRanks, rkMan, rkOvr, chRounds, chMine, chQuit, openHub, hbDraw, hbTab, hbDo, hbGoTrain, hbBuy, hbPractice, hbAuto, hbDone, chScout, chKnown, chTier, chAfterScene, chListOn, chBanner, veil, warmAll, SCENES, CH_BOSS, chBoss, scProp, playScene, scStop, scSkip, scNext, scPick, scHit, scAdvance, scKey, get SC(){return SC;}, SC_CAST, scDef, actBuild, actDo, actGo, AC_P, AC_G, startDrill, drillStop, CH_COMBO, BAG, DR_KEY, SETS, placeSet, FX, MK, openMake, mkTab, mkPut, mkStep, mkRandom, chNew, chDef, chGen, chBase, chXP, chBuy, chCost, chLevel, chSave, chLoad, ratFx, ovr, CH_LAND, CH_NICK, CH_FACE, CH_BUILD, CH_PLAN, show, get stage(){return stage;}, renderFace, FACE_SHEET, faceCss, rosPick, rosSide, RS, putFighter, rosPad2, cycleFighter, LEGENDS, GUARD, ROSTER, PERSONA, AI_SOUL, AI_PLANS, DG_K, GRV, frameMap, FRAME, renderPortrait, mugOf, FACES, furGeo, lockGeo, MUG, HAIRCUT, BEARD, setScheme, BRK, brkGo, brkCan, brkDraw, tankLoss, soSkin, clRig, clSide, soFrame, soTrunk, soHead, soCap, soSeg, soPair, soFoe, soTouch, soReady, SO_UA, SO_FA, SO_AT, SO_C, humanPunch, hostOnline, joinOnline, netClosed, NET, NQ, netAuth, netPack, get camLerp(){return camLerp;},  hurtHim, hurtTick, toCorners,  Fall, MATG, matHit, matTick, bodyHull, hullPen, hullFrame, _hd, camKick, get G(){return G;}, get grade(){return gradePass;}, ropes:updateRopes, spray:updateParticles, player, ai, PUNCHES, PUNCH_ANIM, REST, samplePunch, FIGHTERS, ARENAS, buildArena, resolveHit, setCam, Boxer, updateAI, aiThink, aiMem, AI_SOUL, POW, PW, pwDrop, pwShow, pwHit, pwCast, powEv, updatePower, updatePowerFx, buildReferee, updateReferee, celebrateWin, buildBelt, endFight, get renderer(){return renderer;}, get scene(){return scene;}, get camera(){return camera;}, get composer(){return composer;}, get bloom(){return bloomPass;}, cornerFor, updateBetween, updateEntrance, showStools, get stools(){return cornerStools;},
+    window.__FN={ ulGain, isLowGfx, setGfx, mvStart, fwGaze, FW_EYE, FW_HERO, fwLook, fwPrime, fwBuild, fwFree, FW, FW_K, FW_MEN, fwMan, fwWant, fwStart, fwEnd, fwTick, fwLook, fwShow, fwEv, fwPress, fwCan, fwReset, fwWarm, AQ, dynRes, aqStart, aqLite, Rise,riMake,riWatch,TI_BOSS,tiDef,WD,wdTick,wdRockets,showCue,FX,PY,LIK,LIK_P,likWarp,wspGeo,WISP, P3, P3_KEY, P3_SEC, p3Reset, p3Show, p3On, p3End, p3Own, p3Zone, SO_WAY, UA, UA_ULT, UA_FX, uaOf, uaWarm, uaTick, uaTake, ulAniEnd, UL, UL_K, UL_SIG, ulGo, ulStart, ulReset, ulSkip, ulEv, ulShow, ulHud, ulLive, ulTick, humanUlt, ulPad, ulSigOf, STY, STY_D, styOf, bxFrame, fleshHit, fleshTick, FL_K, FL_I, bxFingers, HFX, headFix, bxSoftW, padDir, navStep, NVS, padCode, curScreen, hbStep, cpStep, padSign, padUse, slNav, slPress, optRows, optSay, arShow, AR_SHEET, PNV, wallStep, navMove, navItems, actHand, BK, BX, bkDress, bkSkin, bkFistGeo, bkSize, bkBegin, bkMen, bkHit, bkShow, bkInit, bkPrint, bkBump, bkNear, bkSlot, bkTex, bkPaint, bkFloor, bkGush, bkGushTick, bkTear, bkAt, bkDrop, SPY, BK_GN, bkNews, bkHud, BK_CUT, ST, stAdd, VC, vxCall, vxVerdict, vxHint, vxTry, vxLoad, vxOpen, vcTick, vcHit, vcDown, tvSay, coSay, vdSkip, chMine, CUPS, CP, CPT, cpNew, cpMan, cpAt, cpFoe, cpF, cpAfter, cpRest, cpBout, cpEven, cpOpen, openCup, cpDraw, cpShow, cpTrophy, cpStage, cpCrown, cpFight, cpReveal, cpDo, cpPick, cpStep, cpTab, cpShoot, cpHard, cpCast, cpFill, cpNext, cpBack, chFix, faceCss, RD, rdThrow, rdTip, P2, P2_RANGE, p2Reset, ropeOrder, ROPE_F, HKS, hkPick, huBegin, finishEndFight, PO_KNEE, PO_BACK, poLow, MBL, mbTick, postTick, get posts(){return ringPosts;}, ST, stAdd, stDrop, PY, showCue, cue, pyClear, PIXS, LENS, lensTick, hallLook, get FXg(){return FX;}, SL, LB, KITS, kitsOf, GLV, BTS, fitDef, fitStep, fitWear, slStep, slNext, slBack, slReady, slFight, slDef, slMan, lbMan, lbRead, lbSend, lbRecv, openLobby, openSelect, starsOf, QS, qsGo, qsLegs, qsMove, CF, ROAD, HB, HB_TR, CH_GOAL, chStep, chOpp, chF, chGo, chOpen, chLeave, chFight, chSpar, sparEnd, chResult, chMove, chBook, chCount, chSeq, chMul, chRanks, rkMan, rkOvr, chRounds, chMine, chQuit, openHub, hbDraw, hbTab, hbDo, hbGoTrain, hbBuy, hbPractice, hbAuto, hbDone, chScout, chKnown, chTier, chAfterScene, chListOn, chBanner, veil, warmAll, SCENES, CH_BOSS, chBoss, scProp, playScene, scStop, scSkip, scNext, scPick, scHit, scAdvance, scKey, get SC(){return SC;}, SC_CAST, scDef, actBuild, actDo, actGo, AC_P, AC_G, startDrill, drillStop, CH_COMBO, BAG, DR_KEY, SETS, placeSet, FX, MK, openMake, mkTab, mkPut, mkStep, mkRandom, chNew, chDef, chGen, chBase, chXP, chBuy, chCost, chLevel, chSave, chLoad, ratFx, ovr, CH_LAND, CH_NICK, CH_FACE, CH_BUILD, CH_PLAN, show, get stage(){return stage;}, renderFace, FACE_SHEET, faceCss, rosPick, rosSide, RS, putFighter, rosPad2, cycleFighter, LEGENDS, GUARD, ROSTER, PERSONA, AI_SOUL, AI_PLANS, DG_K, GRV, frameMap, FRAME, renderPortrait, mugOf, FACES, furGeo, lockGeo, MUG, HAIRCUT, BEARD, setScheme, BRK, brkGo, brkCan, brkDraw, tankLoss, soSkin, clRig, clSide, soFrame, soTrunk, soHead, soCap, soSeg, soPair, soFoe, soTouch, soReady, SO_UA, SO_FA, SO_AT, SO_C, humanPunch, hostOnline, joinOnline, netClosed, NET, NQ, netAuth, netPack, get camLerp(){return camLerp;},  hurtHim, hurtTick, toCorners,  Fall, MATG, matHit, matTick, bodyHull, hullPen, hullFrame, _hd, camKick, get G(){return G;}, get grade(){return gradePass;}, ropes:updateRopes, spray:updateParticles, player, ai, PUNCHES, PUNCH_ANIM, REST, samplePunch, FIGHTERS, ARENAS, buildArena, resolveHit, setCam, Boxer, updateAI, aiThink, aiMem, AI_SOUL, POW, PW, pwDrop, pwShow, pwHit, pwCast, powEv, updatePower, updatePowerFx, buildReferee, updateReferee, celebrateWin, buildBelt, endFight, get renderer(){return renderer;}, get scene(){return scene;}, get camera(){return camera;}, get composer(){return composer;}, get bloom(){return bloomPass;}, cornerFor, updateBetween, updateEntrance, showStools, get stools(){return cornerStools;},
       fighterById, get PERSONA(){return PERSONA;},
       CO, coachAct, coachReady, COACH_DEF, SK, triggerKnockdown, updateBetween, cardTable, showPunchStats, breakCam, endRound, countDraw, decision, SET, SET_ROWS, SET_FX, setPut, setStep, openSettings, closeSettings, setTab, setDev, setOpen, MV, MV_OF, MV_SC, RIT_SEQ, mvStart, mvShow, mvOf, mvPick, mvReact, humanMove, refGest, RG, updatePostKD, updateNeutralCorner, updateBreak, beginRound, get Audio(){return Audio;}, recordReplay, playReplay, startReplay, endReplay, skipReplay, showPunchStats, triggerKnockdown, riseUp, countOut, resolveBodyCollision, bodyShape, updateCamera, get NET(){return NET;}, skipWalkin, updateWalkin, finishRise, setSlipSign(v){ SLIP_SIGN=v; }, get PAD(){return PAD;}, pollPads, humanInput, netHostTick, netGuestFrame, animate, updateStage, get stage(){return stage;}, startReel, stopStage, updateRopes, get ringRopes(){return ringRopes;}, handlePlayerMovement, startClinch, updateClinch, breakClinch, endRound, decision, get portraits(){return _portraits;}, get replayBuf(){return replayBuf;}, get BX(){return BX;}, bxFrame, bxFrameAll, bxRelease, get _bxLRU(){return _bxLRU;}, get realGeo0(){return realGeo0;}, get _skinCache(){return _skinCache;}, renderPortrait, get composer(){return composer;}, buildReferee, removeReferee, THREE,
       loadRealModel, get realTpl(){return realTpl;} };
