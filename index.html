@@ -1599,6 +1599,9 @@ body.gup #tUp.on{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-
 body.gup #touch .t-btn,body.gup #touch .t-stick,body.gup #touch .t-hint{opacity:0!important;pointer-events:none!important;transition:opacity .12s}
 body.gup #touch .t-zone{width:50%;height:80%} body.gup #touch .t-swipe{left:50%;top:20%;bottom:0}
 body.gup #getup{margin-bottom:calc(clamp(84px,24vh,120px) + 26px)} body.gup #getup .gu-bar{display:none} body.gup #getup .gu-lab small{margin-top:4px}
+body.touch.tctl #hud .commentary{display:none!important}
+body.gup #getup{display:none!important}
+#tUp b small{display:block;font:italic 800 clamp(12px,3.4vh,17px)/1 var(--disp);letter-spacing:.16em;margin-top:5px;color:#ffd9dc}
 </style>
 </head>
 <body>
@@ -1850,7 +1853,7 @@ body.gup #getup{margin-bottom:calc(clamp(84px,24vh,120px) + 26px)} body.gup #get
   <div id="tSwipe" class="t-swipe"></div>
   <div id="tHint" class="t-hint">RIGHT SIDE: <em>SWIPE</em> TO PUNCH, <em>TAP</em> TO JAB</div>
   <div id="tZone" class="t-zone"></div>
-  <button id="tUp" aria-label="Get up"><i id="tUpF"></i><b>TAP!</b></button>
+  <button id="tUp" aria-label="Get up"><i id="tUpF"></i><b>TAP!<small>GET UP</small></b></button>
   <div id="tStick" class="t-stick"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><div id="tKnob" class="t-knob"></div><b>MOVE</b></div>
   <button class="t-btn dodge" data-hold="shift"><svg viewBox="0 0 24 24"><path d="M5 18c3-9 11-9 14 0"/><path d="M3 15l2 3.2 3.4-1.6"/><path d="M21 15l-2 3.2-3.4-1.6"/></svg><span>SLIP</span></button>
   <button class="t-btn clinch" id="tClinch"><svg viewBox="0 0 24 24"><path d="M3 9h7l2 3-2 3H3"/><path d="M21 9h-7"/><path d="M21 15h-7"/></svg><span>CLINCH</span></button>
@@ -13601,7 +13604,7 @@ function buildHUDNames(){
   refreshHUD();
 }
 let commTimer=null;
-function showComment(html){ const c=$('#comm'); c.innerHTML=html; c.classList.add('show');
+function showComment(html){ const c=$('#comm'), bc=document.body.classList; if((bc.contains('phone')||bc.contains('tctl'))&&!/\btap\b/.test(html)){ c.classList.remove('show'); return; } c.innerHTML=html; c.classList.add('show');
   clearTimeout(commTimer); commTimer=setTimeout(()=>c.classList.remove('show'),3200); }
 function flash(text, who, sub=''){
   const c=$('#callout'); c.innerHTML=text+(sub?`<small>${sub}</small>`:''); c.className='callout '+(/^(CLINCH|BREAK|NO HOLDING|MOMENTUM|BOX!|UP!)/.test(text)?'sm':/DOWN|KO!|BODY SHOT/.test(text)?'kd':''); void c.offsetWidth; c.classList.add('pop');
@@ -13611,7 +13614,7 @@ function log(text){ G.log.push({t:G.matchTime||0, round:G.round, text});
 function short(b){ return lastName(b.def); }
 
 /* count overlay */
-function countDraw(n){ const e=$('#countN'); if(n&&(e.textContent!==String(n)||!e._d)){ e._d=1; e.textContent=n; e.classList.remove('k'); void e.offsetWidth; e.classList.add('k'); const d=G.knockdownActor||G._cdA; $('#countW').textContent=d&&d.def? lastName(d.def).toUpperCase()+' IS DOWN' : ''; const b=document.body.classList; $('#guHow').textContent=G.controlScheme==='touch'?'As fast as you can':b.contains('padnav')||PAD.slots.some(x=>x!=null&&x>=0)?'Hammer ✕ □ ○ △':'Hammer the arrow keys or Space'; } }
+function countDraw(n){ const e=$('#countN'); if(n&&(e.textContent!==String(n)||!e._d)){ e._d=1; e.textContent=n; e.classList.remove('k'); void e.offsetWidth; e.classList.add('k'); const d=G.knockdownActor||G._cdA; $('#countW').textContent=d&&d.def? lastName(d.def).toUpperCase()+' IS DOWN' : ''; const b=document.body.classList; $('#guHow').textContent=G.controlScheme==='touch'||b.contains('tctl')?'As fast as you can':b.contains('padnav')||PAD.slots.some(x=>x!=null&&x>=0)?'Hammer ✕ □ ○ △':'Hammer the arrow keys or Space'; } }
 function showCount(on){ $('#countN')._d=0; $('#countN').textContent=$('#countW').textContent=''; $('#count').classList.toggle('on',on); if(!on){ $('#getup').classList.remove('on'); G._cdA=null; } }
 function riseUp(def){
   const k=def.koState;
